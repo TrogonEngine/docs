@@ -40,7 +40,7 @@ func load(dir, base string, sources map[string]source) (*library, error) {
 	for _, a := range allAreas() {
 		for _, m := range a.Modules {
 			root := os.DirFS(filepath.Join(dir, m.ID))
-			notes, err := history(root, sources[m.ID].Releases)
+			notes, err := history(root, sources[m.ID])
 			if err != nil {
 				return nil, fmt.Errorf("%s: %w", m.ID, err)
 			}

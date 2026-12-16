@@ -17,7 +17,7 @@ func TestSplitLog(t *testing.T) {
 		t.Fatalf("versions %v", notes)
 	}
 	n := notes["v1.0.0"]
-	if n == nil || n.Date != "2026-11-16" || n.body != "First.\n\n```md\n## v3.0.0\n```\n\nSecond." {
+	if n == nil || n.Date != "2026-11-16" || n.Body != "First.\n\n```md\n## v3.0.0\n```\n\nSecond." {
 		t.Errorf("unexpected entry %+v", n)
 	}
 }
@@ -32,11 +32,11 @@ func TestHistory(t *testing.T) {
 		{Tag: "v1.0.0-alpha.10", Body: "Duplicate.", Published: "2026-11-20T11:30:00Z", URL: "https://example.org/preview"},
 		{Tag: "../v3.0.0"}, {Tag: "v1.2.3/../../v2.0.0"}, {Tag: "dev"}, {Tag: "v1.2"},
 	}
-	notes, err := history(root, releases)
+	notes, err := history(root, source{Releases: releases})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(notes) != 3 || notes[0].body != "Release only." || notes[1].body != "Full details." || notes[1].Date != "2026-11-20" || notes[1].Release != releases[1].URL || notes[2].body != "Early." {
+	if len(notes) != 3 || notes[0].Body != "Release only." || notes[1].Body != "Full details." || notes[1].Date != "2026-11-20" || notes[1].Release != releases[1].URL || notes[2].Body != "Early." {
 		t.Fatalf("bad source priority or order: %v", notes)
 	}
 }

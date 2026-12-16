@@ -33,6 +33,8 @@ func TestSnapshotModules(t *testing.T) {
 		switch {
 		case strings.HasSuffix(args[0], "/git/ref/heads/main") && slices.Equal(args[1:], []string{"--jq", ".object.sha"}):
 			return []byte(snapshotSHA + "\n"), nil
+		case strings.HasSuffix(args[0], "/tags?per_page=100") && slices.Equal(args[1:], []string{"--paginate", "--slurp"}):
+			return []byte(`[[{"name":"v1.2.3","commit":{"sha":"` + snapshotSHA + `"}}]]`), nil
 		case strings.HasSuffix(args[0], "/releases?per_page=100") && slices.Equal(args[1:], []string{"--paginate", "--slurp"}):
 			return []byte("[[]]"), nil
 		default:
@@ -50,7 +52,7 @@ func TestSnapshotModules(t *testing.T) {
 	for _, area := range allAreas() {
 		for _, m := range area.Modules {
 			s := got[m.ID]
-			if s.Head != snapshotSHA || s.Releases == nil || len(s.Releases) != 0 {
+			if s.Head != snapshotSHA || s.Tags["v1.2.3"] != snapshotSHA || s.Releases == nil || len(s.Releases) != 0 {
 				t.Errorf("%s: %+v", m.ID, s)
 			}
 		}
@@ -78,6 +80,19 @@ func TestSnapshotErrors(t *testing.T) {
 		})
 		if data != nil || err == nil || !strings.Contains(err.Error(), test.want) {
 			t.Errorf("got %s, %v, want error containing %q", data, err, test.want)
+		}
+	}
+}
+
+func TestVersionTags(t *testing.T) {
+	data := `[[{"name":"v0.1.0-alpha.1","commit":{"sha":"` + snapshotSHA + `"}}],[{"name":"style/v2.0.0","commit":{"sha":"` + snapshotSHA + `"}},{"name":"1.0.0","commit":{"sha":"` + snapshotSHA + `"}}]]`
+	tags, err := versionTags([]byte(data))
+	if err != nil || len(tags) != 2 || tags["v0.1.0-alpha.1"] != snapshotSHA || tags["1.0.0"] != snapshotSHA {
+		t.Fatalf("%v %v", tags, err)
+	}
+	for _, bad := range []string{"{}", "null", "[null]", "[[{}]]", `[[{"name":"v1.2.3","commit":{"sha":"bad"}}]]`} {
+		if _, err := versionTags([]byte(bad)); err == nil {
+			t.Errorf("accepted %s", bad)
 		}
 	}
 }

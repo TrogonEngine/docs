@@ -85,18 +85,33 @@ const look = () => {
   // (as in "anti-aliasing") makes the entire expression invalid.
   const starts = words.map((w) => new RegExp("\\b" + w.replace(/[.*+?^$()|[\]{}\\]/g, "\\$&"), "u"));
   const found = [];
-  const add = (title, sub, url, weight) => {
+  const archiveTerms = ["version", "versions", "release", "releases", "notes", "changelogs"];
+  const add = (title, sub, url, weight, repo, archive = false) => {
     const t = title.toLowerCase(), all = t + " " + sub.toLowerCase();
-    if (!words.every((w) => all.includes(w))) return;
+    if (!words.every((w) => all.includes(w) || w === repo || archive && archiveTerms.includes(w))) return;
+    if (archive && sub) {
+      // The module name alone matches every release. Only show individual
+      // notes for a version prefix (with or without v) or prerelease name.
+      const version = t.slice(1);
+      if (!words.some((w) => version.startsWith(w) || w.length > 1 && (t.startsWith(w) || t.includes("-" + w)))) return;
+      // Preserve the index's newest-first order on ties, even for v0.1.10
+      // versus v0.1.9. Prefer exact tags and the requested repo (UI vs Game UI).
+      const exact = words.includes(t) || words.includes(version);
+      found.push({ title, sub, url, score: (exact ? 85 : 55) + (words.includes(repo) ? 10 : 0) });
+      return;
+    }
     let score = weight;
     words.forEach((w, i) => {
-      score += t === w ? 60 : t.startsWith(w) ? 30 : starts[i].test(t) ? 20 : t.includes(w) ? 8 : 0;
+      score += t === w || url === w + "/" ? 60 : t.startsWith(w) ? 30 : starts[i].test(t) ? 20 : t.includes(w) ? 8 : 0;
     });
     found.push({ title, sub, url, score: score - title.length / 40 });
   };
   for (const p of index) {
-    add(p.t, p.r && p.r !== p.t ? p.r : "", p.u, 25);
-    for (const [t, id] of p.h ?? []) add(t, p.r && p.r !== p.t ? p.r + ", " + p.t : p.t, p.u + "#" + encodeURIComponent(id), 0);
+    // A repository's ID may differ from its display name (editor / Studio).
+    const [root, module] = p.u.split("/");
+    const archive = root === "changelogs", repo = archive ? module : root;
+    add(p.t, p.r && p.r !== p.t ? p.r : "", p.u, 25, repo, archive);
+    for (const [t, id] of p.h ?? []) add(t, p.r && p.r !== p.t ? p.r + ", " + p.t : p.t, p.u + "#" + encodeURIComponent(id), 0, repo);
   }
   found.sort((a, b) => b.score - a.score);
   for (const [i, f] of found.slice(0, 12).entries()) {

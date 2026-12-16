@@ -2,7 +2,7 @@ package main
 
 import (
 	"bytes"
-
+	"encoding/json"
 	"html/template"
 	"io/fs"
 	"maps"
@@ -11,6 +11,7 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"time"
 
 	"github.com/yuin/goldmark"
 	"github.com/yuin/goldmark/ast"
@@ -25,8 +26,13 @@ type changelog struct {
 }
 
 type note struct {
-	Version, Date, File, Release string
-	body                         string
+	Version  string `json:"version"`
+	Date     string `json:"date,omitempty"`
+	File     string `json:"file,omitempty"`
+	Revision string `json:"revision,omitempty"`
+	Body     string `json:"body"`
+	Release  string `json:"-"`
+	Tag      string `json:"-"`
 }
 
 var fullVersion = regexp.MustCompile(`^v[0-9]+\.[0-9]+\.[0-9]+`)
@@ -50,31 +56,55 @@ func splitLog(src []byte) map[string]*note {
 	start := 0
 	flush := func(end int) {
 		if current != nil {
-			current.body = strings.TrimSpace(current.body + "\n\n" + strings.TrimSpace(string(src[start:end])))
+			current.Body = strings.TrimSpace(current.Body + "\n\n" + strings.TrimSpace(string(src[start:end])))
 		}
+	}
+	afterLine := func(pos int) int {
+		if i := bytes.IndexByte(src[pos:], '\n'); i >= 0 {
+			return pos + i + 1
+		}
+		return len(src)
 	}
 	for n := doc.FirstChild(); n != nil; n = n.NextSibling() {
 		h, ok := n.(*ast.Heading)
-		if !ok || h.Level != 2 || h.Lines().Len() == 0 {
+		if !ok || h.Level > 2 {
 			continue
 		}
-		line := h.Lines().At(0)
-		flush(bytes.LastIndexByte(src[:line.Start], '\n') + 1)
+		flush(h.Pos())
 		current = nil
+		if h.Level != 2 || h.Lines().Len() == 0 {
+			continue
+		}
 		title := plain(h, src)
 		fields := strings.Fields(title)
 		if len(fields) == 0 {
 			continue
 		}
-		v := version(strings.Trim(fields[0], "[]"))
+		tag := fields[0]
+		if strings.HasPrefix(tag, "[") && strings.HasSuffix(tag, "]") {
+			tag = tag[1 : len(tag)-1]
+		}
+		v := version(tag)
 		if v == "" {
 			continue
 		}
 		if notes[v] == nil {
-			notes[v] = &note{Version: v, Date: datePattern.FindString(title), File: "CHANGELOG.md"}
+			notes[v] = &note{Version: v, File: "CHANGELOG.md"}
 		}
 		current = notes[v]
-		start = line.Stop
+		if current.Date == "" {
+			// The version itself can contain a date in its prerelease suffix.
+			date := datePattern.FindString(title[len(fields[0]):])
+			if _, err := time.Parse(time.DateOnly, date); err == nil {
+				current.Date = date
+			}
+		}
+		// Goldmark's lines contain the heading text, excluding closing
+		// hashes, attributes and the underline of a Setext heading.
+		start = afterLine(h.Lines().At(h.Lines().Len() - 1).Start)
+		if src[h.Pos()] != '#' {
+			start = afterLine(start)
+		}
 	}
 	flush(len(src))
 	return notes
@@ -82,7 +112,7 @@ func splitLog(src []byte) map[string]*note {
 
 // Prefer a version file over an aggregate entry. GitHub releases can fill
 // gaps, including older versions removed from the repository's changelog.
-func history(root fs.FS, releases []release) ([]*note, error) {
+func history(root fs.FS, src source) ([]*note, error) {
 	b, err := fs.ReadFile(root, "CHANGELOG.md")
 	if err != nil && !os.IsNotExist(err) {
 		return nil, err
@@ -101,9 +131,14 @@ func history(root fs.FS, releases []release) ([]*note, error) {
 		if err != nil {
 			return nil, err
 		}
-		notes[v] = &note{Version: v, File: name, body: strings.TrimSpace(string(b))}
+		if notes[v] == nil {
+			notes[v] = &note{Version: v}
+		}
+		if body := strings.TrimSpace(string(b)); body != "" || notes[v].Body == "" {
+			notes[v].File, notes[v].Body = name, body
+		}
 	}
-	for _, r := range releases {
+	for _, r := range src.Releases {
 		v := version(r.Tag)
 		if v == "" {
 			continue
@@ -119,8 +154,28 @@ func history(root fs.FS, releases []release) ([]*note, error) {
 		if n.Date == "" {
 			n.Date = datePattern.FindString(r.Published)
 		}
-		if n.body == "" {
-			n.body = strings.TrimSpace(r.Body)
+		if n.Body == "" {
+			n.Body = strings.TrimSpace(r.Body)
+		}
+	}
+	// A tag can exist without a GitHub release or changelog heading. Keep
+	// that version discoverable, and link to the exact tagged source.
+	for tag, sha := range src.Tags {
+		v := version(tag)
+		if v == "" || !validHead(sha) {
+			continue
+		}
+		if notes[v] == nil {
+			notes[v] = &note{Version: v}
+		}
+		n := notes[v]
+		if n.Tag == "" || tag == v {
+			n.Tag = tag
+		}
+	}
+	for _, n := range notes {
+		if n.File != "" {
+			n.Revision = src.Head
 		}
 	}
 	result := slices.Collect(maps.Values(notes))
@@ -133,10 +188,22 @@ func history(root fs.FS, releases []release) ([]*note, error) {
 	return result, nil
 }
 
+// A fork can have hundreds of inherited notes newer in version order
+// than its own module tag. Prefer an actual published or tagged version.
+func (c *changelog) Featured() *note {
+	for _, n := range c.Notes {
+		if n.Release != "" || n.Tag != "" {
+			return n
+		}
+	}
+	return c.Notes[0]
+}
+
 // Release text can come from outside the checkout. Keep raw HTML disabled.
 var releaseMarkdown = goldmark.New(goldmark.WithExtensions(extension.GFM))
 
 func (l *library) archives(out string) ([]page, []found, error) {
+	records := map[string][]*note{}
 	var logs []*changelog
 	var pages []page
 	var index []found
@@ -147,6 +214,7 @@ func (l *library) archives(out string) ([]page, []found, error) {
 				continue
 			}
 			logs = append(logs, log)
+			records[m.ID] = log.Notes
 			dir := "changelogs/" + m.ID + "/"
 			p := page{Path: dir, Template: "changelogs.html", Key: a.Key, Module: m, Log: log, Title: m.Name + " changelog", About: "Release notes for every recorded version of " + m.Name + "."}
 			pages = append(pages, p)
@@ -157,7 +225,11 @@ func (l *library) archives(out string) ([]page, []found, error) {
 					file = "CHANGELOG.md"
 				}
 				d := &Doc{Repo: m.ID, File: file}
-				body, err := renderWith(releaseMarkdown, []byte(n.body), func(to string) string { return l.link(d, to) })
+				content := n.Body
+				if content == "" && n.Tag != "" {
+					content = "No release notes were provided for [this tag](" + github + m.ID + "/tree/" + n.Tag + ")."
+				}
+				body, err := renderWith(releaseMarkdown, []byte(content), func(to string) string { return l.link(d, to) })
 				if err != nil {
 					return nil, nil, err
 				}
@@ -172,7 +244,12 @@ func (l *library) archives(out string) ([]page, []found, error) {
 				if n.Date != "" {
 					heading += " - " + n.Date
 				}
-				if err := write(filepath.Join(out, dir, n.Version+".md"), []byte(heading+"\n\n"+n.body+"\n")); err != nil {
+				revision := n.Revision
+				if revision == "" {
+					revision = "main"
+				}
+				content = downloadBody(m.ID, file, revision, content)
+				if err := write(filepath.Join(out, dir, n.Version+".md"), []byte(heading+"\n\n"+content+"\n")); err != nil {
 					return nil, nil, err
 				}
 			}
@@ -180,5 +257,11 @@ func (l *library) archives(out string) ([]page, []found, error) {
 	}
 	pages = append(pages, page{Path: "changelogs/", Template: "changelogs.html", Key: "project", Title: "Changelogs", About: "Browse release notes by repository and version.", Logs: logs})
 	index = append(index, found{"Changelogs", "", "changelogs/", nil})
-	return pages, index, nil
+	// Save the original Markdown. Later builds can render it again under
+	// a different site prefix, even if the upstream changelog is trimmed.
+	data, err := json.Marshal(records)
+	if err != nil {
+		return nil, nil, err
+	}
+	return pages, index, write(filepath.Join(out, "changelogs", "history.json"), data)
 }

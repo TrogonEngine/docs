@@ -84,7 +84,7 @@ Start with the [first Go program](https://trogonengine.github.io/docs/guide/#fir
 
 ## Automatic updates
 
-Merging to `main` here publishes the site. The [Site workflow](https://github.com/TrogonEngine/docs/actions/workflows/pages.yml) also checks each listed repository’s `main` commit and all published GitHub releases every 15 minutes. GitHub may delay scheduled runs. New commits, releases and release edits trigger a build. The docs follow `main`, and [changelogs](changelogs/README.md) keep a page and a Markdown file for each version.
+Merging to `main` here publishes the site. The [Site workflow](https://github.com/TrogonEngine/docs/actions/workflows/pages.yml) also checks each listed repository’s `main` commit, semantic version tags and all published GitHub releases every 15 minutes. GitHub may delay scheduled runs. New commits, tags, releases and release edits trigger a build. The docs follow `main`, and [changelogs](changelogs/README.md) keep a page and a Markdown file for each version.
 
 The workflow compares a digest of the site revision and all sources with the one on the live site. It fetches the exact commits it checked. Unchanged scheduled runs skip the build and deployment. A failed fetch, build or deployment leaves the previous site and digest in place so the next check retries.
 
@@ -113,6 +113,10 @@ go run . -repos /path/to/checkouts -serve localhost:8000
 The build checks local pages, anchors, images and links to files and folders on the checked-out `main` branches. It reports broken links from imported pages so you can fix them at the source. A broken link on the home page, guide or 404 page stops the build. Other external links need a manual check.
 
 When adding a repository, update [modules.go](modules.go), the list above and the guide. Give the guide section the repository ID, such as `{#physics}`. The document tree skips `AGENTS.md` and codes of conduct. Changelogs appear in [their own archive](https://trogonengine.github.io/docs/changelogs/).
+
+### Check search
+
+After a full build, run `node --test tests/search.test.cjs` with Playwright and Chromium installed. The test opens the built pages offline and exercises version searches, repository names, keyboard selection and dialog focus.
 
 ### Check the first program
 
