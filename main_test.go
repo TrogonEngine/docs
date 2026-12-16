@@ -3,8 +3,10 @@ package main
 import (
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
+	"testing/fstest"
 )
 
 // fixture writes a README for every repository, and these files.
@@ -41,7 +43,12 @@ func TestOwnPages(t *testing.T) {
 	if _, err := build(out, fixture(t, nil), "/docs/"); err != nil {
 		t.Fatal(err)
 	}
-	for _, p := range check(os.DirFS(out), "/docs/") {
+	// The fixture only has READMEs. Check source links separately below.
+	bad, err := check(os.DirFS(out), nil, "/docs/")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, p := range bad {
 		// The READMEs of the fixture do not have the sections of the real ones.
 		if p.Why != "has no such anchor" || strings.HasPrefix(p.Link, "#") || strings.HasPrefix(p.Link, "/docs/guide/") {
 			t.Error(p)
@@ -120,9 +127,55 @@ Collisions.
 	if !strings.Contains(read(t, out, "search.json"), `["Hinge motors!","hinge-motors"]`) {
 		t.Error("the search does not know the heading")
 	}
-	for _, p := range check(os.DirFS(out), "/docs/") {
+	bad, err := check(os.DirFS(out), os.DirFS(dir), "/docs/")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, p := range bad {
 		if strings.HasPrefix(p.Page, "physics/") {
 			t.Error(p)
 		}
+	}
+}
+
+func TestCheckLinks(t *testing.T) {
+	site := fstest.MapFS{
+		"index.html": {Data: []byte(`
+<a href="/preview/core/?ref=home#caf%C3%A9">Core</a>
+<a href="https://github.com/TrogonEngine/core/blob/main/file%20name.go?plain=1#L1">Source</a>
+<a href="https://github.com/TrogonEngine/core/tree/main/contracts/">Contracts</a>
+<a href="https://github.com/TrogonEngine/core/blob/other/other.go">Other branch</a>
+<a href="https://github.com/TrogonEngine/other/blob/main/other.go">Other repo</a>
+<a href="https://github.com/TrogonEngine/core/blob/main/gone.go">Gone</a>`)},
+		"core/index.html": {Data: []byte(`
+<h1 id="café">Core</h1>
+<a href="/preview/#missing">Back</a>
+<a href="https://github.com/TrogonEngine/core/tree/main/moved">Moved</a>
+<img src="/preview/missing.png">
+<a href="#%zz">Bad escape</a>`)},
+	}
+	repos := fstest.MapFS{"core/file name.go": {}, "core/contracts/types.go": {}}
+	bad, err := check(site, repos, "/preview/")
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []problem{
+		{"core/index.html", "/preview/#missing", "has no such anchor"},
+		{"core/index.html", github + "core/tree/main/moved", "is missing from the source checkout"},
+		{"core/index.html", "/preview/missing.png", "leads nowhere"},
+		{"core/index.html", "#%zz", "is not a valid URL"},
+		{"index.html", github + "core/blob/main/gone.go", "is missing from the source checkout"},
+	}
+	if !slices.Equal(bad, want) {
+		t.Fatalf("got %v, want %v", bad, want)
+	}
+	if bad[0].own() || !bad[4].own() {
+		t.Error("only the broken link on the home page should stop the build")
+	}
+}
+
+func TestCheckMissingSite(t *testing.T) {
+	if _, err := check(os.DirFS(filepath.Join(t.TempDir(), "missing")), nil, "/docs/"); err == nil {
+		t.Fatal("an unreadable site passed the link check")
 	}
 }
