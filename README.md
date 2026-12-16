@@ -1,8 +1,8 @@
 # Trogon documentation
 
-The documentation of the [Trogon engine](https://github.com/TrogonEngine), from all of its repositories, on one website: **[trogonengine.github.io/docs](https://trogonengine.github.io/docs/)**
+**[Trogon documentation](https://trogonengine.github.io/docs/)** brings the [engine’s repositories](https://github.com/TrogonEngine) together in one searchable site.
 
-It has a [guide](https://trogonengine.github.io/docs/guide/) to the whole engine, the pages of each repository below, and a search over all of them.
+Start with the [first Go program](https://trogonengine.github.io/docs/guide/#first-program), [reproduce a failed playtest](https://trogonengine.github.io/docs/guide/#reproduce) or [preview a documentation change](#build-and-preview).
 
 ## Repositories
 
@@ -84,17 +84,49 @@ It has a [guide](https://trogonengine.github.io/docs/guide/) to the whole engine
 
 A merge to `main` here publishes the site. Every six hours it is built again with what changed in the other repositories. To publish a change at once, run the [Site workflow](https://github.com/TrogonEngine/docs/actions/workflows/pages.yml).
 
-## Build it
+## Build and preview
+
+Install Git and Go 1.27.1. From this repository’s root, run the same checks as the Site workflow. The tests use temporary fixtures, so they need no engine checkout.
 
 ```sh
-go run . -sync                   # fetch the repositories and build
-go run . -serve localhost:8000   # build again and serve it
+export GOWORK=off
+go vet ./...
 go test ./...
+go run . -sync
+go run . -serve localhost:8000
 ```
 
-The build lists broken links. A broken link on the home page or in the guide stops it. `AGENTS.md`, changelogs and codes of conduct are left out.
+Open [localhost:8000/docs/](http://localhost:8000/docs/). Each run rebuilds `public/` before serving. Stop with Ctrl+C and rerun the last command after editing a page.
 
-A new repository needs a line in `modules.go` and a section in the guide.
+**Keep your edits outside `.repos/`.** The `-sync` flag fetches each repository’s `main` branch and resets existing checkouts in that directory, discarding local changes to tracked files. To preview a set of working copies, pass their parent directory without `-sync`. It must contain all the repositories listed above, each under its GitHub name.
+
+```sh
+go run . -repos /path/to/checkouts -serve localhost:8000
+```
+
+The build checks local pages, anchors, images and links to files and folders on the checked-out `main` branches. It reports broken links from imported pages so you can fix them at the source. A broken link on the home page, guide or 404 page stops the build. Other external links need a manual check.
+
+When adding a repository, update [modules.go](modules.go), the list above and the guide. Give the guide section the repository ID, such as `{#physics}`. The build skips `AGENTS.md`, changelogs and codes of conduct.
+
+### Check the first program
+
+After editing [the crate example](content/crate.go.txt), run it in a fresh module. This keeps its dependencies separate from the site generator’s.
+
+```sh
+(
+  set -e
+  example=$(mktemp -d)
+  cp content/crate.go.txt "$example/main.go"
+  cd "$example"
+  export GOWORK=off CGO_ENABLED=0
+  go mod init example.com/crate
+  go get github.com/trogonengine/core@v0.1.0-alpha.4 github.com/trogonengine/physics@v0.1.0-alpha.4
+  go mod tidy
+  go run .
+)
+```
+
+Expect `0.76 m`. If the example needs new module versions, update the commands here and in the [guide](content/guide.md) together.
 
 ## Licenses
 
