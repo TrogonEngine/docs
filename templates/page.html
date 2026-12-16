@@ -9,7 +9,7 @@
 {{end}}
 {{define "main"}}<div class="title"><div>
 <h1>{{.Title}}</h1>
-{{if .Doc}}<p>{{if ne .Title .Module.Name}}<a href="{{.Base}}{{.Module.ID}}/">{{.Module.Name}}</a> {{end}}<a href="https://github.com/TrogonEngine/{{.Doc.Repo}}">Repository</a> <a href="https://github.com/TrogonEngine/{{.Doc.Repo}}/blob/main/{{.Doc.File}}">Source of this page</a></p>
+{{if .Doc}}<p>{{if ne .Title .Module.Name}}<a href="{{.Base}}{{.Module.ID}}/">{{.Module.Name}}</a> {{end}}<a href="https://github.com/TrogonEngine/{{.Doc.Repo}}">Repository</a> <a href="https://github.com/TrogonEngine/{{.Doc.Repo}}/blob/main/{{.Doc.File}}">Source of this page</a>{{if .Log}} <a href="{{.Base}}changelogs/{{.Module.ID}}/">Changelog</a>{{end}}</p>
 {{else}}<p>The whole engine on one page</p>{{end}}
 </div></div>
 <div class="book">

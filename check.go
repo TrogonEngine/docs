@@ -24,6 +24,9 @@ func (p problem) String() string { return fmt.Sprintf("%s: %s %s", p.Page, p.Lin
 
 // own tells whether the page is written in this repository.
 func (p problem) own() bool {
+	if strings.HasPrefix(p.Page, "changelogs/") && strings.Count(p.Page, "/") <= 2 {
+		return true
+	}
 	return p.Page == "index.html" || p.Page == "404.html" || p.Page == "guide/index.html"
 }
 

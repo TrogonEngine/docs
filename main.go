@@ -25,13 +25,40 @@ func main() {
 	sync := flag.Bool("sync", false, "fetch the repositories first")
 	serve := flag.String("serve", "", "also serve the site at this address")
 	base := flag.String("base", "/docs/", "path of the site on its host")
+	probe := flag.Bool("snapshot", false, "print main commits and GitHub releases as JSON, then exit")
+	sourceFile := flag.String("sources", "", "snapshot JSON with published releases")
 	flag.Parse()
+	if *probe {
+		data, err := snapshot()
+		if err != nil {
+			log.Fatal(err)
+		}
+		fmt.Println(string(data))
+		return
+	}
+	var sources map[string]source
+	if *sourceFile != "" {
+		data, err := os.ReadFile(*sourceFile)
+		if err != nil {
+			log.Fatal(err)
+		}
+		if err = json.Unmarshal(data, &sources); err != nil {
+			log.Fatal(err)
+		}
+		for _, a := range allAreas() {
+			for _, m := range a.Modules {
+				if !validHead(sources[m.ID].Head) {
+					log.Fatalf("invalid or missing snapshot for %s", m.ID)
+				}
+			}
+		}
+	}
 	if *sync {
-		if err := fetch(*src); err != nil {
+		if err := fetch(*src, sources); err != nil {
 			log.Fatal(err)
 		}
 	}
-	pages, err := build(*out, *src, *base)
+	pages, err := build(*out, *src, *base, sources)
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -74,16 +101,23 @@ type page struct {
 	Sections                           []Section
 	Contents                           []Entry
 	Body                               template.HTML
+	Logs                               []*changelog
+	Log                                *changelog
+	Note                               *note
 }
 
-func build(out, repos, base string) (int, error) {
+func build(out, repos, base string, sources map[string]source) (int, error) {
 	if err := os.RemoveAll(out); err != nil {
 		return 0, err
 	}
 	if err := os.CopyFS(out, os.DirFS("static")); err != nil {
 		return 0, err
 	}
-	lib, err := load(repos, base)
+	lib, err := load(repos, base, sources)
+	if err != nil {
+		return 0, err
+	}
+	archive, versions, err := lib.archives(out)
 	if err != nil {
 		return 0, err
 	}
@@ -116,11 +150,13 @@ func build(out, repos, base string) (int, error) {
 					title = m.Name
 				}
 				pages = append(pages, page{Path: d.URL, Template: "page.html", Title: title, About: short(d.Lead, 160), Key: a.Key,
-					Doc: d, Module: m, Sections: sections(docs, d), Contents: d.Contents, Body: template.HTML(d.HTML)})
+					Doc: d, Module: m, Log: lib.logs[m.ID], Sections: sections(docs, d), Contents: d.Contents, Body: template.HTML(d.HTML)})
 				index = append(index, found{title, m.Name, d.URL, d.Headings})
 			}
 		}
 	}
+	pages = append(pages, archive...)
+	index = append(index, versions...)
 	for key := range lib.assets {
 		to := filepath.Join(out, "files", filepath.FromSlash(key))
 		b, err := os.ReadFile(filepath.Join(repos, filepath.FromSlash(key)))

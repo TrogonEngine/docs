@@ -1,0 +1,28 @@
+# Changelogs
+
+[Browse all versions](https://trogonengine.github.io/docs/changelogs/) or choose **Changelog** on a module page. Search accepts a module name and a version together, such as `core v0.1.0-alpha.4`.
+
+The site builds a separate directory for each repository under `public/changelogs/`. For example, Core’s notes for one release are available in two formats.
+
+- [Read the version page](https://trogonengine.github.io/docs/changelogs/core/v0.1.0-alpha.4/).
+- [Download the Markdown file](https://trogonengine.github.io/docs/changelogs/core/v0.1.0-alpha.4.md).
+
+## Record a release
+
+Keep the source in the module repository. For a module with independent files, add `changelogs/v1.2.3.md` in that repository. Use a full semantic version, including the prerelease suffix when applicable. Leave earlier files in place. Link to other files relative to the source file.
+
+Modules using Trogon’s release automation should keep their cumulative `CHANGELOG.md` and `VERSION` files. The site splits the changelog at level-two version headings such as `## v1.2.3 - 2026-12-16` and `## [1.2.3] - 2026-12-16`. It skips unreleased sections and combines repeated headings for the same version.
+
+Each build reads the full history. A version file takes priority over the cumulative entry. Published GitHub releases provide links and fill missing notes, including prereleases. Drafts stay private. Keep at least one of those sources for each version you want to preserve. The published files are regenerated on every deployment.
+
+## Preview with GitHub releases
+
+For an offline preview, follow [Build and preview](../README.md#build-and-preview). To include release metadata, run the following commands from the site checkout with GitHub CLI signed in. Use the default disposable `.repos/` directory for synchronization.
+
+```sh
+mkdir -p .repos
+go run . -snapshot > .repos/sources.json
+go run . -sync -sources .repos/sources.json -serve localhost:8000
+```
+
+Open [the local changelogs](http://localhost:8000/docs/changelogs/). To reuse the snapshot while editing a checkout, pass `-sources .repos/sources.json` without `-sync`.

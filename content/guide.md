@@ -1,6 +1,6 @@
 [Play Waterworks](#play), [render one frame on the CPU](#headless) or [drop a crate in Go](#first-program). The last two work without a display. The [module list](#modules) points to each repository’s documentation.
 
-Trogon is before 1.0. A release can change an API or a file format in place, and there are no converters for old files.
+This guide follows the repositories’ `main` branches. Compare your version with the [changelogs](https://trogonengine.github.io/docs/changelogs/). Trogon is before 1.0. A release can change an API or a file format in place, and there are no converters for old files.
 
 ## Run it {#run}
 
@@ -112,7 +112,7 @@ Imports textures, glTF models, materials, shaders and sounds, and loads them by 
 
 ### Diagnostics {#diagnostics}
 
-Times every frame, saves a trace when one is slow, notices a hang and writes crash reports.
+Times frames, detects hangs and writes crash reports. Slow frames trigger rate-limited JSON reports. Enable `Config.FlightTrace` to include a Go execution trace.
 
 - Start at `diagnostics.New`.
 - [Documentation](https://github.com/TrogonEngine/diagnostics)
@@ -277,7 +277,7 @@ Without `-project` it opens a small example.
 
 - **Play never changes your scene.** F5 runs a copy, and stopping discards it.
 - **A crash loses little.** Every edit goes to a journal. Start with `-recover` to get the scenes, the selection and the undo history back.
-- **Undo crosses scenes**, also for changes that an agent made.
+- **Undo works across scenes.** In the [Waterworks editor](https://github.com/TrogonEngine/waterworks#work-beside-an-agent), Ctrl+Z undoes your own edits. An agent uses `history.undo` for its own batch.
 
 Studio alone does not know your game's rules. To play them in the editor, build your own with `studio.Run` and your plugins, as the [distribute example](https://github.com/TrogonEngine/editor/tree/main/examples/distribute) does.
 
@@ -318,11 +318,11 @@ For your own game, write the parser and the simulator of a [`playtest.Suite`](ht
 
 ## Work with an agent {#work-with-an-agent}
 
-There are two ways in, and both leave the decision to you.
+Use a proposal to review a change before applying it. An MCP client with edit permission can change a scene directly.
 
 **From the editor.** In the Waterworks editor, **Ask Codex** or **Ask Claude Code** sends the selected test result to the CLI you are signed in to. **Propose** asks for a change to the selected entity. You compare the preview, then apply or discard it. Choose **Copy brief** first to see what would be sent. Requests can use your account's quota.
 
-**Over MCP.** A host built with `-tags agentapi` serves an API on a local socket, and `mcp-bridge` connects an MCP client to it. Tokens have scopes, such as reading or editing one scene. Each change is a step you can undo. Normal builds do not contain the API.
+**Over MCP.** A host built with `-tags agentapi` serves an API on a local socket, and `mcp-bridge` connects an MCP client to it. Tokens have scopes, such as reading or editing one scene. Use a read-only token for inspection. Normal builds do not contain the API.
 
 See the [Agents README](https://github.com/TrogonEngine/agents#connect-an-agent) and the [method reference](https://github.com/TrogonEngine/agents/blob/main/docs/agent-api.md).
 
