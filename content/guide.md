@@ -38,10 +38,10 @@ The SDK draws a test scene to a PNG on the CPU. It works on a server and without
 ```sh
 git clone https://github.com/TrogonEngine/trogon.git
 cd trogon
-CGO_ENABLED=0 go run ./cmd/headless -backend software -out cubes.png
+CGO_ENABLED=0 go run ./cmd/headless -backend software -width 320 -height 180 -out cubes.png
 ```
 
-Look for `cubes.png` in the current directory. The software driver warning is expected. The command prints the image size when it finishes.
+Look for `cubes.png` in the current directory. The software driver warning is expected. Keep the image for the [asset pack example](#ship).
 
 ## How it fits together {#structure}
 
@@ -334,11 +334,15 @@ Build from the directory that contains your game’s `main` package.
 CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o mygame .
 ```
 
-To bundle large assets, run `assetbake` in the [SDK checkout](#headless). Replace `/path/to/assets` with your asset directory. Embed the resulting file or put it beside the binary.
+To try the SDK’s asset packer, return to the `trogon` directory where you [rendered the cubes](#headless). Pack just that image first.
 
 ```sh
-go run ./cmd/assetbake pak -root /path/to/assets -out game.pak
+mkdir -p demo-assets
+cp cubes.png demo-assets/
+CGO_ENABLED=0 go run ./cmd/assetbake pak -root demo-assets -out game.pak
 ```
+
+Expect one entry in `game.pak`. The packer treats importer warnings as errors. The example uses 320 × 180 pixels so both dimensions are multiples of four for texture compression. For your game, set `-root` to your asset directory and embed the pack or put it beside the binary.
 
 Waterworks' [release command](https://github.com/TrogonEngine/waterworks/tree/main/cmd/release) writes a Linux archive with a desktop entry and an icon. The same commit gives the same bytes.
 
