@@ -15,7 +15,13 @@ Modules using Trogon’s release automation should keep their cumulative `CHANGE
 
 A Git tag can precede the release announcement. The site lists full semantic version tags and links to the tagged source even before release notes arrive. A later changelog entry fills in the same page. The archive index favors tagged or published versions over higher numbers inherited from upstream.
 
-Each build reads the full history. A version file takes priority over the cumulative entry. Published GitHub releases provide links and fill missing notes, including prereleases. Drafts stay private. Keep at least one of those sources for each version you want to preserve. The published files are regenerated on every deployment. Downloads resolve inline links and images against the source revision. The site also publishes the original Markdown and source metadata in [history.json](https://trogonengine.github.io/docs/changelogs/history.json).
+Each build reads the full history. A version file takes priority over the cumulative entry. Published GitHub releases provide links and fill missing notes, including prereleases. Drafts stay private. The published files are regenerated on every deployment. Downloads resolve inline links and images against the source revision. The site also publishes the original Markdown and source metadata in [history.json](https://trogonengine.github.io/docs/changelogs/history.json).
+
+## Keep older notes online
+
+The Site workflow restores an entry from the last successful deployment when the current sources no longer contain its text. You can still find the version in search and download its Markdown. An **Archived notes** label identifies restored entries. Links to files use the recorded source revision where available. Current notes take precedence, so correcting an entry in its repository updates the next build.
+
+To withdraw notes intentionally, remove the text from the current sources and add a line such as `core/v1.2.3` to `changelogs/withdrawn.txt` in this repository. This prevents the previous copy from returning. A public Git tag still links to its source. A version with no remaining source or tag disappears from the archive. A failed history download or unreadable archive stops publication and leaves the previous site online.
 
 ## Preview with GitHub releases
 
@@ -24,7 +30,8 @@ For an offline preview, follow [Build and preview](../README.md#build-and-previe
 ```sh
 mkdir -p .repos
 go run . -snapshot > .repos/sources.json
-go run . -sync -sources .repos/sources.json -serve localhost:8000
+curl -fsS https://trogonengine.github.io/docs/changelogs/history.json -o .repos/history.json
+go run . -sync -sources .repos/sources.json -previous .repos/history.json -serve localhost:8000
 ```
 
 Open [the local changelogs](http://localhost:8000/docs/changelogs/). To reuse the snapshot while editing a checkout, pass `-sources .repos/sources.json` without `-sync`.

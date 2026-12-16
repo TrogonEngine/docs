@@ -33,6 +33,7 @@ type note struct {
 	Body     string `json:"body"`
 	Release  string `json:"-"`
 	Tag      string `json:"-"`
+	Archived bool   `json:"-"`
 }
 
 var fullVersion = regexp.MustCompile(`^v[0-9]+\.[0-9]+\.[0-9]+`)
@@ -178,6 +179,19 @@ func history(root fs.FS, src source) ([]*note, error) {
 			n.Revision = src.Head
 		}
 	}
+	// A trimmed changelog or deleted release must not turn an existing
+	// version page into a 404. A current correction always wins.
+	for _, old := range src.previous {
+		n := notes[old.Version]
+		if n != nil && n.Body != "" {
+			continue
+		}
+		if n != nil {
+			old.Tag, old.Release = n.Tag, n.Release
+		}
+		old.Archived = true
+		notes[old.Version] = &old
+	}
 	result := slices.Collect(maps.Values(notes))
 	slices.SortFunc(result, func(a, b *note) int {
 		if c := semver.Compare(b.Version, a.Version); c != 0 {
@@ -229,6 +243,15 @@ func (l *library) archives(out string) ([]page, []found, error) {
 				if content == "" && n.Tag != "" {
 					content = "No release notes were provided for [this tag](" + github + m.ID + "/tree/" + n.Tag + ")."
 				}
+				revision := n.Revision
+				if revision == "" {
+					revision = "main"
+				}
+				download := downloadBody(m.ID, file, revision, content)
+				// Archived pages can reference files no longer present on main.
+				if n.Archived {
+					content = download
+				}
 				body, err := renderWith(releaseMarkdown, []byte(content), func(to string) string { return l.link(d, to) })
 				if err != nil {
 					return nil, nil, err
@@ -244,12 +267,7 @@ func (l *library) archives(out string) ([]page, []found, error) {
 				if n.Date != "" {
 					heading += " - " + n.Date
 				}
-				revision := n.Revision
-				if revision == "" {
-					revision = "main"
-				}
-				content = downloadBody(m.ID, file, revision, content)
-				if err := write(filepath.Join(out, dir, n.Version+".md"), []byte(heading+"\n\n"+content+"\n")); err != nil {
+				if err := write(filepath.Join(out, dir, n.Version+".md"), []byte(heading+"\n\n"+download+"\n")); err != nil {
 					return nil, nil, err
 				}
 			}

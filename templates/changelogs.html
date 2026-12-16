@@ -9,7 +9,8 @@
 <main id="main" class="prose changes">
 {{if .Note}}
 <p>{{if .Note.Date}}<time datetime="{{.Note.Date}}">{{.Note.Date}}</time> · {{end}}
-{{if .Note.Release}}<a href="{{.Note.Release}}">GitHub release</a>{{else if .Note.Tag}}<a href="https://github.com/TrogonEngine/{{.Module.ID}}/tree/{{.Note.Tag}}">Tagged source</a>{{else}}<a href="https://github.com/TrogonEngine/{{.Module.ID}}/blob/{{or .Note.Revision "main"}}/{{.Note.File}}">Source changelog</a>{{end}}</p>
+{{if .Note.Archived}}Archived notes{{if and .Note.File .Note.Revision}} · <a href="https://github.com/TrogonEngine/{{.Module.ID}}/blob/{{.Note.Revision}}/{{.Note.File}}">Original source</a>{{end}}
+{{else if .Note.Release}}<a href="{{.Note.Release}}">GitHub release</a>{{else if .Note.Tag}}<a href="https://github.com/TrogonEngine/{{.Module.ID}}/tree/{{.Note.Tag}}">Tagged source</a>{{else}}<a href="https://github.com/TrogonEngine/{{.Module.ID}}/blob/{{or .Note.Revision "main"}}/{{.Note.File}}">Source changelog</a>{{end}}</p>
 {{.Body}}
 {{else if .Log}}
 <p>Choose a version to read its release notes.</p>

@@ -16,6 +16,7 @@ type source struct {
 	Head     string            `json:"head"`
 	Releases []release         `json:"releases"`
 	Tags     map[string]string `json:"tags"` // full semantic version tag to commit
+	previous []note
 }
 
 type release struct {

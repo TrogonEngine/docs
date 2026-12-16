@@ -27,6 +27,7 @@ func main() {
 	base := flag.String("base", "/docs/", "path of the site on its host")
 	probe := flag.Bool("snapshot", false, "print main commits and GitHub releases as JSON, then exit")
 	sourceFile := flag.String("sources", "", "snapshot JSON with published releases")
+	previous := flag.String("previous", "", "history.json from the last successful deployment")
 	flag.Parse()
 	if *probe {
 		data, err := snapshot()
@@ -51,6 +52,19 @@ func main() {
 					log.Fatalf("invalid or missing snapshot for %s", m.ID)
 				}
 			}
+		}
+	}
+	if *previous != "" {
+		if sources == nil {
+			sources = map[string]source{}
+			for _, a := range allAreas() {
+				for _, m := range a.Modules {
+					sources[m.ID] = source{}
+				}
+			}
+		}
+		if err := restorePrevious(*previous, sources); err != nil {
+			log.Fatal(err)
 		}
 	}
 	if *sync {
