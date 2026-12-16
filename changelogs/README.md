@@ -1,6 +1,6 @@
 # Changelogs
 
-[Browse all versions](https://trogonengine.github.io/docs/changelogs/) or choose **Changelog** on a module page. Search accepts a module name and a version together, such as `core v0.1.0-alpha.4`.
+[Browse all versions](https://trogonengine.github.io/docs/changelogs/) or choose **Changelog** on a module page. Search for a module and a version together, such as `core v0.1.0-alpha.4`. Use `editor versions` to list Studio releases or `ui 0.1` to find UI tags with that prefix.
 
 The site builds a separate directory for each repository under `public/changelogs/`. For example, Core’s notes for one release are available in two formats.
 
@@ -13,11 +13,13 @@ Keep the source in the module repository. For a module with independent files, a
 
 Modules using Trogon’s release automation should keep their cumulative `CHANGELOG.md` and `VERSION` files. The site splits the changelog at level-two version headings such as `## v1.2.3 - 2026-12-16` and `## [1.2.3] - 2026-12-16`. It skips unreleased sections and combines repeated headings for the same version.
 
-Each build reads the full history. A version file takes priority over the cumulative entry. Published GitHub releases provide links and fill missing notes, including prereleases. Drafts stay private. Keep at least one of those sources for each version you want to preserve. The published files are regenerated on every deployment.
+A Git tag can precede the release announcement. The site lists full semantic version tags and links to the tagged source even before release notes arrive. A later changelog entry fills in the same page. The archive index favors tagged or published versions over higher numbers inherited from upstream.
+
+Each build reads the full history. A version file takes priority over the cumulative entry. Published GitHub releases provide links and fill missing notes, including prereleases. Drafts stay private. Keep at least one of those sources for each version you want to preserve. The published files are regenerated on every deployment. Downloads resolve inline links and images against the source revision. The site also publishes the original Markdown and source metadata in [history.json](https://trogonengine.github.io/docs/changelogs/history.json).
 
 ## Preview with GitHub releases
 
-For an offline preview, follow [Build and preview](../README.md#build-and-preview). To include release metadata, run the following commands from the site checkout with GitHub CLI signed in. Use the default disposable `.repos/` directory for synchronization.
+For an offline preview, follow [Build and preview](../README.md#build-and-preview). To include tags and release metadata, run the following commands from the site checkout with GitHub CLI signed in. Use the default disposable `.repos/` directory for synchronization.
 
 ```sh
 mkdir -p .repos

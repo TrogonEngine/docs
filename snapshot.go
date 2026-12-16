@@ -13,8 +13,9 @@ import (
 )
 
 type source struct {
-	Head     string    `json:"head"`
-	Releases []release `json:"releases"`
+	Head     string            `json:"head"`
+	Releases []release         `json:"releases"`
+	Tags     map[string]string `json:"tags"` // full semantic version tag to commit
 }
 
 type release struct {
@@ -63,7 +64,15 @@ func snapshotFrom(api func(...string) ([]byte, error)) ([]byte, error) {
 			if err != nil {
 				return nil, fmt.Errorf("%s releases: %w", m.ID, err)
 			}
-			sources[m.ID] = source{Head: head, Releases: releases}
+			data, err = api(base+"/tags?per_page=100", "--paginate", "--slurp")
+			if err != nil {
+				return nil, fmt.Errorf("%s tags: %w", m.ID, err)
+			}
+			tags, err := versionTags(data)
+			if err != nil {
+				return nil, fmt.Errorf("%s tags: %w", m.ID, err)
+			}
+			sources[m.ID] = source{Head: head, Releases: releases, Tags: tags}
 		}
 	}
 	return json.Marshal(sources)
@@ -101,4 +110,36 @@ func publishedReleases(data []byte) ([]release, error) {
 		return strings.Compare(a.Tag, b.Tag)
 	})
 	return out, nil
+}
+
+// Track Git tags separately. Many modules and forks tag commits without
+// creating a GitHub release. Ignore unrelated build and submodule tags.
+func versionTags(data []byte) (map[string]string, error) {
+	var pages [][]struct {
+		Name   string `json:"name"`
+		Commit struct {
+			SHA string `json:"sha"`
+		} `json:"commit"`
+	}
+	if err := json.Unmarshal(data, &pages); err != nil {
+		return nil, err
+	}
+	if len(pages) == 0 {
+		return nil, fmt.Errorf("no tag pages returned")
+	}
+	tags := map[string]string{}
+	for _, page := range pages {
+		if page == nil {
+			return nil, fmt.Errorf("missing tag page")
+		}
+		for _, t := range page {
+			if t.Name == "" || !validHead(t.Commit.SHA) {
+				return nil, fmt.Errorf("incomplete tag %q", t.Name)
+			}
+			if version(t.Name) != "" {
+				tags[t.Name] = t.Commit.SHA
+			}
+		}
+	}
+	return tags, nil
 }
