@@ -155,8 +155,14 @@ func history(root fs.FS, src source) ([]*note, error) {
 		if n.Date == "" {
 			n.Date = datePattern.FindString(r.Published)
 		}
-		if n.Body == "" {
-			n.Body = strings.TrimSpace(r.Body)
+		if body := strings.TrimSpace(r.Body); n.Body == "" && body != "" {
+			// GitHub notes are relative to the tagged repository root, even
+			// when an empty file exists under changelogs/. Use the release's
+			// exact tag since v1.2.3 and 1.2.3 may point to different commits.
+			n.File, n.Body = "", body
+			if sha := src.Tags[r.Tag]; validHead(sha) {
+				n.Revision = sha
+			}
 		}
 	}
 	// A tag can exist without a GitHub release or changelog heading. Keep
@@ -248,8 +254,9 @@ func (l *library) archives(out string) ([]page, []found, error) {
 					revision = "main"
 				}
 				download := downloadBody(m.ID, file, revision, content)
-				// Archived pages can reference files no longer present on main.
-				if n.Archived {
+				// Archived notes and GitHub releases can reference files
+				// no longer present on main.
+				if n.Archived || n.File == "" && n.Revision != "" {
 					content = download
 				}
 				body, err := renderWith(releaseMarkdown, []byte(content), func(to string) string { return l.link(d, to) })
