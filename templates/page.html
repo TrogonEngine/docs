@@ -1,0 +1,23 @@
+{{define "tree"}}{{$p := .}}<ul class="tree">
+<li><a href="{{.Base}}guide/"{{if eq .Path "guide/"}} aria-current="page"{{end}}>Guide</a></li>
+{{range project.Modules}}{{template "repo" (args $p .)}}{{end}}</ul>
+{{range .Areas}}<h2 class="{{.Key}}">{{.Name}}</h2>
+<ul class="tree">{{range .Modules}}{{template "repo" (args $p .)}}{{end}}</ul>
+{{end}}{{end}}
+{{define "repo"}}{{$p := .Page}}<li><a href="{{$p.Base}}{{.Module.ID}}/"{{if eq $p.Module.ID .Module.ID}}{{if eq $p.Doc.File "README.md"}} aria-current="page"{{else}} class="in"{{end}}{{end}}>{{.Module.Name}}</a>
+{{- if eq $p.Module.ID .Module.ID}}{{range $p.Sections}}{{if .Name}}<details{{if .Open}} open{{end}}><summary>{{.Name}}</summary>{{end}}<ul>{{range .Docs}}{{if ne .File "README.md"}}<li><a href="{{$p.Base}}{{.URL}}"{{if eq . $p.Doc}} aria-current="page"{{end}}>{{.Nav}}</a></li>{{end}}{{end}}</ul>{{if .Name}}</details>{{end}}{{end}}{{end}}</li>
+{{end}}
+{{define "main"}}<div class="title"><div>
+<h1>{{.Title}}</h1>
+{{if .Doc}}<p>{{if ne .Title .Module.Name}}<a href="{{.Base}}{{.Module.ID}}/">{{.Module.Name}}</a> {{end}}<a href="https://github.com/TrogonEngine/{{.Doc.Repo}}">Repository</a> <a href="https://github.com/TrogonEngine/{{.Doc.Repo}}/blob/main/{{.Doc.File}}">Source of this page</a></p>
+{{else}}<p>The whole engine on one page</p>{{end}}
+</div></div>
+<div class="book">
+<details class="side" open><summary>All documentation</summary><nav aria-label="Documentation">{{template "tree" .}}</nav></details>
+<main id="main" class="prose">
+{{.Body}}
+</main>
+{{if .Contents}}<nav class="toc" aria-labelledby="toc"><h2 id="toc">On this page</h2><ul>{{range .Contents}}
+<li><a href="#{{.ID}}">{{.Title}}</a>{{if .Children}}<ul>{{range .Children}}<li><a href="#{{.ID}}">{{.Title}}</a></li>{{end}}</ul>{{end}}</li>{{end}}
+</ul></nav>{{end}}
+</div>{{end}}

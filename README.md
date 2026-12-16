@@ -1,26 +1,101 @@
-# Trogon website
+# Trogon documentation
 
-The source of [trogonengine.github.io](https://trogonengine.github.io): the home page and the guide to every Trogon module.
+The documentation of the [Trogon engine](https://github.com/TrogonEngine), from all of its repositories, on one website: **[trogonengine.github.io/docs](https://trogonengine.github.io/docs/)**
 
-## Change it
+It has a [guide](https://trogonengine.github.io/docs/guide/) to the whole engine, the pages of each repository below, and a search over all of them.
+
+## Repositories
+
+### Project
+
+| Documentation | About | Repository |
+| --- | --- | --- |
+| [Trogon SDK](https://trogonengine.github.io/docs/trogon/) | Tested module versions, command-line tools and the project's records | [trogon](https://github.com/TrogonEngine/trogon) |
+| [Waterworks](https://trogonengine.github.io/docs/waterworks/) | A puzzle game in six rooms, made with the engine | [waterworks](https://github.com/TrogonEngine/waterworks) |
+
+### Foundation
+
+| Documentation | About | Repository |
+| --- | --- | --- |
+| [Core](https://trogonengine.github.io/docs/core/) | Plugins, clock, worlds, scripts and replay | [core](https://github.com/TrogonEngine/core) |
+| [Assets](https://trogonengine.github.io/docs/assets/) | Import, bake, load and hot reload | [assets](https://github.com/TrogonEngine/assets) |
+| [Diagnostics](https://trogonengine.github.io/docs/diagnostics/) | Frame times, hitches and crash reports | [diagnostics](https://github.com/TrogonEngine/diagnostics) |
+
+### Simulation
+
+| Documentation | About | Repository |
+| --- | --- | --- |
+| [Physics](https://trogonengine.github.io/docs/physics/) | Collision, characters, bodies and joints, in 3D and 2D | [physics](https://github.com/TrogonEngine/physics) |
+| [Navigation](https://trogonengine.github.io/docs/navigation/) | Pathfinding and crowds | [navigation](https://github.com/TrogonEngine/navigation) |
+| [Animation](https://trogonengine.github.io/docs/animation/) | Blending, state machines, IK and retargeting | [animation](https://github.com/TrogonEngine/animation) |
+| [Characters](https://trogonengine.github.io/docs/characters/) | Interchangeable parts and facial animation | [characters](https://github.com/TrogonEngine/characters) |
+| [Effects](https://trogonengine.github.io/docs/effects/) | Particles that replay the same way | [effects](https://github.com/TrogonEngine/effects) |
+
+### Picture and interface
+
+| Documentation | About | Repository |
+| --- | --- | --- |
+| [Render](https://trogonengine.github.io/docs/render/) | The 3D and 2D renderer | [render](https://github.com/TrogonEngine/render) |
+| [Text](https://trogonengine.github.io/docs/text/) | Translation, layout in any direction, fonts | [text](https://github.com/TrogonEngine/text) |
+| [Game UI](https://trogonengine.github.io/docs/gameui/) | HUD and menu layout without a window | [gameui](https://github.com/TrogonEngine/gameui) |
+
+### Sound
+
+| Documentation | About | Repository |
+| --- | --- | --- |
+| [Mixer](https://trogonengine.github.io/docs/mixer/) | Voices, buses, effects, reverb and streaming | [mixer](https://github.com/TrogonEngine/mixer) |
+| [Audio3D](https://trogonengine.github.io/docs/audio3d/) | Stereo, headphone and surround placement | [audio3d](https://github.com/TrogonEngine/audio3d) |
+
+### Generation
+
+| Documentation | About | Repository |
+| --- | --- | --- |
+| [Procedural](https://trogonengine.github.io/docs/procedural/) | Seeded graphs for fields, points and instances | [procedural](https://github.com/TrogonEngine/procedural) |
+| [Worlds](https://trogonengine.github.io/docs/worlds/) | Terrain, roads and solvable interiors | [worlds](https://github.com/TrogonEngine/worlds) |
+
+### Tools
+
+| Documentation | About | Repository |
+| --- | --- | --- |
+| [Studio](https://trogonengine.github.io/docs/editor/) | The scene, map, screen and character editor | [editor](https://github.com/TrogonEngine/editor) |
+| [Playtest](https://trogonengine.github.io/docs/playtest/) | Scenarios, sweeps and failures you can share | [playtest](https://github.com/TrogonEngine/playtest) |
+| [Agents](https://trogonengine.github.io/docs/agents/) | Reviewed proposals from Codex and Claude Code, and an MCP bridge | [agents](https://github.com/TrogonEngine/agents) |
+
+### Forks
+
+| Documentation | About | Repository |
+| --- | --- | --- |
+| [Platform](https://trogonengine.github.io/docs/platform/) | Windows, input and presentation, from gogpu/gogpu | [platform](https://github.com/TrogonEngine/platform) |
+| [GPU](https://trogonengine.github.io/docs/gpu/) | WebGPU on native backends, from gogpu/wgpu | [gpu](https://github.com/TrogonEngine/gpu) |
+| [Shader](https://trogonengine.github.io/docs/shader/) | WGSL compiler, from gogpu/naga | [shader](https://github.com/TrogonEngine/shader) |
+| [Canvas](https://trogonengine.github.io/docs/canvas/) | 2D drawing, from gogpu/gg | [canvas](https://github.com/TrogonEngine/canvas) |
+| [UI](https://trogonengine.github.io/docs/ui/) | Widgets and screen files, from gogpu/ui | [ui](https://github.com/TrogonEngine/ui) |
+| [Audio](https://trogonengine.github.io/docs/audio/) | Sound devices, from gogpu/audio | [audio](https://github.com/TrogonEngine/audio) |
+| [goffi](https://trogonengine.github.io/docs/goffi/) | Native calls without a C compiler, from go-webgpu/goffi | [goffi](https://github.com/TrogonEngine/goffi) |
+
+## Where to change a page
+
+| Page | File |
+| --- | --- |
+| A repository's pages | `README.md` and the other Markdown files **in that repository**. Each page links to its source. |
+| The guide | [content/guide.md](content/guide.md). Every heading needs an `{#id}`. |
+| The guide's first program | [content/crate.go.txt](content/crate.go.txt). Run it after changing it. |
+| The home page and the module list | [templates/home.html](templates/home.html) and [modules.go](modules.go) |
+
+A merge to `main` here publishes the site. Every six hours it is built again with what changed in the other repositories. To publish a change at once, run the [Site workflow](https://github.com/TrogonEngine/docs/actions/workflows/pages.yml).
+
+## Build it
 
 ```sh
-go run . -serve localhost:8000
+go run . -sync                   # fetch the repositories and build
+go run . -serve localhost:8000   # build again and serve it
 go test ./...
 ```
 
-| File | What it holds |
-| --- | --- |
-| [content/guide.md](content/guide.md) | The guide. Every heading needs an `{#id}`. |
-| [content/crate.go.txt](content/crate.go.txt) | The guide's first program. Run it after changing it. |
-| [modules.go](modules.go) | The modules on the home page. Each one needs a section in the guide. |
-| [templates](templates) | The pages |
-| [static](static) | Styles, script, fonts and pictures |
+The build lists broken links. A broken link on the home page or in the guide stops it. `AGENTS.md`, changelogs and codes of conduct are left out.
 
-The tests fail when a link inside the site is broken or a module has no section. A merge to `main` publishes the site.
-
-Keep the details of a module in its own README, and link to them from here.
+A new repository needs a line in `modules.go` and a section in the guide.
 
 ## Licenses
 
-Inter is under the [SIL Open Font License](static/fonts/OFL.txt). No license has been chosen for the rest yet.
+Chakra Petch, Sofia Sans and JetBrains Mono are under the [SIL Open Font License](static/fonts). The trogon illustration was made with OpenAI Imagegen. No license has been chosen for the rest yet.

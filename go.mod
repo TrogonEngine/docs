@@ -1,4 +1,4 @@
-module github.com/trogonengine/trogonengine.github.io
+module github.com/trogonengine/docs
 
 go 1.27.0
 

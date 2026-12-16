@@ -1,4 +1,4 @@
-Everything about the engine on one page: run it, write a first program, then find the module you need. Each module's README has its details.
+Everything about the engine on one page: run it, write a first program, then find the module you need. Each module has its own pages with the details.
 
 Trogon is before 1.0. A release can change an API or a file format in place, and there are no converters for old files.
 
@@ -93,7 +93,7 @@ The app, plugins, clock, input, events, worlds, scripts and replay. Everything e
 
 - Start at `core.NewApp`, with `world.New()` from `core/world` for entities.
 - The shared types are in `core/contracts`.
-- [README](https://github.com/TrogonEngine/core)
+- [Documentation](https://github.com/TrogonEngine/core)
 
 ### Assets {#assets}
 
@@ -101,14 +101,14 @@ Imports textures, glTF models, materials, shaders and sounds, and loads them by 
 
 - Start at `bake.Open` in development and `assets.OpenPakFile` in a release.
 - Commit the `.meta` file that appears beside each source. It holds the ID.
-- [README](https://github.com/TrogonEngine/assets)
+- [Documentation](https://github.com/TrogonEngine/assets)
 
 ### Diagnostics {#diagnostics}
 
 Times every frame, saves a trace when one is slow, notices a hang and writes crash reports.
 
 - Start at `diagnostics.New`.
-- [README](https://github.com/TrogonEngine/diagnostics)
+- [Documentation](https://github.com/TrogonEngine/diagnostics)
 
 ### Physics {#physics}
 
@@ -116,7 +116,7 @@ Colliders, characters, rigid bodies and joints in 3D. The package `physics/flat`
 
 - Start at `physics.New()` in 3D and `flat.Space` in 2D.
 - Joints are fixed, ball, hinge, slider and distance, with limits, motors and springs.
-- [README](https://github.com/TrogonEngine/physics)
+- [Documentation](https://github.com/TrogonEngine/physics)
 
 ### Navigation {#navigation}
 
@@ -124,7 +124,7 @@ Finds paths on grids and moves crowds along them. Ground can cost more for some 
 
 - Start at `nav.Bake`, then `Grid.Find`. The package name is `nav`.
 - `Path.Failure` says why a path falls short.
-- [README](https://github.com/TrogonEngine/navigation)
+- [Documentation](https://github.com/TrogonEngine/navigation)
 
 ### Animation {#animation}
 
@@ -132,90 +132,90 @@ Skeletal clips, blend spaces, state machines, layers, IK, foot placement, morph 
 
 - Start at `anim.GraphSpec` for a state machine. The package name is `anim`.
 - `retarget.Auto` knows Mixamo, Unreal, Rigify, VRM and common glTF bone names.
-- [README](https://github.com/TrogonEngine/animation)
+- [Documentation](https://github.com/TrogonEngine/animation)
 
 ### Characters {#characters}
 
 Builds a character from interchangeable parts and plays its face: expressions, blinks, gaze and speech, at the audio cursor.
 
 - Start at `characters.ImportGLTF` and `characters.Assemble`.
-- [README](https://github.com/TrogonEngine/characters)
+- [Documentation](https://github.com/TrogonEngine/characters)
 
 ### Effects {#effects}
 
 Particles for 3D and 2D that follow the simulation clock, so a replay shows the same smoke. There are 16 presets, and a recipe with a seed varies them.
 
 - Start at `effects.Preset` or `effects.Generate`.
-- [README](https://github.com/TrogonEngine/effects)
+- [Documentation](https://github.com/TrogonEngine/effects)
 
 ### Render {#render}
 
 Draws worlds in a window or to a picture: shadows, materials, clustered lights, fog, decals, depth of field and anti-aliasing. `render/scene2d` draws sprites, and `render/worldui` puts a screen on a panel in the scene.
 
 - Start at `render/scenerender` with `render/window`, or with `render/null` to draw nothing.
-- [README](https://github.com/TrogonEngine/render)
+- [Documentation](https://github.com/TrogonEngine/render)
 
 ### Text {#text}
 
 Translates messages and lays out text in Latin, Arabic, Hebrew, Devanagari and CJK. Inter and three Noto fonts come with it. CJK uses a font of the system.
 
 - Start at `text.Load` and `shape.Shaper`.
-- [README](https://github.com/TrogonEngine/text)
+- [Documentation](https://github.com/TrogonEngine/text)
 
 ### Game UI {#gameui}
 
 Lays out HUDs and menus and routes pointer, keyboard and gamepad to them, without a window. For layouts in files with a visual editor, use [screen files](#ui) instead.
 
 - Start at `gameui.Compile`.
-- [README](https://github.com/TrogonEngine/gameui)
+- [Documentation](https://github.com/TrogonEngine/gameui)
 
 ### Mixer {#mixer}
 
 Mixes clips and Ogg Vorbis streams, with buses, ducking, filters, compressor, limiter and reverb per room.
 
 - Start at `mixer.New`. `mixer/gogpu` plays to a device and `mixer/null` runs offline.
-- [README](https://github.com/TrogonEngine/mixer)
+- [Documentation](https://github.com/TrogonEngine/mixer)
 
 ### Audio3D {#audio3d}
 
 Places mono sounds around the listener for stereo, headphones or surround, with Doppler.
 
 - Start at `Listener.Locate` and `audio3d.NewVoice`.
-- [README](https://github.com/TrogonEngine/audio3d)
+- [Documentation](https://github.com/TrogonEngine/audio3d)
 
 ### Procedural {#procedural}
 
 Runs graphs of small functions over a grid, or lays out points and instances. After a change it regenerates only the cells that depend on it.
 
 - Start at `procedural.Compile` or `procedural.CompileLayout`.
-- [README](https://github.com/TrogonEngine/procedural)
+- [Documentation](https://github.com/TrogonEngine/procedural)
 
 ### Worlds {#worlds}
 
 Generates terrain, roads that reach every landmark, and interiors whose locks and keys can be solved.
 
 - Start at `worlds.New`, or try `go run ./cmd/worlds -seed 42`.
-- [README](https://github.com/TrogonEngine/worlds)
+- [Documentation](https://github.com/TrogonEngine/worlds)
 
 ### Editor {#editor}
 
 Trogon Studio and the packages it is made of. See [Studio](#studio) below.
 
 - `studio.Run` starts Studio with your own plugins.
-- [README](https://github.com/TrogonEngine/editor)
+- [Documentation](https://github.com/TrogonEngine/editor)
 
 ### Agents {#agents}
 
 Connects Codex, Claude Code or any MCP client to a project. See [Work with an agent](#work-with-an-agent) below.
 
-- [README](https://github.com/TrogonEngine/agents)
+- [Documentation](https://github.com/TrogonEngine/agents)
 
 ### Playtest {#playtest}
 
 Runs scenarios against a game and reports the first step, tick and state hash where one fails. It works without the engine. See [Test a game](#test) below.
 
 - Start at `playtest.Suite`.
-- [README](https://github.com/TrogonEngine/playtest)
+- [Documentation](https://github.com/TrogonEngine/playtest)
 
 ### Forks of GoGPU and goffi {#forks}
 
@@ -223,31 +223,31 @@ The graphics, interface and sound devices come from forks of the [GoGPU](https:/
 
 #### Platform {#platform}
 
-Windows, input and frame presentation. Package `gogpu`. Fork of [gogpu/gogpu](https://github.com/gogpu/gogpu). [README](https://github.com/TrogonEngine/platform)
+Windows, input and frame presentation. Package `gogpu`. Fork of [gogpu/gogpu](https://github.com/gogpu/gogpu). [Documentation](https://github.com/TrogonEngine/platform)
 
 #### GPU {#gpu}
 
-WebGPU on Vulkan, Metal, DirectX 12, OpenGL ES and a software renderer. Package `wgpu`. Fork of [gogpu/wgpu](https://github.com/gogpu/wgpu). [README](https://github.com/TrogonEngine/gpu)
+WebGPU on Vulkan, Metal, DirectX 12, OpenGL ES and a software renderer. Package `wgpu`. Fork of [gogpu/wgpu](https://github.com/gogpu/wgpu). [Documentation](https://github.com/TrogonEngine/gpu)
 
 #### Shader {#shader}
 
-Compiles WGSL to SPIR-V, MSL, HLSL, GLSL and experimental DXIL. Package `naga`. Fork of [gogpu/naga](https://github.com/gogpu/naga). [README](https://github.com/TrogonEngine/shader)
+Compiles WGSL to SPIR-V, MSL, HLSL, GLSL and experimental DXIL. Package `naga`. Fork of [gogpu/naga](https://github.com/gogpu/naga). [Documentation](https://github.com/TrogonEngine/shader)
 
 #### Canvas {#canvas}
 
-Draws shapes, paths, text and SVG in 2D. Package `gg`. Fork of [gogpu/gg](https://github.com/gogpu/gg). [README](https://github.com/TrogonEngine/canvas)
+Draws shapes, paths, text and SVG in 2D. Package `gg`. Fork of [gogpu/gg](https://github.com/gogpu/gg). [Documentation](https://github.com/TrogonEngine/canvas)
 
 #### UI {#ui}
 
-Desktop widgets and [screen files](https://github.com/TrogonEngine/ui/blob/main/docs/SCREENS.md): layouts in text that reload on save and open in a visual editor. Fork of [gogpu/ui](https://github.com/gogpu/ui). [README](https://github.com/TrogonEngine/ui)
+Desktop widgets and [screen files](https://github.com/TrogonEngine/ui/blob/main/docs/SCREENS.md): layouts in text that reload on save and open in a visual editor. Fork of [gogpu/ui](https://github.com/gogpu/ui). [Documentation](https://github.com/TrogonEngine/ui)
 
 #### Audio {#audio}
 
-Sound devices on Windows, macOS, Linux, Android and the browser. Fork of [gogpu/audio](https://github.com/gogpu/audio). [README](https://github.com/TrogonEngine/audio)
+Sound devices on Windows, macOS, Linux, Android and the browser. Fork of [gogpu/audio](https://github.com/gogpu/audio). [Documentation](https://github.com/TrogonEngine/audio)
 
 #### goffi {#goffi}
 
-Calls native libraries without a C compiler. Fork of [go-webgpu/goffi](https://github.com/go-webgpu/goffi). [README](https://github.com/TrogonEngine/goffi)
+Calls native libraries without a C compiler. Fork of [go-webgpu/goffi](https://github.com/go-webgpu/goffi). [Documentation](https://github.com/TrogonEngine/goffi)
 
 ## Studio {#studio}
 
@@ -259,7 +259,7 @@ CGO_ENABLED=0 go run ./cmd/editor -project /path/to/project -scene scenes/level.
 
 Without `-project` it opens a small example.
 
-![A generated interior in Studio's 2D view, with its rooms, doors and keys](../img/studio-map.webp)
+![A generated interior in Studio's 2D view, with its rooms, doors and keys](https://trogonengine.github.io/docs/img/studio-map.webp)
 
 | View | What you edit | Guide |
 | --- | --- | --- |
