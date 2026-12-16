@@ -1,0 +1,360 @@
+Everything about the engine on one page: run it, write a first program, then find the module you need. Each module's README has its details.
+
+Trogon is before 1.0. A release can change an API or a file format in place, and there are no converters for old files.
+
+## Run it {#run}
+
+Install Git and [Go 1.27.1](https://go.dev/dl/). You need no C compiler. On Linux, a window needs X11 or Wayland and a Vulkan driver.
+
+### Play Waterworks {#play}
+
+Waterworks is a puzzle game in six rooms and the engine's reference project.
+
+```sh
+git clone https://github.com/TrogonEngine/waterworks.git
+cd waterworks
+export CGO_ENABLED=0
+go run ./cmd/game
+```
+
+Press Enter to start. Walk with WASD, run with Shift, look with the mouse and pause with Escape. On a small integrated GPU, add `-preset=Low`.
+
+### Open the game in its editor {#open-editor}
+
+```sh
+go run ./cmd/editor
+```
+
+Press F5 to play the open room. Press Ctrl+G and choose **Run suite** to test it, unsaved changes included.
+
+### Render without a window {#headless}
+
+The SDK draws a test scene to a PNG on the CPU. It works on a server and without a graphics card.
+
+```sh
+git clone https://github.com/TrogonEngine/trogon.git
+cd trogon
+CGO_ENABLED=0 go run ./cmd/headless -backend software -out cubes.png
+```
+
+## How it fits together {#structure}
+
+{{stack}}
+
+- **An app is a list of plugins.** Physics, rendering and your own rules are all plugins. Each one says what it provides and what it needs, and the app starts them in the right order.
+- **The world holds entities.** An entity has a stable ID and components, such as a transform, a collider or a light. Scenes are JSON files of entities.
+- **Rules run in ticks.** A tick is 1/60 of a second, whatever the frame rate. The same inputs give the same state after each tick, which is what makes replays and tests possible.
+- **Systems declare what they touch.** When two systems write the same component, you say which runs first. If you don't, the app refuses to start.
+- **Modules meet in contracts.** Physics never imports the renderer. Both import the small packages in `core/contracts`, so a game can leave out or replace either one.
+
+## Your first program {#first-program}
+
+This program drops a crate for half a second and prints how high it still is. It needs no window.
+
+```sh
+mkdir crate && cd crate
+go mod init example.com/crate
+```
+
+Save this as `main.go`:
+
+```go
+{{crate}}
+```
+
+```sh
+go mod tidy
+go run .
+```
+
+It prints `0.76 m`, and it prints the same every time.
+
+From here:
+
+- Put your rules in a plugin. The [Core README](https://github.com/TrogonEngine/core#write-a-plugin) has a complete one.
+- Draw the world with [Render](#render).
+- Read how [Waterworks](https://github.com/TrogonEngine/waterworks) does it: rules in `game/`, the window in `cmd/game`, the editor in `cmd/editor`.
+
+The SDK module, `github.com/trogonengine/trogon`, still pins older module versions and needs the `replace` lines of its [go.mod](https://github.com/TrogonEngine/trogon/blob/main/go.mod). Import the modules directly, as above, and you need none.
+
+## Modules {#modules}
+
+Each module is a repository with its own version and tests. Import only what you use:
+
+```sh
+go get github.com/trogonengine/physics@latest
+```
+
+For [platform](#platform), [shader](#shader), [audio](#audio) and [goffi](#goffi), use `@main` instead. Their older tags come from the upstream projects.
+
+### Core {#core}
+
+The app, plugins, clock, input, events, worlds, scripts and replay. Everything else builds on it.
+
+- Start at `core.NewApp`, with `world.New()` from `core/world` for entities.
+- The shared types are in `core/contracts`.
+- [README](https://github.com/TrogonEngine/core)
+
+### Assets {#assets}
+
+Imports textures, glTF models, materials, shaders and sounds, and loads them by a stable ID. Saved files reload in the running game.
+
+- Start at `bake.Open` in development and `assets.OpenPakFile` in a release.
+- Commit the `.meta` file that appears beside each source. It holds the ID.
+- [README](https://github.com/TrogonEngine/assets)
+
+### Diagnostics {#diagnostics}
+
+Times every frame, saves a trace when one is slow, notices a hang and writes crash reports.
+
+- Start at `diagnostics.New`.
+- [README](https://github.com/TrogonEngine/diagnostics)
+
+### Physics {#physics}
+
+Colliders, characters, rigid bodies and joints in 3D. The package `physics/flat` is a separate 2D library with its own bodies, joints and characters.
+
+- Start at `physics.New()` in 3D and `flat.Space` in 2D.
+- Joints are fixed, ball, hinge, slider and distance, with limits, motors and springs.
+- [README](https://github.com/TrogonEngine/physics)
+
+### Navigation {#navigation}
+
+Finds paths on grids and moves crowds along them. Ground can cost more for some agents, doors open and close, and links cover jumps, ladders and teleports.
+
+- Start at `nav.Bake`, then `Grid.Find`. The package name is `nav`.
+- `Path.Failure` says why a path falls short.
+- [README](https://github.com/TrogonEngine/navigation)
+
+### Animation {#animation}
+
+Skeletal clips, blend spaces, state machines, layers, IK, foot placement, morph targets and retargeting between humanoid rigs.
+
+- Start at `anim.GraphSpec` for a state machine. The package name is `anim`.
+- `retarget.Auto` knows Mixamo, Unreal, Rigify, VRM and common glTF bone names.
+- [README](https://github.com/TrogonEngine/animation)
+
+### Characters {#characters}
+
+Builds a character from interchangeable parts and plays its face: expressions, blinks, gaze and speech, at the audio cursor.
+
+- Start at `characters.ImportGLTF` and `characters.Assemble`.
+- [README](https://github.com/TrogonEngine/characters)
+
+### Effects {#effects}
+
+Particles for 3D and 2D that follow the simulation clock, so a replay shows the same smoke. There are 16 presets, and a recipe with a seed varies them.
+
+- Start at `effects.Preset` or `effects.Generate`.
+- [README](https://github.com/TrogonEngine/effects)
+
+### Render {#render}
+
+Draws worlds in a window or to a picture: shadows, materials, clustered lights, fog, decals, depth of field and anti-aliasing. `render/scene2d` draws sprites, and `render/worldui` puts a screen on a panel in the scene.
+
+- Start at `render/scenerender` with `render/window`, or with `render/null` to draw nothing.
+- [README](https://github.com/TrogonEngine/render)
+
+### Text {#text}
+
+Translates messages and lays out text in Latin, Arabic, Hebrew, Devanagari and CJK. Inter and three Noto fonts come with it. CJK uses a font of the system.
+
+- Start at `text.Load` and `shape.Shaper`.
+- [README](https://github.com/TrogonEngine/text)
+
+### Game UI {#gameui}
+
+Lays out HUDs and menus and routes pointer, keyboard and gamepad to them, without a window. For layouts in files with a visual editor, use [screen files](#ui) instead.
+
+- Start at `gameui.Compile`.
+- [README](https://github.com/TrogonEngine/gameui)
+
+### Mixer {#mixer}
+
+Mixes clips and Ogg Vorbis streams, with buses, ducking, filters, compressor, limiter and reverb per room.
+
+- Start at `mixer.New`. `mixer/gogpu` plays to a device and `mixer/null` runs offline.
+- [README](https://github.com/TrogonEngine/mixer)
+
+### Audio3D {#audio3d}
+
+Places mono sounds around the listener for stereo, headphones or surround, with Doppler.
+
+- Start at `Listener.Locate` and `audio3d.NewVoice`.
+- [README](https://github.com/TrogonEngine/audio3d)
+
+### Procedural {#procedural}
+
+Runs graphs of small functions over a grid, or lays out points and instances. After a change it regenerates only the cells that depend on it.
+
+- Start at `procedural.Compile` or `procedural.CompileLayout`.
+- [README](https://github.com/TrogonEngine/procedural)
+
+### Worlds {#worlds}
+
+Generates terrain, roads that reach every landmark, and interiors whose locks and keys can be solved.
+
+- Start at `worlds.New`, or try `go run ./cmd/worlds -seed 42`.
+- [README](https://github.com/TrogonEngine/worlds)
+
+### Editor {#editor}
+
+Trogon Studio and the packages it is made of. See [Studio](#studio) below.
+
+- `studio.Run` starts Studio with your own plugins.
+- [README](https://github.com/TrogonEngine/editor)
+
+### Agents {#agents}
+
+Connects Codex, Claude Code or any MCP client to a project. See [Work with an agent](#work-with-an-agent) below.
+
+- [README](https://github.com/TrogonEngine/agents)
+
+### Playtest {#playtest}
+
+Runs scenarios against a game and reports the first step, tick and state hash where one fails. It works without the engine. See [Test a game](#test) below.
+
+- Start at `playtest.Suite`.
+- [README](https://github.com/TrogonEngine/playtest)
+
+### Forks of GoGPU and goffi {#forks}
+
+The graphics, interface and sound devices come from forks of the [GoGPU](https://github.com/gogpu) projects and [goffi](https://github.com/go-webgpu/goffi). They have `trogonengine` import paths but keep the package names of the originals. Do not mix a fork with its original in one program: Go treats their types as different.
+
+#### Platform {#platform}
+
+Windows, input and frame presentation. Package `gogpu`. Fork of [gogpu/gogpu](https://github.com/gogpu/gogpu). [README](https://github.com/TrogonEngine/platform)
+
+#### GPU {#gpu}
+
+WebGPU on Vulkan, Metal, DirectX 12, OpenGL ES and a software renderer. Package `wgpu`. Fork of [gogpu/wgpu](https://github.com/gogpu/wgpu). [README](https://github.com/TrogonEngine/gpu)
+
+#### Shader {#shader}
+
+Compiles WGSL to SPIR-V, MSL, HLSL, GLSL and experimental DXIL. Package `naga`. Fork of [gogpu/naga](https://github.com/gogpu/naga). [README](https://github.com/TrogonEngine/shader)
+
+#### Canvas {#canvas}
+
+Draws shapes, paths, text and SVG in 2D. Package `gg`. Fork of [gogpu/gg](https://github.com/gogpu/gg). [README](https://github.com/TrogonEngine/canvas)
+
+#### UI {#ui}
+
+Desktop widgets and [screen files](https://github.com/TrogonEngine/ui/blob/main/docs/SCREENS.md): layouts in text that reload on save and open in a visual editor. Fork of [gogpu/ui](https://github.com/gogpu/ui). [README](https://github.com/TrogonEngine/ui)
+
+#### Audio {#audio}
+
+Sound devices on Windows, macOS, Linux, Android and the browser. Fork of [gogpu/audio](https://github.com/gogpu/audio). [README](https://github.com/TrogonEngine/audio)
+
+#### goffi {#goffi}
+
+Calls native libraries without a C compiler. Fork of [go-webgpu/goffi](https://github.com/go-webgpu/goffi). [README](https://github.com/TrogonEngine/goffi)
+
+## Studio {#studio}
+
+```sh
+git clone https://github.com/TrogonEngine/editor.git
+cd editor
+CGO_ENABLED=0 go run ./cmd/editor -project /path/to/project -scene scenes/level.scene
+```
+
+Without `-project` it opens a small example.
+
+![A generated interior in Studio's 2D view, with its rooms, doors and keys](../img/studio-map.webp)
+
+| View | What you edit | Guide |
+| --- | --- | --- |
+| 3D | Entities in a scene, and the output of a procedural graph | [README](https://github.com/TrogonEngine/editor#keys) |
+| 2D | Side-view and top-down maps | [2D maps](https://github.com/TrogonEngine/editor/blob/main/docs/2d.md) |
+| Screen | HUDs, menus and any other layout | [Screens](https://github.com/TrogonEngine/editor/blob/main/docs/screens.md) |
+| Character | Parts, morphs and dialogue | [Characters](https://github.com/TrogonEngine/editor/blob/main/docs/characters.md) |
+
+- **Play never changes your scene.** F5 runs a copy, and stopping discards it.
+- **A crash loses little.** Every edit goes to a journal. Start with `-recover` to get the scenes, the selection and the undo history back.
+- **Undo crosses scenes**, also for changes that an agent made.
+
+Studio alone does not know your game's rules. To play them in the editor, build your own with `studio.Run` and your plugins, as the [distribute example](https://github.com/TrogonEngine/editor/tree/main/examples/distribute) does.
+
+## Test a game {#test}
+
+A scenario is a JSON file of steps: walk here, use that, check this. The playtest runner replays it without a window and compares the state hash after each tick.
+
+```sh
+cd waterworks
+export CGO_ENABLED=0
+go run ./cmd/playtest                                  # every scenario
+go run ./cmd/playtest -scenario slice -seeds 1-8,42    # one, with several seeds
+go run ./cmd/playtest -scenario maps -check-faults     # does the test notice a broken step?
+```
+
+When one fails, export it and replay it on another machine:
+
+```sh
+go run ./cmd/playtest -scenario slice -fault -report failure.json
+go run ./cmd/playtest -reproduce failure.json
+```
+
+`-fault` breaks a step on purpose, so you can try this now. The bundle holds the scenario, the level and the first mismatch. It leaves out credentials and home paths.
+
+For your own game, write the parser and the simulator of a [`playtest.Suite`](https://github.com/TrogonEngine/playtest#run-a-scenario).
+
+## Work with an agent {#work-with-an-agent}
+
+There are two ways in, and both leave the decision to you.
+
+**From the editor.** In the Waterworks editor, **Ask Codex** or **Ask Claude Code** sends the selected test result to the CLI you are signed in to. **Propose** asks for a change to the selected entity. You compare the preview, then apply or discard it. Choose **Copy brief** first to see what would be sent. Requests can use your account's quota.
+
+**Over MCP.** A host built with `-tags agentapi` serves an API on a local socket, and `mcp-bridge` connects an MCP client to it. Tokens have scopes, such as reading or editing one scene. Each change is a step you can undo. Normal builds do not contain the API.
+
+See the [Agents README](https://github.com/TrogonEngine/agents#connect-an-agent) and the [method reference](https://github.com/TrogonEngine/agents/blob/main/docs/agent-api.md).
+
+## Ship a game {#ship}
+
+A game is one Go binary:
+
+```sh
+CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o mygame .
+```
+
+Bake large assets into one file with the SDK's `assetbake`, then embed the file or put it beside the binary:
+
+```sh
+go run ./cmd/assetbake pak -root /path/to/assets -out game.pak
+```
+
+Waterworks' [release command](https://github.com/TrogonEngine/waterworks/tree/main/cmd/release) writes a Linux archive with a desktop entry and an icon. The same commit gives the same bytes.
+
+## Platforms {#platforms}
+
+| System | State |
+| --- | --- |
+| Linux amd64 | Measured on Wayland and X11, with Vulkan on NVIDIA and in software. GNOME needs Wayland. |
+| Windows | Builds. The libraries are tested in CI. The game is untested. |
+| macOS | Builds. Metal was measured on a hosted machine. The game is untested. |
+| Linux arm64 | Builds, untested |
+| Browser | Waterworks' rooms 1 to 3 build. The demo still needs two unreleased fixes to the forks. |
+
+The [platform record](https://github.com/TrogonEngine/trogon/blob/main/docs/platforms.md) has the evidence for each claim, and [known issues](https://github.com/TrogonEngine/waterworks/blob/main/docs/release/known-issues.md) lists what players can meet.
+
+## Versions {#versions}
+
+- Each module has its own tags, such as `v0.1.0-alpha.4`. `go list -m all` shows the ones your game uses.
+- Read a module's `CHANGELOG.md` before you update. Look for breaking changes first.
+- After an update, run your scenarios. If a state hash changed, the simulation changed.
+- The SDK adopts a module version only after its tests and the Waterworks routes pass. See the [release policy](https://github.com/TrogonEngine/trogon/blob/main/docs/versions.md).
+
+## Work on the engine {#contribute}
+
+To change several modules at once, clone them side by side and join them in a Go workspace. [Working with the modules](https://github.com/TrogonEngine/trogon/blob/main/docs/modules.md) has the commands.
+
+1. Find the module that [owns the behaviour](https://github.com/TrogonEngine/trogon/blob/main/docs/repositories.md).
+2. Change it, with a test that fails without the change.
+3. Test it alone, with `GOWORK=off`. A workspace can hide a missing requirement.
+4. Open a pull request. `main` only changes through one.
+
+The [roadmap](https://github.com/TrogonEngine/trogon/blob/main/docs/roadmap.md) lists open work. There is also a [plan for the authoring tools in Portuguese](https://github.com/TrogonEngine/trogon/blob/main/docs/authoring.pt-BR.md).
+
+## Licenses {#licenses}
+
+The forks, Audio3D, Characters, Game UI, Procedural and Worlds are MIT. The other modules, the SDK and Waterworks have no license yet, so ask before you reuse their code.
+
+The fonts are under the SIL Open Font License. The trogon illustration was made with OpenAI Imagegen.

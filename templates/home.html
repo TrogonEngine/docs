@@ -1,0 +1,61 @@
+{{define "main"}}<main id="main">
+<section class="hero">
+<img class="art" src="{{.Root}}img/art.webp" alt="" width="1942" height="809" fetchpriority="high">
+<div class="pitch">
+<h1>A game engine in Go, with no C compiler.</h1>
+<p>Build 3D and 2D games, edit them in Trogon Studio and replay a failure to the exact tick where it began.</p>
+<p class="actions"><a class="button" href="{{.Root}}guide/">Read the guide</a> <a class="quiet" href="{{.Root}}guide/#first-program">Write a first program</a></p>
+</div>
+</section>
+
+<section class="run wide">
+<div>
+<h2>Play it from source</h2>
+<p>Waterworks is a puzzle game in six rooms, made with the engine. With Go 1.27.1 and a Vulkan driver, these lines start it on Linux.</p>
+<p><a href="{{.Root}}guide/#platforms">What works on other systems</a></p>
+</div>
+<pre><code>git clone https://github.com/TrogonEngine/waterworks.git
+cd waterworks
+CGO_ENABLED=0 go run ./cmd/game</code></pre>
+</section>
+
+<section class="shots wide" aria-label="Pictures of Waterworks">
+<figure class="big"><img src="{{.Root}}img/lectern.webp" alt="The keeper stands at a lectern in front of three glowing dials" width="1280" height="720" loading="lazy"></figure>
+<figure><img src="{{.Root}}img/depot.webp" alt="A depot with a robot in every green bay" width="1280" height="720" loading="lazy"></figure>
+<figure><img src="{{.Root}}img/aisle6.webp" alt="A store aisle with shelves full of bottles" width="1280" height="720" loading="lazy"></figure>
+<p>Waterworks, drawn by the engine without a window.</p>
+</section>
+
+<section class="tell wide">
+<div class="words">
+<h2>Find the tick that broke</h2>
+<p>The simulation runs in fixed ticks, and the same inputs give the same state. A scenario replays a route with no window. When it fails, you get the step, the tick and the state hash, in a file that a colleague can replay.</p>
+<p><a href="{{.Root}}guide/#test">Test a game</a></p>
+</div>
+<pre><code>$ go run ./cmd/playtest -scenario slice -fault
+{"name":"slice","seed":42,
+ "tick":729,"hash":"01dc8e69f2ff9035",
+ "step":32,"action":"Check pumps", …}
+failed scenarios: 1 of 1</code></pre>
+</section>
+
+<section class="studio wide">
+<div class="words">
+<h2>Edit, play and undo</h2>
+<p>Studio opens scenes, 2D maps, screens and characters. Play runs on a copy, undo works across scenes, and a journal brings your edits back after a crash. Codex and Claude Code can propose a change, and you decide whether it goes in.</p>
+<p><a href="{{.Root}}guide/#studio">Open a project in Studio</a></p>
+</div>
+<figure><img src="{{.Root}}img/studio-map.webp" alt="Studio's 2D view of a generated interior: 25 rooms, doors, keys, and the inspector on the right" width="1920" height="1200" loading="lazy"></figure>
+</section>
+
+<section class="modules wide" id="modules">
+<h2>Use the parts you need</h2>
+<p>Each module is a Go module with its own version and tests. Most of them also work without the rest of the engine.</p>
+{{range .Areas}}<div class="area">
+<h3>{{.Name}}</h3>
+<ul>{{range .Modules}}
+<li><a href="{{$.Root}}guide/#{{.ID}}">{{.Name}}</a> <span>{{.About}}</span> <a class="repo" href="https://github.com/TrogonEngine/{{.ID}}" aria-label="{{.Name}} on GitHub">GitHub</a></li>{{end}}
+</ul>
+</div>{{end}}
+</section>
+</main>{{end}}

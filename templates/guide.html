@@ -1,0 +1,12 @@
+{{define "main"}}<div class="guide">
+<details class="toc" open>
+<summary>On this page</summary>
+<nav aria-label="Contents"><ul>{{range .Contents}}
+<li><a href="#{{.ID}}">{{.Title}}</a>{{if .Children}}<ul>{{range .Children}}<li><a href="#{{.ID}}">{{.Title}}</a></li>{{end}}</ul>{{end}}</li>{{end}}
+</ul></nav>
+</details>
+<main id="main" class="prose">
+<h1>Trogon guide</h1>
+{{.Body}}
+</main>
+</div>{{end}}

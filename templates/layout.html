@@ -1,0 +1,38 @@
+{{define "layout"}}<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{.Title}}</title>
+<meta name="description" content="{{.About}}">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://trogonengine.github.io/{{.Path}}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{{.Title}}">
+<meta property="og:description" content="{{.About}}">
+<meta property="og:url" content="https://trogonengine.github.io/{{.Path}}">
+<meta property="og:image" content="https://trogonengine.github.io/img/social.jpg">
+<meta property="og:image:alt" content="A trogon perched above the Waterworks dam">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="{{.Root}}img/icon.svg" type="image/svg+xml">
+<link rel="preload" href="{{.Root}}fonts/inter-regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{.Root}}site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar">
+<a class="brand" href="{{.Root}}"><img src="{{.Root}}img/icon.svg" alt="" width="30" height="30">Trogon</a>
+<nav aria-label="Site">
+<a href="{{.Root}}guide/">Guide</a>
+<a href="{{.Root}}#modules">Modules</a>
+<a href="https://github.com/TrogonEngine">GitHub</a>
+</nav>
+</header>
+{{template "main" .}}
+<footer class="foot">
+<p>Trogon is before 1.0. APIs and file formats still change.</p>
+<nav aria-label="More"><a href="{{.Root}}guide/#licenses">Licenses</a> <a href="{{.Root}}guide/#platforms">Platforms</a> <a href="https://github.com/TrogonEngine/trogonengine.github.io">Edit this site</a></nav>
+</footer>
+<script src="{{.Root}}site.js" defer></script>
+</body>
+</html>{{end}}

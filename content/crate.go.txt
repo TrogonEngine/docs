@@ -1,0 +1,53 @@
+package main
+
+import (
+	"fmt"
+	"log"
+	"time"
+	"uuid"
+
+	"github.com/go-gl/mathgl/mgl32"
+	"github.com/trogonengine/core"
+	physicsapi "github.com/trogonengine/core/contracts/physics"
+	worldapi "github.com/trogonengine/core/contracts/world"
+	"github.com/trogonengine/core/world"
+	"github.com/trogonengine/physics"
+)
+
+func main() {
+	app := core.NewApp(world.New(), physics.New())
+	if err := app.Start(); err != nil {
+		log.Fatal(err)
+	}
+	defer app.Shutdown()
+	app.Clock().SetPaused(true) // this program asks for its ticks
+
+	w, err := app.CreateWorld(core.WorldConfig{Name: "play", Mode: core.WorldPlay})
+	if err != nil {
+		log.Fatal(err)
+	}
+	store, _ := worldapi.StoreOf(w)
+
+	// A crate, two metres up.
+	crate, err := store.Spawn(uuid.UUID{1})
+	if err != nil {
+		log.Fatal(err)
+	}
+	t, _ := store.Add(crate, worldapi.TransformComponentID)
+	*t.(*worldapi.Transform) = worldapi.Transform{
+		Position: mgl32.Vec3{0, 2, 0}, Rotation: mgl32.QuatIdent(), Scale: mgl32.Vec3{1, 1, 1},
+	}
+	c, _ := store.Add(crate, physicsapi.ColliderComponentID)
+	c.(*physicsapi.Collider).HalfExtents = mgl32.Vec3{.5, .5, .5}
+	b, _ := store.Add(crate, physicsapi.RigidBodyComponentID)
+	b.(*physicsapi.RigidBody).Mass = 10
+
+	for range 30 { // half a second
+		app.Clock().RequestTicks(1)
+		if err := app.Frame(time.Millisecond); err != nil {
+			log.Fatal(err)
+		}
+	}
+	at, _ := worldapi.WorldTransform(store, crate)
+	fmt.Printf("%.2f m\n", at.Position.Y())
+}
