@@ -37,8 +37,12 @@ func main() {
 	}
 	// A broken link in another repository is that repository's to fix. One in
 	// this repository stops the build.
+	bad, err := check(os.DirFS(*out), os.DirFS(*src), *base)
+	if err != nil {
+		log.Fatal(err)
+	}
 	own := 0
-	for _, p := range check(os.DirFS(*out), *base) {
+	for _, p := range bad {
 		fmt.Fprintln(os.Stderr, p)
 		if p.own() {
 			own++

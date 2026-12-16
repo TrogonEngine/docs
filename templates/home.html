@@ -35,7 +35,7 @@ CGO_ENABLED=0 go run ./cmd/game</code></pre>
 
 <section class="belly">
 <h2>It broke at tick 729</h2>
-<p class="intro">The simulation runs in fixed ticks, and the same inputs give the same state. A scenario replays a route without a window and stops at the first tick that differs.</p>
+<p class="intro">Replay a route without a window. Here a deliberate fault makes the pump check fail. Compare a route with a <a href="{{.Base}}guide/#baseline">passing baseline</a> to find the first tick where the two diverge.</p>
 <figure class="ticks" aria-labelledby="ticks">
 <div class="ruler" aria-hidden="true"><i></i></div>
 <figcaption id="ticks"><code>go run ./cmd/playtest -scenario slice -fault</code>

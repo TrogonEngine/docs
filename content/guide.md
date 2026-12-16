@@ -1,10 +1,12 @@
-Everything about the engine on one page: run it, write a first program, then find the module you need. Each module has its own pages with the details.
+[Play Waterworks](#play), [render one frame on the CPU](#headless) or [drop a crate in Go](#first-program). The last two work without a display. The [module list](#modules) points to each repository’s documentation.
 
 Trogon is before 1.0. A release can change an API or a file format in place, and there are no converters for old files.
 
 ## Run it {#run}
 
 Install Git and [Go 1.27.1](https://go.dev/dl/). You need no C compiler. On Linux, a window needs X11 or Wayland and a Vulkan driver.
+
+The commands use a Unix shell. Start each clone in a directory outside any Go workspace. Run `go env GOWORK` to see whether a parent directory supplies a `go.work` file.
 
 ### Play Waterworks {#play}
 
@@ -21,6 +23,8 @@ Press Enter to start. Walk with WASD, run with Shift, look with the mouse and pa
 
 ### Open the game in its editor {#open-editor}
 
+Close the game and stay in the `waterworks` directory.
+
 ```sh
 go run ./cmd/editor
 ```
@@ -34,8 +38,10 @@ The SDK draws a test scene to a PNG on the CPU. It works on a server and without
 ```sh
 git clone https://github.com/TrogonEngine/trogon.git
 cd trogon
-CGO_ENABLED=0 go run ./cmd/headless -backend software -out cubes.png
+CGO_ENABLED=0 go run ./cmd/headless -backend software -width 320 -height 180 -out cubes.png
 ```
+
+Look for `cubes.png` in the current directory. The software driver warning is expected. Keep the image for the [asset pack example](#ship).
 
 ## How it fits together {#structure}
 
@@ -43,39 +49,40 @@ CGO_ENABLED=0 go run ./cmd/headless -backend software -out cubes.png
 
 - **An app is a list of plugins.** Physics, rendering and your own rules are all plugins. Each one says what it provides and what it needs, and the app starts them in the right order.
 - **The world holds entities.** An entity has a stable ID and components, such as a transform, a collider or a light. Scenes are JSON files of entities.
-- **Rules run in ticks.** A tick is 1/60 of a second, whatever the frame rate. The same inputs give the same state after each tick, which is what makes replays and tests possible.
+- **Rules run in ticks.** The default is 60 ticks per second, independent of the frame rate. Set `FrameConfig.TickRate` to change it. The same inputs give the same state after each tick, which is what makes replays and tests possible.
 - **Systems declare what they touch.** When two systems write the same component, you say which runs first. If you don't, the app refuses to start.
 - **Modules meet in contracts.** Physics never imports the renderer. Both import the small packages in `core/contracts`, so a game can leave out or replace either one.
 
 ## Your first program {#first-program}
 
-This program drops a crate for half a second and prints how high it still is. It needs no window.
+This program drops a crate from two metres and prints the height of its centre after half a second. Start outside any Go workspace. The commands below use the versions of Core and Physics tested with this example.
 
 ```sh
 mkdir crate && cd crate
 go mod init example.com/crate
 ```
 
-Save this as `main.go`:
+Save this as `main.go` in the new `crate` directory.
 
 ```go
 {{crate}}
 ```
 
 ```sh
+go get github.com/trogonengine/core@v0.1.0-alpha.4 github.com/trogonengine/physics@v0.1.0-alpha.4
 go mod tidy
-go run .
+CGO_ENABLED=0 go run .
 ```
 
-It prints `0.76 m`, and it prints the same every time.
+It prints `0.76 m`. With the clock paused, `RequestTicks(1)` asks the next frame to run exactly one tick. The 30 ticks take half a second of simulation time even though the code passes one millisecond to `Frame`.
 
-From here:
+Change `range 30` to `range 15` and run it again. At a quarter of a second the crate is still at `1.69 m`.
 
 - Put your rules in a plugin. The [Core README](https://github.com/TrogonEngine/core#write-a-plugin) has a complete one.
 - Draw the world with [Render](#render).
 - Read how [Waterworks](https://github.com/TrogonEngine/waterworks) does it: rules in `game/`, the window in `cmd/game`, the editor in `cmd/editor`.
 
-The SDK module, `github.com/trogonengine/trogon`, still pins older module versions and needs the `replace` lines of its [go.mod](https://github.com/TrogonEngine/trogon/blob/main/go.mod). Import the modules directly, as above, and you need none.
+The crate uses Core and Physics directly. If you import the SDK instead, check its [go.mod](https://github.com/TrogonEngine/trogon/blob/main/go.mod) at the revision you use. Go ignores `replace` directives in dependencies, so any required replacements must appear in your application’s own `go.mod`.
 
 ## Modules {#modules}
 
@@ -276,7 +283,7 @@ Studio alone does not know your game's rules. To play them in the editor, build 
 
 ## Test a game {#test}
 
-A scenario is a JSON file of steps: walk here, use that, check this. The playtest runner replays it without a window and compares the state hash after each tick.
+A scenario is a JSON file of actions and checks. The runner replays it without a window and reports the result as JSON. From the directory containing the [Waterworks checkout](#play), run the suite or choose one scenario.
 
 ```sh
 cd waterworks
@@ -286,14 +293,26 @@ go run ./cmd/playtest -scenario slice -seeds 1-8,42    # one, with several seeds
 go run ./cmd/playtest -scenario maps -check-faults     # does the test notice a broken step?
 ```
 
-When one fails, export it and replay it on another machine:
+### Reproduce a failure {#reproduce}
+
+Run these commands separately in `waterworks`. The first uses `-fault` to break a step on purpose. It writes `failure.json` and exits with status 1. The second should return zero and print `"reproduced":true` in the JSON result.
 
 ```sh
 go run ./cmd/playtest -scenario slice -fault -report failure.json
 go run ./cmd/playtest -reproduce failure.json
 ```
 
-`-fault` breaks a step on purpose, so you can try this now. The bundle holds the scenario, the level and the first mismatch. It leaves out credentials and home paths.
+The bundle holds the scenario, the level and the first mismatch. It leaves out credentials and home paths. Copy it to another checkout and run the second command there to compare results.
+
+### Find the first changed tick {#baseline}
+
+A failed check can come long after the mistake. Compare the route that leaves a fuse behind with the passing `slice` route.
+
+```sh
+go run ./cmd/playtest -scenario testdata/lab/slice-without-fuse.json -baseline slice
+```
+
+The pumps fail at tick 729. The first difference is at tick 529, when the player waits instead of picking up the fuse. The [playtest command guide](https://github.com/TrogonEngine/waterworks/tree/main/cmd/playtest) explains the output fields and how to save the comparison.
 
 For your own game, write the parser and the simulator of a [`playtest.Suite`](https://github.com/TrogonEngine/playtest#run-a-scenario).
 
@@ -309,17 +328,21 @@ See the [Agents README](https://github.com/TrogonEngine/agents#connect-an-agent)
 
 ## Ship a game {#ship}
 
-A game is one Go binary:
+Build from the directory that contains your game’s `main` package.
 
 ```sh
 CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o mygame .
 ```
 
-Bake large assets into one file with the SDK's `assetbake`, then embed the file or put it beside the binary:
+To try the SDK’s asset packer, return to the `trogon` directory where you [rendered the cubes](#headless). Pack just that image first.
 
 ```sh
-go run ./cmd/assetbake pak -root /path/to/assets -out game.pak
+mkdir -p demo-assets
+cp cubes.png demo-assets/
+CGO_ENABLED=0 go run ./cmd/assetbake pak -root demo-assets -out game.pak
 ```
+
+Expect one entry in `game.pak`. The packer treats importer warnings as errors. The example uses 320 × 180 pixels so both dimensions are multiples of four for texture compression. For your game, set `-root` to your asset directory and embed the pack or put it beside the binary.
 
 Waterworks' [release command](https://github.com/TrogonEngine/waterworks/tree/main/cmd/release) writes a Linux archive with a desktop entry and an icon. The same commit gives the same bytes.
 
@@ -344,12 +367,26 @@ The [platform record](https://github.com/TrogonEngine/trogon/blob/main/docs/plat
 
 ## Work on the engine {#contribute}
 
-To change several modules at once, clone them side by side and join them in a Go workspace. [Working with the modules](https://github.com/TrogonEngine/trogon/blob/main/docs/modules.md) has the commands.
+Find the module that [owns the behaviour](https://github.com/TrogonEngine/trogon/blob/main/docs/repositories.md). Write a test that reproduces the problem before changing the implementation.
 
-1. Find the module that [owns the behaviour](https://github.com/TrogonEngine/trogon/blob/main/docs/repositories.md).
-2. Change it, with a test that fails without the change.
-3. Test it alone, with `GOWORK=off`. A workspace can hide a missing requirement.
-4. Open a pull request. `main` only changes through one.
+To work on a shared contract and its consumer, clone the two repositories side by side. For example, test Physics against your local Core checkout in a Go workspace.
+
+```sh
+mkdir trogon-dev && cd trogon-dev
+git clone https://github.com/TrogonEngine/core.git
+git clone https://github.com/TrogonEngine/physics.git
+go work init ./core ./physics
+CGO_ENABLED=0 go test -short ./core/... ./physics/...
+```
+
+Before opening a pull request, run each module against its own dependency versions. A workspace can hide a missing requirement.
+
+```sh
+(cd core && GOWORK=off CGO_ENABLED=0 go test -short ./...)
+(cd physics && GOWORK=off CGO_ENABLED=0 go test -short ./...)
+```
+
+If Physics passes only in the workspace, check the Core revision in `physics/go.mod`. Link the two pull requests and update the consumer once its dependency is available. See [Working with the modules](https://github.com/TrogonEngine/trogon/blob/main/docs/modules.md) for a larger workspace.
 
 The [roadmap](https://github.com/TrogonEngine/trogon/blob/main/docs/roadmap.md) lists open work. There is also a [plan for the authoring tools in Portuguese](https://github.com/TrogonEngine/trogon/blob/main/docs/authoring.pt-BR.md).
 
