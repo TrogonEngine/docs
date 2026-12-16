@@ -65,3 +65,35 @@ func TestInvalidPreviousArchive(t *testing.T) {
 		}
 	}
 }
+
+func TestGitHubNotesKeepTaggedLinks(t *testing.T) {
+	// The tagged guide and picture disappeared from main. A version file
+	// without text should not become the base directory of GitHub's notes.
+	dir := fixture(t, map[string]string{"core/changelogs/v1.2.3.md": ""})
+	const body = "[Old guide](docs/guide.md#start) ![Diagram](img/map.png)"
+	current := map[string]source{"core": {
+		Head:     strings.Repeat("f", 40),
+		Tags:     map[string]string{"1.2.3": snapshotSHA, "v1.2.3": strings.Repeat("a", 40)},
+		Releases: []release{{Tag: "1.2.3", URL: "https://example.org/release", Body: body}},
+	}}
+	for i := range 2 {
+		out := t.TempDir()
+		if _, err := build(out, dir, "/preview/", current); err != nil {
+			t.Fatal(err)
+		}
+		for _, file := range []string{"changelogs/core/v1.2.3.md", "changelogs/core/v1.2.3/index.html"} {
+			for _, want := range []string{
+				github + "core/blob/" + snapshotSHA + "/docs/guide.md#start",
+				"https://raw.githubusercontent.com/TrogonEngine/core/" + snapshotSHA + "/img/map.png",
+			} {
+				if !strings.Contains(read(t, out, file), want) {
+					t.Errorf("build %d: %s missing %s", i, file, want)
+				}
+			}
+		}
+		current = map[string]source{"core": {}}
+		if err := readPrevious([]byte(read(t, out, "changelogs/history.json")), nil, current); err != nil {
+			t.Fatal(err)
+		}
+	}
+}

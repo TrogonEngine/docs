@@ -15,7 +15,9 @@ Modules using Trogon’s release automation should keep their cumulative `CHANGE
 
 A Git tag can precede the release announcement. The site lists full semantic version tags and links to the tagged source even before release notes arrive. A later changelog entry fills in the same page. The archive index favors tagged or published versions over higher numbers inherited from upstream.
 
-Each build reads the full history. A version file takes priority over the cumulative entry. Published GitHub releases provide links and fill missing notes, including prereleases. Drafts stay private. The published files are regenerated on every deployment. Downloads resolve inline links and images against the source revision. The site also publishes the original Markdown and source metadata in [history.json](https://trogonengine.github.io/docs/changelogs/history.json).
+Each build reads the full history. A version file takes priority over the cumulative entry. Published GitHub releases provide links and fill missing notes, including prereleases. Drafts stay private. The published files are regenerated on every deployment. The site also publishes the original Markdown and source metadata in [history.json](https://trogonengine.github.io/docs/changelogs/history.json).
+
+Downloads resolve inline links and images against the source revision. In GitHub release notes, write these paths relative to the repository root. When the snapshot contains the release tag, both the page and the download link to files at that exact commit.
 
 ## Keep older notes online
 
