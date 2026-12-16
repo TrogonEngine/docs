@@ -86,9 +86,9 @@ Start with the [first Go program](https://trogonengine.github.io/docs/guide/#fir
 
 Merging to `main` here publishes the site. The [Site workflow](https://github.com/TrogonEngine/docs/actions/workflows/pages.yml) also checks each listed repository’s `main` commit, semantic version tags and all published GitHub releases every 15 minutes. GitHub may delay scheduled runs. New commits, tags, releases and release edits trigger a build. The docs follow `main`, and [changelogs](changelogs/README.md) keep a page and a Markdown file for each version.
 
-The workflow compares a digest of the site revision and all sources with the one on the live site. It fetches the exact commits it checked. Unchanged scheduled runs skip the build and deployment. A failed fetch, build or deployment leaves the previous site and digest in place so the next check retries.
+The workflow compares a digest of the site revision and all sources with the one on the live site. It fetches the exact commits it checked and imports any missing notes from the previous deployment’s [history file](https://trogonengine.github.io/docs/changelogs/history.json). Unchanged scheduled runs skip the build and deployment. A failed fetch, invalid history file, failed build or failed deployment leaves the previous site and digest in place so the next check retries.
 
-Run the workflow manually to rebuild immediately. An authorized publisher can also send a `repository_dispatch` event to `TrogonEngine/docs` with type `documentation-updated` or `release-published`. The scheduled checks use the built-in read-only GitHub token and work without changes to any publishing repository.
+Run the workflow manually to rebuild immediately. Select **Compare with the live site and skip unchanged sources** to use the scheduled check instead. An authorized publisher can also send a `repository_dispatch` event to `TrogonEngine/docs` with type `documentation-updated` or `release-published`. The scheduled checks use the built-in read-only GitHub token and work without changes to any publishing repository.
 
 ## Build and preview
 
@@ -104,13 +104,13 @@ go run . -serve localhost:8000
 
 Open [localhost:8000/docs/](http://localhost:8000/docs/). Each run rebuilds `public/` before serving. Stop with Ctrl+C and rerun the last command after editing a page.
 
-**Keep your edits outside `.repos/`.** The `-sync` flag fetches each repository’s `main` branch and resets existing checkouts in that directory, discarding local changes to tracked files. To preview a set of working copies, pass their parent directory without `-sync`. It must contain all the repositories listed above, each under its GitHub name.
+**Keep your edits outside `.repos/`.** The `-sync` flag fetches each repository’s `main` branch and checks out a detached revision in that directory. It stops if a checkout has local edits or untracked files. To preview a set of working copies, pass their parent directory without `-sync`. It must contain all the repositories listed above, each under its GitHub name.
 
 ```sh
 go run . -repos /path/to/checkouts -serve localhost:8000
 ```
 
-The build checks local pages, anchors, images and links to files and folders on the checked-out `main` branches. It reports broken links from imported pages so you can fix them at the source. A broken link on the home page, guide or 404 page stops the build. Other external links need a manual check.
+The build checks local pages, anchors, images and links to files and folders on the checked-out `main` branches. It reports broken links from imported pages so you can fix them at the source. Broken links on the home page, guide, 404 page or changelog indexes stop the build. Other external links need a manual check.
 
 When adding a repository, update [modules.go](modules.go), the list above and the guide. Give the guide section the repository ID, such as `{#physics}`. The document tree skips `AGENTS.md` and codes of conduct. Changelogs appear in [their own archive](https://trogonengine.github.io/docs/changelogs/).
 

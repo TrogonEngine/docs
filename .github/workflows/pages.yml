@@ -8,6 +8,11 @@ on:
   repository_dispatch:
     types: [documentation-updated, release-published]
   workflow_dispatch:
+    inputs:
+      only_if_changed:
+        description: Compare with the live site and skip unchanged sources
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -29,16 +34,18 @@ jobs:
       - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
         with:
           go-version-file: go.mod
-      - name: Read main revisions and published releases
+      - name: Read main revisions, tags and published releases
         env:
           GH_TOKEN: ${{ github.token }}
         run: go run . -snapshot > "$RUNNER_TEMP/sources.json"
       - name: Compare with the last successful Pages deployment
         id: changes
+        env:
+          COMPARE: ${{ github.event_name == 'schedule' || inputs.only_if_changed == true }}
         run: |
           cd "$RUNNER_TEMP"
           { echo "$GITHUB_SHA"; cat sources.json; } | sha256sum | cut -d ' ' -f1 > sources.sha256
-          if [[ "$GITHUB_EVENT_NAME" == schedule ]] &&
+          if [[ "$COMPARE" == true ]] &&
              curl -fsSL --max-time 30 https://trogonengine.github.io/docs/sources.sha256 -o live.sha256 &&
              cmp -s sources.sha256 live.sha256; then
             echo 'build=false' >> "$GITHUB_OUTPUT"
@@ -50,7 +57,11 @@ jobs:
         run: |
           go vet ./...
           go test ./...
-          go run . -sync -sources "$RUNNER_TEMP/sources.json"
+          # Never publish a partial archive after a failed history download.
+          curl --fail --silent --show-error --retry 3 --max-time 45 \
+            "https://trogonengine.github.io/docs/changelogs/history.json?run=$GITHUB_RUN_ID" \
+            -o "$RUNNER_TEMP/history.json"
+          go run . -sync -sources "$RUNNER_TEMP/sources.json" -previous "$RUNNER_TEMP/history.json"
           cp "$RUNNER_TEMP/sources.sha256" public/
       - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
         if: steps.changes.outputs.build == 'true'
