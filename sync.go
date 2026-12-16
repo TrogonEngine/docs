@@ -9,7 +9,7 @@ import (
 )
 
 // fetch brings the main branch of every repository into dir.
-func fetch(dir string) error {
+func fetch(dir string, sources map[string]source) error {
 	var wg sync.WaitGroup
 	var mu sync.Mutex
 	var first error
@@ -19,7 +19,7 @@ func fetch(dir string) error {
 			wg.Go(func() {
 				slots <- struct{}{}
 				defer func() { <-slots }()
-				if err := fetchOne(filepath.Join(dir, m.ID), m.ID); err != nil {
+				if err := fetchOne(filepath.Join(dir, m.ID), m.ID, sources[m.ID].Head); err != nil {
 					mu.Lock()
 					defer mu.Unlock()
 					if first == nil {
@@ -33,15 +33,27 @@ func fetch(dir string) error {
 	return first
 }
 
-func fetchOne(dir, repo string) error {
+func fetchOne(dir, repo, revision string) error {
 	url := "https://github.com/TrogonEngine/" + repo + ".git"
-	steps := [][]string{{"clone", "-q", "--depth", "1", "--branch", "main", url, dir}}
-	if _, err := os.Stat(filepath.Join(dir, ".git")); err == nil {
-		steps = [][]string{
-			{"-C", dir, "fetch", "-q", "--depth", "1", "origin", "main"},
-			{"-C", dir, "reset", "-q", "--hard", "FETCH_HEAD"},
-		}
+	if revision == "" {
+		revision = "main"
 	}
+	var steps [][]string
+	if _, err := os.Stat(filepath.Join(dir, ".git")); os.IsNotExist(err) {
+		// Never initialize a repository over an existing directory of user files.
+		if err := os.MkdirAll(filepath.Dir(dir), 0755); err != nil {
+			return err
+		}
+		if err := os.Mkdir(dir, 0755); err != nil {
+			return err
+		}
+		steps = append(steps, []string{"init", "-q", "--initial-branch=main", dir}, []string{"-C", dir, "remote", "add", "origin", url})
+	} else if err != nil {
+		return err
+	}
+	// A push during the build must not change the inputs recorded in the digest.
+	steps = append(steps, []string{"-C", dir, "fetch", "-q", "--depth", "1", "--no-tags", "origin", revision},
+		[]string{"-C", dir, "reset", "-q", "--hard", "FETCH_HEAD"})
 	for _, args := range steps {
 		if out, err := exec.Command("git", args...).CombinedOutput(); err != nil {
 			return fmt.Errorf("%s: %w: %s", repo, err, out)

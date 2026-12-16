@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"io/fs"
 	"net/url"
 	"os"
@@ -29,16 +30,24 @@ type library struct {
 	dir, base string
 	docs      map[string]*Doc // by repo/file
 	byRepo    map[string][]*Doc
+	logs      map[string]*changelog
 	assets    map[string]bool // pictures to publish, as repo/file
 }
 
 // load finds and renders every document below dir.
-func load(dir, base string) (*library, error) {
-	l := &library{dir, base, map[string]*Doc{}, map[string][]*Doc{}, map[string]bool{}}
+func load(dir, base string, sources map[string]source) (*library, error) {
+	l := &library{dir: dir, base: base, docs: map[string]*Doc{}, byRepo: map[string][]*Doc{}, logs: map[string]*changelog{}, assets: map[string]bool{}}
 	for _, a := range allAreas() {
 		for _, m := range a.Modules {
 			root := os.DirFS(filepath.Join(dir, m.ID))
-			err := fs.WalkDir(root, ".", func(name string, d fs.DirEntry, err error) error {
+			notes, err := history(root, sources[m.ID].Releases)
+			if err != nil {
+				return nil, fmt.Errorf("%s: %w", m.ID, err)
+			}
+			if len(notes) > 0 {
+				l.logs[m.ID] = &changelog{m, notes}
+			}
+			err = fs.WalkDir(root, ".", func(name string, d fs.DirEntry, err error) error {
 				if err != nil {
 					return err
 				}
@@ -46,6 +55,9 @@ func load(dir, base string) (*library, error) {
 					if name != "." && strings.HasPrefix(d.Name(), ".") || d.Name() == "testdata" || d.Name() == "node_modules" {
 						return fs.SkipDir
 					}
+					return nil
+				}
+				if path.Dir(name) == "changelogs" && version(strings.TrimSuffix(d.Name(), ".md")) != "" {
 					return nil
 				}
 				if path.Ext(name) != ".md" || slices.Contains(skipped, d.Name()) {
@@ -134,6 +146,18 @@ func (l *library) link(d *Doc, to string) string {
 		}
 	}
 	file = strings.TrimSuffix(file, "/")
+	if log := l.logs[repo]; log != nil {
+		if file == "CHANGELOG.md" && anchor == "" {
+			return l.base + "changelogs/" + repo + "/"
+		}
+		if path.Dir(file) == "changelogs" {
+			for _, n := range log.Notes {
+				if n.File == file {
+					return l.base + "changelogs/" + repo + "/" + n.Version + "/" + anchor
+				}
+			}
+		}
+	}
 	for _, f := range []string{file, path.Join(file, "README.md")} {
 		if p := l.docs[repo+"/"+f]; p != nil {
 			return l.base + p.URL + anchor

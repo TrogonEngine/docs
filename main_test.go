@@ -40,7 +40,7 @@ func read(t *testing.T, out, name string) string {
 // section in the guide.
 func TestOwnPages(t *testing.T) {
 	out := t.TempDir()
-	if _, err := build(out, fixture(t, nil), "/docs/"); err != nil {
+	if _, err := build(out, fixture(t, nil), "/docs/", nil); err != nil {
 		t.Fatal(err)
 	}
 	// The fixture only has READMEs. Check source links separately below.
@@ -88,7 +88,7 @@ Collisions.
 		"physics/flat/a.go":      "package flat",
 		"physics/AGENTS.md":      "# Agents",
 	})
-	if _, err := build(out, dir, "/docs/"); err != nil {
+	if _, err := build(out, dir, "/docs/", nil); err != nil {
 		t.Fatal(err)
 	}
 	readme := read(t, out, "physics/index.html")

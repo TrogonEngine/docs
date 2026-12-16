@@ -78,14 +78,20 @@ const look = () => {
   hits.replaceChildren();
   none.textContent = "";
   input.setAttribute("aria-expanded", "false");
+  input.removeAttribute("aria-activedescendant");
   at = -1;
   if (!index || !words.length) return;
+  // Escape only regexp syntax. In Unicode mode, escaping a literal hyphen
+  // (as in "anti-aliasing") makes the entire expression invalid.
+  const starts = words.map((w) => new RegExp("\\b" + w.replace(/[.*+?^$()|[\]{}\\]/g, "\\$&"), "u"));
   const found = [];
   const add = (title, sub, url, weight) => {
     const t = title.toLowerCase(), all = t + " " + sub.toLowerCase();
     if (!words.every((w) => all.includes(w))) return;
     let score = weight;
-    for (const w of words) score += t === w ? 60 : t.startsWith(w) ? 30 : new RegExp("\\b" + w.replace(/[^\p{L}\p{N}]/gu, "\\$&"), "u").test(t) ? 20 : t.includes(w) ? 8 : 0;
+    words.forEach((w, i) => {
+      score += t === w ? 60 : t.startsWith(w) ? 30 : starts[i].test(t) ? 20 : t.includes(w) ? 8 : 0;
+    });
     found.push({ title, sub, url, score: score - title.length / 40 });
   };
   for (const p of index) {

@@ -50,8 +50,12 @@ var (
 // render turns Markdown into HTML. Headings get the anchors that GitHub gives
 // them, and link maps the address of every link and picture.
 func render(src []byte, link func(string) string) (rendered, error) {
+	return renderWith(markdown, src, link)
+}
+
+func renderWith(md goldmark.Markdown, src []byte, link func(string) string) (rendered, error) {
 	var r rendered
-	doc := markdown.Parser().Parse(text.NewReader(src))
+	doc := md.Parser().Parse(text.NewReader(src))
 	used := map[string]int{}
 	var drop []ast.Node
 	for n := doc.FirstChild(); n != nil; n = n.NextSibling() {
@@ -80,7 +84,7 @@ func render(src []byte, link func(string) string) (rendered, error) {
 				}
 				n.SetAttributeString("id", []byte(e.ID))
 			}
-			if n.Level == 1 && r.Title == "" {
+			if md == markdown && n.Level == 1 && r.Title == "" {
 				r.Title = title
 				drop = append(drop, n)
 				continue
@@ -98,7 +102,7 @@ func render(src []byte, link func(string) string) (rendered, error) {
 		doc.RemoveChild(doc, n)
 	}
 	var b bytes.Buffer
-	if err := markdown.Renderer().Render(&b, src, doc); err != nil {
+	if err := md.Renderer().Render(&b, src, doc); err != nil {
 		return r, err
 	}
 	s := script.ReplaceAllString(b.String(), "")
