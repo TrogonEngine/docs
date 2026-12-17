@@ -1,11 +1,21 @@
+{{define "search-icon"}}<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>{{end}}
+{{define "arrow"}}<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>{{end}}
+{{define "find"}}<button class="find" type="button" aria-haspopup="dialog" hidden>{{template "search-icon"}}<span>Search<span class="wide"> documentation</span></span><kbd>/</kbd></button>{{end}}
+{{define "links"}}
+<a href="{{.Base}}guide/"{{if eq .Path "guide/"}} aria-current="page"{{end}}>Get started</a>
+<a href="{{.Base}}editor/"{{if and .Doc (eq .Module.ID "editor")}} aria-current="location"{{end}}>Studio</a>
+<a href="{{.Base}}modules/"{{if eq .Path "modules/"}} aria-current="page"{{else if and .Doc (ne .Module.ID "editor")}} aria-current="location"{{end}}>Modules</a>
+<a href="{{.Base}}changelogs/"{{if eq .Template "changelogs.html"}} aria-current="location"{{end}}>Changelogs</a>
+{{end}}
+{{define "github"}}<a href="https://github.com/TrogonEngine" class="external">GitHub <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a>{{end}}
 {{define "layout"}}<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{if .Path}}{{.Title}}{{if .Module.ID}}{{if ne .Title .Module.Name}} · {{.Module.Name}}{{end}}{{end}} · Trogon{{else}}{{.Title}}{{end}}</title>
+<title>{{if .Path}}{{.Title}}{{if .Module.ID}}{{if ne .Title .Module.Name}} · {{.Module.Name}}{{end}}{{end}} · Trogon Docs{{else}}{{.Title}}{{end}}</title>
 <meta name="description" content="{{.About}}">
-<meta name="theme-color" content="{{if .Path}}#061b2a{{else}}#fe7c23{{end}}">
+<meta name="theme-color" content="#061b2a">
 <link rel="canonical" href="https://trogonengine.github.io/docs/{{.Path}}">
 <meta property="og:type" content="website">
 <meta property="og:title" content="{{.Title}}">
@@ -20,29 +30,26 @@
 <link rel="stylesheet" href="{{.Base}}site.css">
 </head>
 <body class="{{if .Path}}inner {{.Key}}{{else}}home{{end}}" data-base="{{.Base}}">
-<a class="skip" href="#main">Skip to the content</a>
+<a class="skip" href="#main">Skip to content</a>
 <header class="bar">
-<a class="brand" href="{{.Base}}"><img src="{{.Base}}img/icon.svg" alt="" width="34" height="34">Trogon</a>
-<nav aria-label="Site">
-<a href="{{.Base}}guide/">Guide</a>
-<a href="{{.Base}}#modules">Modules</a>
-<a class="far" href="{{.Base}}changelogs/">Changelogs</a>
-<a class="far" href="https://github.com/TrogonEngine">GitHub</a>
-<button class="find" type="button" aria-haspopup="dialog" hidden><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m13 13 5 5"/></svg>Search</button>
-</nav>
+<a class="brand" href="{{.Base}}"><img src="{{.Base}}img/icon.svg" alt="" width="37" height="37">Trogon <span>Docs</span></a>
+<nav class="primary" aria-label="Site">{{template "links" .}}</nav>
+{{if .Path}}{{template "find"}}{{end}}
+<div class="host">{{template "github"}}</div>
+<details class="menu">
+<summary><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>Menu</summary>
+<nav aria-label="Mobile site">{{template "links" .}}{{template "github"}}</nav>
+</details>
 </header>
 {{template "main" .}}
 <footer class="foot">
-<div class="bars" aria-hidden="true"></div>
-<div class="end">
-<p>Trogon is before 1.0. APIs and file formats still change.</p>
-<nav aria-label="More"><a href="{{.Base}}changelogs/">Changelogs</a> <a href="{{.Base}}guide/#platforms">Platforms</a> <a href="{{.Base}}guide/#licenses">Licenses</a> <a href="{{.Base}}guide/#contribute">Contribute</a> <a href="https://github.com/TrogonEngine/docs">Edit this site</a></nav>
-</div>
+<p>Trogon is before 1.0. APIs and file formats can change.</p>
+<nav aria-label="More"><a href="{{.Base}}guide/#platforms">Platforms</a> <a href="{{.Base}}guide/#licenses">Licenses</a> <a href="{{.Base}}guide/#contribute">Contribute</a> <a href="https://github.com/TrogonEngine/docs">Edit this site</a></nav>
 </footer>
 <dialog class="search" aria-label="Search">
 <form method="dialog">
-<label for="q">Search the documentation</label>
-<div class="field"><input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="joints, hot reload, Doppler" role="combobox" aria-expanded="false" aria-controls="hits"><button type="submit">Close</button></div>
+<label for="q">Search documentation</label>
+<div class="field"><input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Try UI Design, physics or hot reload" role="combobox" aria-expanded="false" aria-controls="hits"><button type="submit">Close</button></div>
 </form>
 <ul id="hits" role="listbox" aria-label="Results"></ul>
 <p class="none" role="status"></p>

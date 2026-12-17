@@ -1,16 +1,19 @@
-[Play Waterworks](#play), [render one frame on the CPU](#headless) or [drop a crate in Go](#first-program). The last two work without a display. The [module list](#modules) points to each repository’s documentation.
+Start with a game or a scene on your desktop. If you’re working without a display, try the crate simulation or the CPU renderer.
 
-This guide follows the repositories’ `main` branches. Compare your version with the [changelogs](https://trogonengine.github.io/docs/changelogs/). Trogon is before 1.0. A release can change an API or a file format in place, and there are no converters for old files.
+- [Play Waterworks](#play) and explore a puzzle room in the editor.
+- [Open Studio](#studio) to edit a scene or design a menu.
+- [Write a Go program](#first-program) that drops a crate and measures its height.
+- [Render an image on the CPU](#headless) and save it as a PNG.
 
-## Run it {#run}
+## Set up your tools {#run}
 
-Install Git and [Go 1.27.1](https://go.dev/dl/). You need no C compiler. On Linux, a window needs X11 or Wayland and a Vulkan driver.
+Install Git and [Go 1.27.1](https://go.dev/dl/). The examples build without a C compiler. On Linux, a window needs X11 or Wayland and a Vulkan driver.
 
-The commands use a Unix shell. Start each clone in a directory outside any Go workspace. Run `go env GOWORK` to see whether a parent directory supplies a `go.work` file.
+These commands use a Unix shell. Start each clone in a directory outside any Go workspace. Run `go env GOWORK` to see whether a parent directory supplies a `go.work` file.
 
-### Play Waterworks {#play}
+## Play Waterworks {#play}
 
-Waterworks is a puzzle game in six rooms and the engine's reference project.
+Waterworks is the engine’s example game. Solve puzzles in six rooms, then open one of the rooms in the editor.
 
 ```sh
 git clone https://github.com/TrogonEngine/waterworks.git
@@ -21,7 +24,9 @@ go run ./cmd/game
 
 Press Enter to start. Walk with WASD, run with Shift, look with the mouse and pause with Escape. On a small integrated GPU, add `-preset=Low`.
 
-### Open the game in its editor {#open-editor}
+![The keeper at a lectern facing three glowing dials in Waterworks](https://trogonengine.github.io/docs/img/lectern.webp)
+
+### Open a room in the editor {#open-editor}
 
 Close the game and stay in the `waterworks` directory.
 
@@ -31,31 +36,38 @@ go run ./cmd/editor
 
 Press F5 to play the open room. Press Ctrl+G and choose **Run suite** to test it, unsaved changes included.
 
-### Render without a window {#headless}
+## Open Studio {#studio}
 
-The SDK draws a test scene to a PNG on the CPU. It works on a server and without a graphics card.
+To try Studio with a small project, start in the directory where you keep your repositories. The editor opens the example automatically.
 
 ```sh
-git clone https://github.com/TrogonEngine/trogon.git
-cd trogon
-CGO_ENABLED=0 go run ./cmd/headless -backend software -width 320 -height 180 -out cubes.png
+git clone https://github.com/TrogonEngine/editor.git
+cd editor
+CGO_ENABLED=0 go run ./cmd/editor
 ```
 
-Look for `cubes.png` in the current directory. The software driver warning is expected. Keep the image for the [asset pack example](#ship).
+In **3D**, select the marker, move it with an arrow key and press **Ctrl+Z** to undo. Press **U** to open **UI Design** and [reorder a menu entry](https://github.com/TrogonEngine/editor/blob/main/docs/screens.md#reorder-menu-entries-and-list-items).
 
-## How it fits together {#structure}
+To open your own game, pass `-project /path/to/project`. See [Studio startup options](https://github.com/TrogonEngine/editor#open-your-project) for choosing a scene, screen or character.
 
-{{stack}}
+![A generated interior in Studio's 2D view, with its rooms, doors and keys](https://trogonengine.github.io/docs/img/studio-map.webp)
 
-- **An app is a list of plugins.** Physics, rendering and your own rules are all plugins. Each one says what it provides and what it needs, and the app starts them in the right order.
-- **The world holds entities.** An entity has a stable ID and components, such as a transform, a collider or a light. Scenes are JSON files of entities.
-- **Rules run in ticks.** The default is 60 ticks per second, independent of the frame rate. Set `FrameConfig.TickRate` to change it. The same inputs give the same state after each tick, which is what makes replays and tests possible.
-- **Systems declare what they touch.** When two systems write the same component, you say which runs first. If you don't, the app refuses to start.
-- **Modules meet in contracts.** Physics never imports the renderer. Both import the small packages in `core/contracts`, so a game can leave out or replace either one.
+| View | What you edit | Guide |
+| --- | --- | --- |
+| 3D | Entities in a scene, and the output of a procedural graph | [Keyboard shortcuts](https://github.com/TrogonEngine/editor#keys) |
+| 2D | Side-view and top-down maps | [2D maps](https://github.com/TrogonEngine/editor/blob/main/docs/2d.md) |
+| UI Design | HUDs, menus, lists and grids | [Screen design](https://github.com/TrogonEngine/editor/blob/main/docs/screens.md) |
+| Character | Parts, morphs and dialogue | [Characters](https://github.com/TrogonEngine/editor/blob/main/docs/characters.md) |
 
-## Your first program {#first-program}
+- **Play never changes your scene.** F5 runs a copy, and stopping discards it.
+- **Recover after a crash.** Start with [`-recover`](https://github.com/TrogonEngine/editor#recover) to replay journaled edits.
+- **Undo works across scenes.** In the [Waterworks editor](https://github.com/TrogonEngine/waterworks#work-beside-an-agent), Ctrl+Z undoes your own edits. An agent uses `history.undo` for its own batch.
 
-This program drops a crate from two metres and prints the height of its centre after half a second. Start outside any Go workspace. The commands below use the versions of Core and Physics tested with this example.
+Studio alone does not know your game's rules. To play them in the editor, build your own with `studio.Run` and your plugins, as the [distribute example](https://github.com/TrogonEngine/editor/tree/main/examples/distribute) does.
+
+## Write your first Go program {#first-program}
+
+This program drops a crate from two metres and prints the height of its centre after half a second. [Install Go](#run) and start outside any Go workspace.
 
 ```sh
 mkdir crate && cd crate
@@ -78,15 +90,125 @@ It prints `0.76 m`. With the clock paused, `RequestTicks(1)` asks the next frame
 
 Change `range 30` to `range 15` and run it again. At a quarter of a second the crate is still at `1.69 m`.
 
-- Put your rules in a plugin. The [Core README](https://github.com/TrogonEngine/core#write-a-plugin) has a complete one.
+- Put your rules in a plugin. The [Core guide](https://github.com/TrogonEngine/core#write-a-plugin) has a complete one.
 - Draw the world with [Render](#render).
 - Read how [Waterworks](https://github.com/TrogonEngine/waterworks) does it: rules in `game/`, the window in `cmd/game`, the editor in `cmd/editor`.
 
 The crate uses Core and Physics directly. If you import the SDK instead, check its [go.mod](https://github.com/TrogonEngine/trogon/blob/main/go.mod) at the revision you use. Go ignores `replace` directives in dependencies, so any required replacements must appear in your application’s own `go.mod`.
 
-## Modules {#modules}
+## Render without a window {#headless}
 
-Each module is a repository with its own version and tests. Import only what you use:
+The SDK draws a test scene to a PNG on the CPU. It works on a server and without a graphics card.
+
+```sh
+git clone https://github.com/TrogonEngine/trogon.git
+cd trogon
+CGO_ENABLED=0 go run ./cmd/headless -backend software -width 320 -height 180 -out cubes.png
+```
+
+Look for `cubes.png` in the current directory. The software driver warning is expected. Keep the image for the [asset pack example](#ship).
+
+## How it fits together {#structure}
+
+{{stack}}
+
+- **An app is a list of plugins.** Physics, rendering and your own rules are all plugins. Each one says what it provides and what it needs, and the app starts them in the right order.
+- **The world holds entities.** An entity has a stable ID and components, such as a transform, a collider or a light. Scenes are JSON files of entities.
+- **Rules run in ticks.** The default is 60 ticks per second, independent of the frame rate. Set `FrameConfig.TickRate` to change it. The same inputs give the same state after each tick, which is what makes replays and tests possible.
+- **Systems declare what they touch.** When two systems write the same component, you say which runs first. If you don't, the app refuses to start.
+- **Modules meet in contracts.** Physics never imports the renderer. Both import the small packages in `core/contracts`, so a game can leave out or replace either one.
+
+## Test a game {#test}
+
+A scenario is a JSON file of actions and checks. The runner replays it without a window and reports the result as JSON. From the directory containing the [Waterworks checkout](#play), run the suite or choose one scenario.
+
+```sh
+cd waterworks
+export CGO_ENABLED=0
+go run ./cmd/playtest                                  # every scenario
+go run ./cmd/playtest -scenario slice -seeds 1-8,42    # one, with several seeds
+go run ./cmd/playtest -scenario maps -check-faults     # does the test notice a broken step?
+```
+
+### Reproduce a failure {#reproduce}
+
+Run these commands separately in `waterworks`. The first uses `-fault` to break a step on purpose. It writes `failure.json` and exits with status 1. The second should return zero and print `"reproduced":true` in the JSON result.
+
+```sh
+go run ./cmd/playtest -scenario slice -fault -report failure.json
+go run ./cmd/playtest -reproduce failure.json
+```
+
+The bundle holds the scenario, the level and the first mismatch. It leaves out credentials and home paths. Copy it to another checkout and run the second command there to compare results.
+
+### Find the first changed tick {#baseline}
+
+A failed check can come long after the mistake. Compare the route that leaves a fuse behind with the passing `slice` route.
+
+```sh
+go run ./cmd/playtest -scenario testdata/lab/slice-without-fuse.json -baseline slice
+```
+
+<a id="ticks"></a>
+
+The pumps fail at tick 729. The first difference is at tick 529, when the player waits instead of picking up the fuse. The [playtest command guide](https://github.com/TrogonEngine/waterworks/tree/main/cmd/playtest) explains the output fields and how to save the comparison.
+
+For your own game, write the parser and the simulator of a [`playtest.Suite`](https://github.com/TrogonEngine/playtest#run-a-scenario).
+
+## Work with an agent {#work-with-an-agent}
+
+Use a proposal to review a change before applying it. An MCP client with edit permission can change a scene directly.
+
+**From the editor.** In the Waterworks editor, **Ask Codex** or **Ask Claude Code** sends the selected test result to the CLI you are signed in to. **Propose** asks for a change to the selected entity. You compare the preview, then apply or discard it. Choose **Copy brief** first to see what would be sent. Requests can use your account's quota.
+
+**Over MCP.** A host built with `-tags agentapi` serves an API on a local socket, and `mcp-bridge` connects an MCP client to it. Tokens have scopes, such as reading or editing one scene. Use a read-only token for inspection. Normal builds do not contain the API.
+
+See the [Agents README](https://github.com/TrogonEngine/agents#connect-an-agent) and the [method reference](https://github.com/TrogonEngine/agents/blob/main/docs/agent-api.md).
+
+## Ship a game {#ship}
+
+Build from the directory that contains your game’s `main` package.
+
+```sh
+CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o mygame .
+```
+
+To try the SDK’s asset packer, return to the `trogon` directory where you [rendered the cubes](#headless). Pack just that image first.
+
+```sh
+mkdir -p demo-assets
+cp cubes.png demo-assets/
+CGO_ENABLED=0 go run ./cmd/assetbake pak -root demo-assets -out game.pak
+```
+
+Expect one entry in `game.pak`. The packer treats importer warnings as errors. The example uses 320 × 180 pixels so both dimensions are multiples of four for texture compression. For your game, set `-root` to your asset directory and embed the pack or put it beside the binary.
+
+Waterworks' [release command](https://github.com/TrogonEngine/waterworks/tree/main/cmd/release) writes a Linux archive with a desktop entry and an icon. The same commit gives the same bytes.
+
+## Platforms {#platforms}
+
+| System | State |
+| --- | --- |
+| Linux amd64 | Measured on Wayland and X11, with Vulkan on NVIDIA and in software. GNOME needs Wayland. |
+| Windows | Builds. The libraries are tested in CI. The game is untested. |
+| macOS | Builds. Metal was measured on a hosted machine. The game is untested. |
+| Linux arm64 | Builds, untested |
+| Browser | Waterworks' rooms 1 to 3 build. The demo still needs two unreleased fixes to the forks. |
+
+The [platform record](https://github.com/TrogonEngine/trogon/blob/main/docs/platforms.md) has the evidence for each claim, and [known issues](https://github.com/TrogonEngine/waterworks/blob/main/docs/release/known-issues.md) lists what players can meet.
+
+## Versions {#versions}
+
+This guide follows each repository’s `main` branch. Compare your installed versions with the [changelogs](https://trogonengine.github.io/docs/changelogs/). Before 1.0, releases can change APIs and file formats without providing converters.
+
+- Each module has its own tags, such as `v0.1.0-alpha.4`. `go list -m all` shows the ones your game uses.
+- Read a module's `CHANGELOG.md` before you update. Look for breaking changes first.
+- After an update, run your scenarios. If a state hash changed, the simulation changed.
+- The SDK adopts a module version only after its tests and the Waterworks routes pass. See the [release policy](https://github.com/TrogonEngine/trogon/blob/main/docs/versions.md).
+
+## Module reference {#modules}
+
+[Filter modules by feature](https://trogonengine.github.io/docs/modules/) or use the sections below to find the first package or function to try. Each module has its own version and tests. To add Physics to a Go project, run the following command.
 
 ```sh
 go get github.com/trogonengine/physics@latest
@@ -255,115 +377,6 @@ Sound devices on Windows, macOS, Linux, Android and the browser. Fork of [gogpu/
 #### goffi {#goffi}
 
 Calls native libraries without a C compiler. Fork of [go-webgpu/goffi](https://github.com/go-webgpu/goffi). [Documentation](https://github.com/TrogonEngine/goffi)
-
-## Studio {#studio}
-
-```sh
-git clone https://github.com/TrogonEngine/editor.git
-cd editor
-CGO_ENABLED=0 go run ./cmd/editor -project /path/to/project -scene scenes/level.scene
-```
-
-Without `-project` it opens a small example.
-
-![A generated interior in Studio's 2D view, with its rooms, doors and keys](https://trogonengine.github.io/docs/img/studio-map.webp)
-
-| View | What you edit | Guide |
-| --- | --- | --- |
-| 3D | Entities in a scene, and the output of a procedural graph | [README](https://github.com/TrogonEngine/editor#keys) |
-| 2D | Side-view and top-down maps | [2D maps](https://github.com/TrogonEngine/editor/blob/main/docs/2d.md) |
-| Screen | HUDs, menus and any other layout | [Screens](https://github.com/TrogonEngine/editor/blob/main/docs/screens.md) |
-| Character | Parts, morphs and dialogue | [Characters](https://github.com/TrogonEngine/editor/blob/main/docs/characters.md) |
-
-- **Play never changes your scene.** F5 runs a copy, and stopping discards it.
-- **A crash loses little.** Every edit goes to a journal. Start with `-recover` to get the scenes, the selection and the undo history back.
-- **Undo works across scenes.** In the [Waterworks editor](https://github.com/TrogonEngine/waterworks#work-beside-an-agent), Ctrl+Z undoes your own edits. An agent uses `history.undo` for its own batch.
-
-Studio alone does not know your game's rules. To play them in the editor, build your own with `studio.Run` and your plugins, as the [distribute example](https://github.com/TrogonEngine/editor/tree/main/examples/distribute) does.
-
-## Test a game {#test}
-
-A scenario is a JSON file of actions and checks. The runner replays it without a window and reports the result as JSON. From the directory containing the [Waterworks checkout](#play), run the suite or choose one scenario.
-
-```sh
-cd waterworks
-export CGO_ENABLED=0
-go run ./cmd/playtest                                  # every scenario
-go run ./cmd/playtest -scenario slice -seeds 1-8,42    # one, with several seeds
-go run ./cmd/playtest -scenario maps -check-faults     # does the test notice a broken step?
-```
-
-### Reproduce a failure {#reproduce}
-
-Run these commands separately in `waterworks`. The first uses `-fault` to break a step on purpose. It writes `failure.json` and exits with status 1. The second should return zero and print `"reproduced":true` in the JSON result.
-
-```sh
-go run ./cmd/playtest -scenario slice -fault -report failure.json
-go run ./cmd/playtest -reproduce failure.json
-```
-
-The bundle holds the scenario, the level and the first mismatch. It leaves out credentials and home paths. Copy it to another checkout and run the second command there to compare results.
-
-### Find the first changed tick {#baseline}
-
-A failed check can come long after the mistake. Compare the route that leaves a fuse behind with the passing `slice` route.
-
-```sh
-go run ./cmd/playtest -scenario testdata/lab/slice-without-fuse.json -baseline slice
-```
-
-The pumps fail at tick 729. The first difference is at tick 529, when the player waits instead of picking up the fuse. The [playtest command guide](https://github.com/TrogonEngine/waterworks/tree/main/cmd/playtest) explains the output fields and how to save the comparison.
-
-For your own game, write the parser and the simulator of a [`playtest.Suite`](https://github.com/TrogonEngine/playtest#run-a-scenario).
-
-## Work with an agent {#work-with-an-agent}
-
-Use a proposal to review a change before applying it. An MCP client with edit permission can change a scene directly.
-
-**From the editor.** In the Waterworks editor, **Ask Codex** or **Ask Claude Code** sends the selected test result to the CLI you are signed in to. **Propose** asks for a change to the selected entity. You compare the preview, then apply or discard it. Choose **Copy brief** first to see what would be sent. Requests can use your account's quota.
-
-**Over MCP.** A host built with `-tags agentapi` serves an API on a local socket, and `mcp-bridge` connects an MCP client to it. Tokens have scopes, such as reading or editing one scene. Use a read-only token for inspection. Normal builds do not contain the API.
-
-See the [Agents README](https://github.com/TrogonEngine/agents#connect-an-agent) and the [method reference](https://github.com/TrogonEngine/agents/blob/main/docs/agent-api.md).
-
-## Ship a game {#ship}
-
-Build from the directory that contains your game’s `main` package.
-
-```sh
-CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o mygame .
-```
-
-To try the SDK’s asset packer, return to the `trogon` directory where you [rendered the cubes](#headless). Pack just that image first.
-
-```sh
-mkdir -p demo-assets
-cp cubes.png demo-assets/
-CGO_ENABLED=0 go run ./cmd/assetbake pak -root demo-assets -out game.pak
-```
-
-Expect one entry in `game.pak`. The packer treats importer warnings as errors. The example uses 320 × 180 pixels so both dimensions are multiples of four for texture compression. For your game, set `-root` to your asset directory and embed the pack or put it beside the binary.
-
-Waterworks' [release command](https://github.com/TrogonEngine/waterworks/tree/main/cmd/release) writes a Linux archive with a desktop entry and an icon. The same commit gives the same bytes.
-
-## Platforms {#platforms}
-
-| System | State |
-| --- | --- |
-| Linux amd64 | Measured on Wayland and X11, with Vulkan on NVIDIA and in software. GNOME needs Wayland. |
-| Windows | Builds. The libraries are tested in CI. The game is untested. |
-| macOS | Builds. Metal was measured on a hosted machine. The game is untested. |
-| Linux arm64 | Builds, untested |
-| Browser | Waterworks' rooms 1 to 3 build. The demo still needs two unreleased fixes to the forks. |
-
-The [platform record](https://github.com/TrogonEngine/trogon/blob/main/docs/platforms.md) has the evidence for each claim, and [known issues](https://github.com/TrogonEngine/waterworks/blob/main/docs/release/known-issues.md) lists what players can meet.
-
-## Versions {#versions}
-
-- Each module has its own tags, such as `v0.1.0-alpha.4`. `go list -m all` shows the ones your game uses.
-- Read a module's `CHANGELOG.md` before you update. Look for breaking changes first.
-- After an update, run your scenarios. If a state hash changed, the simulation changed.
-- The SDK adopts a module version only after its tests and the Waterworks routes pass. See the [release policy](https://github.com/TrogonEngine/trogon/blob/main/docs/versions.md).
 
 ## Work on the engine {#contribute}
 

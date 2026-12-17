@@ -11,7 +11,7 @@ type Area struct {
 }
 
 // project holds the repositories that are not modules.
-var project = Area{"project", "Project", []Module{
+var project = Area{"project", "Engine and examples", []Module{
 	{"trogon", "Trogon SDK", "Tested module versions, command-line tools and the project's records"},
 	{"waterworks", "Waterworks", "A puzzle game in six rooms, made with the engine"},
 }}
@@ -29,10 +29,10 @@ var areas = []Area{
 		{"characters", "Characters", "Interchangeable parts and facial animation"},
 		{"effects", "Effects", "Particles that replay the same way"},
 	}},
-	{"picture", "Picture and interface", []Module{
+	{"picture", "Graphics and interfaces", []Module{
 		{"render", "Render", "The 3D and 2D renderer"},
 		{"text", "Text", "Translation, layout in any direction, fonts"},
-		{"gameui", "Game UI", "HUD and menu layout without a window"},
+		{"gameui", "Game UI", "HUD and menu layout for games without a window"},
 	}},
 	{"sound", "Sound", []Module{
 		{"mixer", "Mixer", "Voices, buses, effects, reverb and streaming"},
@@ -43,16 +43,16 @@ var areas = []Area{
 		{"worlds", "Worlds", "Terrain, roads and solvable interiors"},
 	}},
 	{"tools", "Tools", []Module{
-		{"editor", "Studio", "The scene, map, screen and character editor"},
+		{"editor", "Studio", "Editor for scenes, maps, game screens and characters"},
 		{"playtest", "Playtest", "Scenarios, sweeps and failures you can share"},
 		{"agents", "Agents", "Reviewed proposals from Codex and Claude Code, and an MCP bridge"},
 	}},
-	{"forks", "Forks", []Module{
+	{"forks", "Platform libraries", []Module{
 		{"platform", "Platform", "Windows, input and presentation, from gogpu/gogpu"},
 		{"gpu", "GPU", "WebGPU on native backends, from gogpu/wgpu"},
 		{"shader", "Shader", "WGSL compiler, from gogpu/naga"},
 		{"canvas", "Canvas", "2D drawing, from gogpu/gg"},
-		{"ui", "UI", "Widgets and screen files, from gogpu/ui"},
+		{"ui", "UI", "Widgets, menus and .screen files for UI Design"},
 		{"audio", "Audio", "Sound devices, from gogpu/audio"},
 		{"goffi", "goffi", "Native calls without a C compiler, from go-webgpu/goffi"},
 	}},

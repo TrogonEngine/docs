@@ -1,56 +1,61 @@
 {{define "main"}}<main id="main">
 <section class="perch">
-<h1>Trogon</h1>
-<div class="pitch">
-<p class="say">A game engine in Go for 3D and 2D games. It needs no C compiler.</p>
-<p class="do"><a class="button" href="{{.Base}}guide/">Start with the guide</a> <a href="#modules">See the modules</a></p>
+<div class="perch-copy">
+<div class="perch-text">
+<h1>Trogon documentation</h1>
+<p>Build 2D and 3D games in Go<span> with Trogon Engine and Studio</span>.</p>
+<img class="bird" src="{{.Base}}img/bird.webp" alt="" width="1300" height="809" fetchpriority="high">
 </div>
-<img class="bird" src="{{.Base}}img/bird.webp" alt="A trogon with a green head, a blue throat and a red breast, perched on a rusty girder" width="1300" height="809" fetchpriority="high">
+{{template "find"}}
+</div>
 </section>
-
-<section class="wing" id="modules">
-<h2>Use one module or all of them</h2>
-<p class="intro">Each feather is a Go module with its own version, tests and documentation.</p>
-{{range .Areas}}<div class="area {{.Key}}">
-<h3>{{.Name}}</h3>
-<ul>{{range .Modules}}
-<li><a class="feather" href="{{$.Base}}{{.ID}}/"><b>{{.Name}}</b> <span>{{.About}}</span></a></li>{{end}}
+<div class="launch">
+<section>
+<h2>Get started</h2>
+<ul class="paths">
+<li><a href="{{.Base}}guide/#play">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 6h10c3 0 4 4 5 11 0 3-3 3-5 0l-2-2H9l-2 2c-2 3-5 3-5 0C3 10 4 6 7 6ZM6 11h4M8 9v4m7-1h.3M18 10h.3"/></svg>
+<span><b>Run the example game</b>Play Waterworks and open a room in its editor.</span>{{template "arrow"}}</a></li>
+<li><a href="{{topic "editor/README.md#open-the-example-project"}}">
+<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 9h20M9 9v11"/></svg>
+<span><b>Open your first scene in Studio</b>Move an object, undo an edit and preview a menu.</span>{{template "arrow"}}</a></li>
+<li><a href="{{.Base}}guide/#first-program">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7-5 5 5 5M17 7l5 5-5 5M14 4l-4 16"/></svg>
+<span><b>Write your first Go program</b>Simulate a falling crate without a display or GPU.</span>{{template "arrow"}}</a></li>
+<li><a href="{{.Base}}guide/#test">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10a9 9 0 1 1 1 7M3 4v6h6m0 3 2 2 5-6"/></svg>
+<span><b>Test and replay a game</b>Run a scenario and track down the first changed tick.</span>{{template "arrow"}}</a></li>
 </ul>
+</section>
+<section class="studio-guides">
+<h2>Studio guides</h2>
+<a class="preview" href="{{topic "editor/docs/screens.md"}}">
+{{if asset "editor/docs/images/expedition.png"}}<img src="{{.Base}}files/editor/docs/images/expedition.png" width="1280" height="800" alt="Expedition, a game menu with destinations and supplies open in Studio">{{else}}<img src="{{.Base}}img/studio-map.webp" width="1920" height="1200" alt="A map open in Studio">{{end}}
+<b>Design a game screen {{template "arrow"}}</b>
+</a>
+<ul class="shortcuts">
+<li><a href="{{topic "editor/docs/screens.md#reorder-menu-entries-and-list-items"}}">Reorder menu entries and list items</a></li>
+<li><a href="{{topic "editor/docs/screens.md#auto-layout-and-dpi"}}">Adapt layouts to different displays</a></li>
+<li><a href="{{topic "editor/docs/project-settings.md"}}">Configure project settings</a></li>
+<li><a href="{{topic "editor/README.md#recover"}}">Recover unsaved work</a></li>
+</ul>
+</section>
+</div>
+<section class="directory" id="modules">
+<div class="section-heading"><h2>Browse by module</h2><a href="{{.Base}}modules/">All modules {{template "arrow"}}</a></div>
+{{range .Areas}}<div class="topic-line"><h3>{{.Name}}</h3>
+<ul>{{range .Modules}}<li><a href="{{$.Base}}{{.ID}}/">{{.Name}}</a></li>{{end}}</ul>
 </div>{{end}}
 </section>
-
-<section class="breast">
-<div class="words">
-<h2>Play the game made with it</h2>
-<p>Waterworks is a puzzle game in six rooms. With Go 1.27.1 and a Vulkan driver, these lines start it on Linux.</p>
-<pre><code>git clone https://github.com/TrogonEngine/waterworks.git
-cd waterworks
-CGO_ENABLED=0 go run ./cmd/game</code></pre>
-<p><a href="{{.Base}}waterworks/">About Waterworks</a> <a href="{{.Base}}guide/#platforms">Other systems</a></p>
-</div>
-<img src="{{.Base}}img/lectern.webp" alt="The keeper stands at a lectern in front of three glowing dials" width="1280" height="720" loading="lazy">
-<img src="{{.Base}}img/depot.webp" alt="A depot with a robot in every green bay" width="1280" height="720" loading="lazy">
-<img src="{{.Base}}img/aisle6.webp" alt="A store aisle with shelves full of bottles" width="1280" height="720" loading="lazy">
-</section>
-
-<section class="belly">
-<h2>It broke at tick 729</h2>
-<p class="intro">Replay a route without a window. Here a deliberate fault makes the pump check fail. Compare a route with a <a href="{{.Base}}guide/#baseline">passing baseline</a> to find the first tick where the two diverge.</p>
-<figure class="ticks" aria-labelledby="ticks">
-<div class="ruler" aria-hidden="true"><i></i></div>
-<figcaption id="ticks"><code>go run ./cmd/playtest -scenario slice -fault</code>
-<dl><div><dt>Seed</dt><dd>42</dd></div><div><dt>Step</dt><dd>32, “Check pumps”</dd></div><div><dt>Tick</dt><dd>729</dd></div><div><dt>State</dt><dd>01dc8e69f2ff9035</dd></div></dl></figcaption>
-</figure>
-<p><a href="{{.Base}}guide/#test">Test a game</a></p>
-</section>
-
-<section class="studio">
-<div class="words">
-<h2>Edit, play and undo</h2>
-<p>Studio opens scenes, 2D maps, screens and characters. Play runs on a copy, undo works across scenes, and a journal brings your edits back after a crash.</p>
-<p>Codex and Claude Code can propose a change. You decide whether it goes in.</p>
-<p><a href="{{.Base}}editor/">About Studio</a></p>
-</div>
-<img src="{{.Base}}img/studio-map.webp" alt="Studio's 2D view of a generated interior: 25 rooms, doors and keys, with the inspector on the right" width="1920" height="1200" loading="lazy">
+<section class="resources">
+<h2>Engine resources</h2>
+<nav aria-label="Engine resources">
+<a href="{{.Base}}trogon/">Trogon SDK</a>
+<a href="{{.Base}}waterworks/">Waterworks project</a>
+<a id="ticks" href="{{.Base}}guide/#baseline">Debug a replay</a>
+<a href="{{.Base}}guide/#ship">Package a game</a>
+<a href="{{.Base}}guide/#platforms">Supported platforms</a>
+<a href="{{.Base}}changelogs/">Release notes</a>
+</nav>
 </section>
 </main>{{end}}

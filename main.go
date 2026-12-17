@@ -110,6 +110,8 @@ type page struct {
 	Title, About, Base, Path, Template string
 	Key                                string // the area, for the colour
 	Areas                              []Area
+	Area                               Area
+	Previous, Next                     *Doc
 	Doc                                *Doc
 	Module                             Module
 	Sections                           []Section
@@ -140,21 +142,23 @@ func build(out, repos, base string, sources map[string]source) (int, error) {
 		return 0, err
 	}
 	pages := []page{
-		{Path: "", Template: "home.html", Title: "Trogon, a game engine in Go",
-			About: "A game engine in Go for 3D and 2D, with an editor and replayable tests. No C compiler."},
-		{Path: "guide/", Template: "page.html", Title: "Guide", Key: "project", Contents: guide.Contents, Body: template.HTML(guide.HTML),
+		{Path: "", Template: "home.html", Title: "Trogon documentation",
+			About: "Learn Trogon, build game screens in Studio, browse Go modules and find release notes."},
+		{Path: "modules/", Template: "modules.html", Title: "Modules", About: "Find Trogon modules by name, feature or area."},
+		{Path: "guide/", Template: "page.html", Title: "Get started", Key: "project", Contents: guide.Contents, Body: template.HTML(guide.HTML),
 			About: "Run Trogon, write a first program and find the module you need, on one page."},
 		{Path: "404.html", Template: "404.html", Title: "Page not found", Key: "project", About: "This page does not exist."},
 	}
-	index := []found{{"Guide", "", "guide/", guide.Headings}}
-	seen := map[string]string{"guide/": "the guide", "files/": "pictures", "img/": "pictures", "fonts/": "fonts"}
+	index := []found{{"Get started", "", "guide/", guide.Headings}, {"Modules", "", "modules/", nil}}
+	seen := map[string]string{"guide/": "the guide", "modules/": "the module directory", "files/": "pictures", "img/": "pictures", "fonts/": "fonts"}
 	for _, a := range allAreas() {
 		for _, m := range a.Modules {
 			docs := lib.byRepo[m.ID]
 			if len(docs) == 0 || docs[0].File != "README.md" {
 				return 0, fmt.Errorf("%s has no README.md", m.ID)
 			}
-			for _, d := range docs {
+			docs = readingOrder(docs)
+			for i, d := range docs {
 				if was, ok := seen[d.URL]; ok {
 					return 0, fmt.Errorf("%s and %s/%s have the same address", was, d.Repo, d.File)
 				}
@@ -163,8 +167,15 @@ func build(out, repos, base string, sources map[string]source) (int, error) {
 				if d.File == "README.md" {
 					title = m.Name
 				}
-				pages = append(pages, page{Path: d.URL, Template: "page.html", Title: title, About: short(d.Lead, 160), Key: a.Key,
-					Doc: d, Module: m, Log: lib.logs[m.ID], Sections: sections(docs, d), Contents: d.Contents, Body: template.HTML(d.HTML)})
+				p := page{Path: d.URL, Template: "page.html", Title: title, About: short(d.Lead, 160), Key: a.Key,
+					Area: a, Doc: d, Module: m, Log: lib.logs[m.ID], Sections: sections(docs, d), Contents: d.Contents, Body: template.HTML(d.HTML)}
+				if i > 0 {
+					p.Previous = docs[i-1]
+				}
+				if i+1 < len(docs) {
+					p.Next = docs[i+1]
+				}
+				pages = append(pages, p)
 				index = append(index, found{title, m.Name, d.URL, d.Headings})
 			}
 		}
@@ -183,14 +194,12 @@ func build(out, repos, base string, sources map[string]source) (int, error) {
 	}
 	for _, p := range pages {
 		p.Base, p.Areas = base, areas
+		if p.Template == "modules.html" {
+			p.Areas = allAreas()
+		}
 		t, err := template.New("").Funcs(template.FuncMap{
-			"project": func() Area { return project },
-			"args": func(p page, m Module) any {
-				return struct {
-					Page   page
-					Module Module
-				}{p, m}
-			},
+			"topic": lib.topic,
+			"asset": func(key string) bool { return lib.assets[key] },
 		}).ParseFiles("templates/layout.html", "templates/"+p.Template)
 		if err != nil {
 			return 0, err
@@ -231,6 +240,10 @@ func sections(docs []*Doc, now *Doc) []Section {
 		name := ""
 		if dir := path.Dir(d.File); dir != "." && dir != "docs" {
 			name = strings.SplitN(strings.TrimPrefix(dir, "docs/"), "/", 2)[0]
+			name = strings.NewReplacer("-", " ", "_", " ").Replace(name)
+			if name == "ui" {
+				name = "UI resources"
+			}
 		}
 		if len(s) == 0 || s[len(s)-1].Name != name {
 			s = append(s, Section{Name: name})

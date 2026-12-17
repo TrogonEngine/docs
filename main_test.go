@@ -179,3 +179,62 @@ func TestCheckMissingSite(t *testing.T) {
 		t.Fatal("an unreadable site passed the link check")
 	}
 }
+
+func TestDocumentationNavigation(t *testing.T) {
+	dir := fixture(t, map[string]string{
+		"editor/README.md":                  "# Trogon Studio\n\n## Open the example project\n",
+		"editor/docs/screens.md":            "# Screens\n\n![Example](images/expedition.png)\n\n### Reorder menu entries and list items\n",
+		"editor/docs/images/expedition.png": "image",
+		"editor/docs/2d.md":                 "# 2D maps\n",
+		"editor/docs/project-settings.md":   "# Project settings\n",
+		"editor/examples/new/README.md":     "# Extra example\n",
+	})
+	out := t.TempDir()
+	if _, err := build(out, dir, "/preview/", nil); err != nil {
+		t.Fatal(err)
+	}
+	home := read(t, out, "index.html")
+	for _, link := range []string{
+		`id="modules"`, `href="/preview/modules/"`,
+		`href="/preview/editor/#open-the-example-project"`,
+		`href="/preview/editor/screens/#reorder-menu-entries-and-list-items"`,
+		`src="/preview/files/editor/docs/images/expedition.png"`,
+	} {
+		if !strings.Contains(home, link) {
+			t.Errorf("missing shortcut %s", link)
+		}
+	}
+	if strings.Contains(home, "editor/screens/#auto-layout-and-dpi") {
+		t.Fatal("shortcut to a missing heading")
+	}
+	overview := read(t, out, "editor/index.html")
+	if !strings.Contains(overview, `rel="next" href="/preview/editor/screens/"`) {
+		t.Fatal("overview must precede the UI guide")
+	}
+	screen := read(t, out, "editor/screens/index.html")
+	for _, link := range []string{
+		`href="/preview/editor/screens/" aria-current="page"`,
+		`rel="prev" href="/preview/editor/"`,
+		`rel="next" href="/preview/editor/project-settings/"`,
+		`href="/preview/editor/examples/new/"`,
+		`href="#reorder-menu-entries-and-list-items"`,
+	} {
+		if !strings.Contains(screen, link) {
+			t.Errorf("missing navigation %s", link)
+		}
+	}
+	catalog := read(t, out, "modules/index.html")
+	for _, area := range allAreas() {
+		if !strings.Contains(catalog, `id="`+area.Key+`"`) {
+			t.Error("missing directory group", area.Key)
+		}
+		for _, module := range area.Modules {
+			if !strings.Contains(catalog, `href="/preview/`+module.ID+`/"`) {
+				t.Error("missing directory entry", module.ID)
+			}
+		}
+	}
+	if !strings.Contains(read(t, out, "search.json"), `"u":"modules/"`) {
+		t.Fatal("missing directory in search")
+	}
+}
