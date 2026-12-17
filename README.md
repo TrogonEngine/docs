@@ -2,11 +2,14 @@
 
 **[Trogon documentation](https://trogonengine.github.io/docs/)** brings the [engine’s repositories](https://github.com/TrogonEngine) together in one searchable site.
 
-Start with the [first Go program](https://trogonengine.github.io/docs/guide/#first-program), [reproduce a failed playtest](https://trogonengine.github.io/docs/guide/#reproduce) or [preview a documentation change](#build-and-preview).
+- [Run the example game](https://trogonengine.github.io/docs/guide/#play) or [write your first Go program](https://trogonengine.github.io/docs/guide/#first-program).
+- [Open Studio](https://trogonengine.github.io/docs/editor/) and [design a game screen](https://trogonengine.github.io/docs/editor/screens/).
+- [Find a module by feature](https://trogonengine.github.io/docs/modules/) or [look up release notes](https://trogonengine.github.io/docs/changelogs/).
+- [Preview a documentation change](#build-and-preview).
 
 ## Repositories
 
-### Project
+### Engine and examples
 
 | Documentation | About | Repository |
 | --- | --- | --- |
@@ -31,13 +34,13 @@ Start with the [first Go program](https://trogonengine.github.io/docs/guide/#fir
 | [Characters](https://trogonengine.github.io/docs/characters/) | Interchangeable parts and facial animation | [characters](https://github.com/TrogonEngine/characters) |
 | [Effects](https://trogonengine.github.io/docs/effects/) | Particles that replay the same way | [effects](https://github.com/TrogonEngine/effects) |
 
-### Picture and interface
+### Graphics and interfaces
 
 | Documentation | About | Repository |
 | --- | --- | --- |
 | [Render](https://trogonengine.github.io/docs/render/) | The 3D and 2D renderer | [render](https://github.com/TrogonEngine/render) |
 | [Text](https://trogonengine.github.io/docs/text/) | Translation, layout in any direction, fonts | [text](https://github.com/TrogonEngine/text) |
-| [Game UI](https://trogonengine.github.io/docs/gameui/) | HUD and menu layout without a window | [gameui](https://github.com/TrogonEngine/gameui) |
+| [Game UI](https://trogonengine.github.io/docs/gameui/) | HUD and menu layout for games without a window | [gameui](https://github.com/TrogonEngine/gameui) |
 
 ### Sound
 
@@ -57,11 +60,11 @@ Start with the [first Go program](https://trogonengine.github.io/docs/guide/#fir
 
 | Documentation | About | Repository |
 | --- | --- | --- |
-| [Studio](https://trogonengine.github.io/docs/editor/) | The scene, map, screen and character editor | [editor](https://github.com/TrogonEngine/editor) |
+| [Studio](https://trogonengine.github.io/docs/editor/) | Editor for scenes, maps, game screens and characters | [editor](https://github.com/TrogonEngine/editor) |
 | [Playtest](https://trogonengine.github.io/docs/playtest/) | Scenarios, sweeps and failures you can share | [playtest](https://github.com/TrogonEngine/playtest) |
 | [Agents](https://trogonengine.github.io/docs/agents/) | Reviewed proposals from Codex and Claude Code, and an MCP bridge | [agents](https://github.com/TrogonEngine/agents) |
 
-### Forks
+### Platform libraries
 
 | Documentation | About | Repository |
 | --- | --- | --- |
@@ -69,7 +72,7 @@ Start with the [first Go program](https://trogonengine.github.io/docs/guide/#fir
 | [GPU](https://trogonengine.github.io/docs/gpu/) | WebGPU on native backends, from gogpu/wgpu | [gpu](https://github.com/TrogonEngine/gpu) |
 | [Shader](https://trogonengine.github.io/docs/shader/) | WGSL compiler, from gogpu/naga | [shader](https://github.com/TrogonEngine/shader) |
 | [Canvas](https://trogonengine.github.io/docs/canvas/) | 2D drawing, from gogpu/gg | [canvas](https://github.com/TrogonEngine/canvas) |
-| [UI](https://trogonengine.github.io/docs/ui/) | Widgets and screen files, from gogpu/ui | [ui](https://github.com/TrogonEngine/ui) |
+| [UI](https://trogonengine.github.io/docs/ui/) | Widgets, menus and `.screen` files for UI Design | [ui](https://github.com/TrogonEngine/ui) |
 | [Audio](https://trogonengine.github.io/docs/audio/) | Sound devices, from gogpu/audio | [audio](https://github.com/TrogonEngine/audio) |
 | [goffi](https://trogonengine.github.io/docs/goffi/) | Native calls without a C compiler, from go-webgpu/goffi | [goffi](https://github.com/TrogonEngine/goffi) |
 
@@ -80,7 +83,7 @@ Start with the [first Go program](https://trogonengine.github.io/docs/guide/#fir
 | A repository's pages | `README.md` and the other Markdown files **in that repository**. Each page links to its source. |
 | The guide | [content/guide.md](content/guide.md). Every heading needs an `{#id}`. |
 | The guide's first program | [content/crate.go.txt](content/crate.go.txt). Run it after changing it. |
-| The home page and the module list | [templates/home.html](templates/home.html) and [modules.go](modules.go) |
+| The home page and the module directory | [templates/home.html](templates/home.html), [templates/modules.html](templates/modules.html) and [modules.go](modules.go) |
 
 ## Automatic updates
 
@@ -110,13 +113,13 @@ Open [localhost:8000/docs/](http://localhost:8000/docs/). Each run rebuilds `pub
 go run . -repos /path/to/checkouts -serve localhost:8000
 ```
 
-The build checks local pages, anchors, images and links to files and folders on the checked-out `main` branches. It reports broken links from imported pages so you can fix them at the source. Broken links on the home page, guide, 404 page or changelog indexes stop the build. Other external links need a manual check.
+The build checks local pages, anchors, images and links to files and folders on the checked-out `main` branches. It reports broken links from imported pages so you can fix them at the source. Broken links on the home page, module directory, guide, 404 page or changelog indexes stop the build. Other external links need a manual check.
 
 When adding a repository, update [modules.go](modules.go), the list above and the guide. Give the guide section the repository ID, such as `{#physics}`. The document tree skips `AGENTS.md` and codes of conduct. Changelogs appear in [their own archive](https://trogonengine.github.io/docs/changelogs/).
 
-### Check search
+### Check navigation and search
 
-After a full build, run `node --test tests/search.test.cjs` with Playwright and Chromium installed. The test opens the built pages offline and exercises version searches, repository names, keyboard selection and dialog focus.
+After a full build, run `node --test tests/search.test.cjs` with Playwright and Chromium installed. The test opens the built pages offline and exercises mobile navigation, module and release filters, task searches, keyboard selection and dialog focus. Set `DOCS_PUBLIC` to the build directory if you used a custom `-out` path.
 
 ### Check the first program
 

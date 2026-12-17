@@ -1,28 +1,35 @@
-{{define "main"}}<div class="title"><div>
+{{define "main"}}<main id="main" class="catalog changes">
+<nav class="crumb" aria-label="Breadcrumb"><a href="{{.Base}}">Docs</a> /
+{{if .Log}}<a href="{{.Base}}changelogs/">Changelogs</a> / {{if .Note}}<a href="{{.Base}}changelogs/{{.Module.ID}}/">{{.Module.Name}}</a> / {{.Note.Version}}{{else}}{{.Module.Name}}{{end}}{{else}}Changelogs{{end}}</nav>
 <h1>{{if .Note}}{{.Module.Name}} {{end}}{{.Title}}</h1>
-<p>{{if .Log}}<a href="{{.Base}}changelogs/">All changelogs</a>
-<a href="{{.Base}}{{.Module.ID}}/">{{.Module.Name}} documentation</a>
-{{if .Note}}<a href="{{.Base}}changelogs/{{.Module.ID}}/">All versions</a>
-<a download href="{{.Base}}changelogs/{{.Module.ID}}/{{.Note.Version}}.md">Download Markdown</a>{{end}}
-{{else}}Release notes by repository and version{{end}}</p>
-</div></div>
-<main id="main" class="prose changes">
 {{if .Note}}
-<p>{{if .Note.Date}}<time datetime="{{.Note.Date}}">{{.Note.Date}}</time> · {{end}}
-{{if .Note.Archived}}Archived notes{{if and .Note.File .Note.Revision}} · <a href="https://github.com/TrogonEngine/{{.Module.ID}}/blob/{{.Note.Revision}}/{{.Note.File}}">Original source</a>{{end}}
-{{else if .Note.Release}}<a href="{{.Note.Release}}">GitHub release</a>{{else if .Note.Tag}}<a href="https://github.com/TrogonEngine/{{.Module.ID}}/tree/{{.Note.Tag}}">Tagged source</a>{{else}}<a href="https://github.com/TrogonEngine/{{.Module.ID}}/blob/{{or .Note.Revision "main"}}/{{.Note.File}}">Source changelog</a>{{end}}</p>
-{{.Body}}
+<div class="source">
+{{if .Note.Date}}<time datetime="{{.Note.Date}}">{{.Note.Date}}</time>{{end}}
+<a href="{{.Base}}{{.Module.ID}}/">{{.Module.Name}} docs</a>
+<a download href="{{.Base}}changelogs/{{.Module.ID}}/{{.Note.Version}}.md">Download Markdown</a>
+{{if .Note.Archived}}Archived notes{{if and .Note.File .Note.Revision}} <a href="https://github.com/TrogonEngine/{{.Module.ID}}/blob/{{.Note.Revision}}/{{.Note.File}}">Original source</a>{{end}}
+{{else if .Note.Release}}<a href="{{.Note.Release}}">GitHub release</a>{{else if .Note.Tag}}<a href="https://github.com/TrogonEngine/{{.Module.ID}}/tree/{{.Note.Tag}}">Tagged source</a>{{else}}<a href="https://github.com/TrogonEngine/{{.Module.ID}}/blob/{{or .Note.Revision "main"}}/{{.Note.File}}">Source changelog</a>{{end}}
+</div>
+<article class="prose">{{.Body}}</article>
 {{else if .Log}}
-<p>Choose a version to read its release notes.</p>
-<ul>{{range .Log.Notes}}<li><a href="{{$.Base}}changelogs/{{$.Module.ID}}/{{.Version}}/">{{.Version}}</a>{{if .Date}} · <time datetime="{{.Date}}">{{.Date}}</time>{{end}}</li>{{end}}</ul>
+<p>Read the notes for a version or open the <a href="{{.Base}}{{.Module.ID}}/">{{.Module.Name}} documentation</a>.</p>
+<div data-filter>
+<label hidden class="filter">{{template "search-icon"}}<input type="search" aria-label="Filter versions" placeholder="Filter by version or date"></label>
+<p role="status" class="empty" hidden>No matching versions. Try a shorter version number.</p>
+<ul class="releases">{{range .Log.Notes}}<li data-row><a href="{{$.Base}}changelogs/{{$.Module.ID}}/{{.Version}}/">{{.Version}}{{if .Date}} <time datetime="{{.Date}}">{{.Date}}</time>{{end}}{{template "arrow"}}</a></li>{{end}}</ul>
+</div>
 {{else if .Logs}}
-<p>Choose a repository for its history. The version column shows its highest release or Git tag. For repositories without either, it shows the highest recorded entry. Forks include upstream history.</p>
+<p>Choose a repository for its history or a version for its notes. The table shows the highest release or Git tag, or the highest recorded version if neither exists. Forks include upstream history.</p>
+<div data-filter>
+<label hidden class="filter">{{template "search-icon"}}<input type="search" aria-label="Filter repositories" placeholder="Filter by repository or version"></label>
+<p role="status" class="empty" hidden>No matching repositories. Try a shorter name or version.</p>
 <div class="scroll" tabindex="0"><table>
-<thead><tr><th>Repository</th><th>Version</th><th>Versions</th></tr></thead>
-<tbody>{{range .Logs}}{{$latest := .Featured}}<tr>
+<thead><tr><th>Repository</th><th>Latest version</th><th>All versions</th></tr></thead>
+<tbody>{{range .Logs}}{{$latest := .Featured}}<tr data-row data-key="{{.Module.ID}}">
 <td><a href="{{$.Base}}changelogs/{{.Module.ID}}/">{{.Module.Name}}</a></td>
 <td><a href="{{$.Base}}changelogs/{{.Module.ID}}/{{$latest.Version}}/">{{$latest.Version}}</a></td>
 <td>{{len .Notes}}</td>
 </tr>{{end}}</tbody></table></div>
+</div>
 {{else}}<p>No versions have been recorded yet.</p>{{end}}
 </main>{{end}}

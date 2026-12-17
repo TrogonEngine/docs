@@ -86,8 +86,15 @@ func load(dir, base string, sources map[string]source) (*library, error) {
 			d.Title = strings.TrimSuffix(path.Base(d.File), ".md")
 		}
 		d.Nav = d.Title
-		if d.File == "README.md" {
+		switch {
+		case d.File == "README.md":
 			d.Nav = "Overview"
+		case d.URL == "editor/screens/":
+			d.Nav, d.Title = "UI Design", "Design a game screen"
+		case d.URL == "editor/characters/":
+			d.Nav = "Characters"
+		case d.URL == "ui/screens/":
+			d.Nav, d.Title = "Screen file reference", "Screen file reference"
 		}
 	}
 	return l, nil
@@ -187,4 +194,35 @@ func onlyKnown(repo string) bool {
 		}
 	}
 	return false
+}
+
+// Front-page shortcuts follow the files imported in this build. If a guide
+// is renamed upstream, keep a working route to the repository overview.
+func (l *library) topic(target string) string {
+	key, anchor, _ := strings.Cut(target, "#")
+	if d := l.docs[key]; d != nil {
+		for _, h := range d.Headings {
+			if anchor != "" && h.ID == anchor {
+				return l.base + d.URL + "#" + anchor
+			}
+		}
+		return l.base + d.URL
+	}
+	repo, _, _ := strings.Cut(key, "/")
+	return l.base + repo + "/"
+}
+
+// Keep overviews and tutorials before reference and contributor material.
+// Unlisted files still appear automatically in the imported folder order.
+func readingOrder(docs []*Doc) []*Doc {
+	pinned := []string{"readme.md", "docs/getting-started.md", "docs/screens.md", "docs/project-settings.md", "docs/2d.md", "docs/characters.md", "docs/layout.md"}
+	rank := func(d *Doc) int {
+		if i := slices.Index(pinned, strings.ToLower(d.File)); i >= 0 {
+			return i
+		}
+		return len(pinned)
+	}
+	list := slices.Clone(docs)
+	slices.SortStableFunc(list, func(a, b *Doc) int { return rank(a) - rank(b) })
+	return list
 }

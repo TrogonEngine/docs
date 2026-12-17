@@ -6,9 +6,10 @@ const { join } = require("node:path");
 const test = require("node:test");
 const { chromium } = require("playwright");
 
-test("module, changelog and version searches", async (t) => {
+async function preview(t) {
   const root = join(__dirname, "..");
-  const index = JSON.parse(readFileSync(join(root, "public/search.json"), "utf8"));
+  const built = process.env.DOCS_PUBLIC || join(root, "public");
+  const index = JSON.parse(readFileSync(join(built, "search.json"), "utf8"));
   const browser = await chromium.launch();
   t.after(() => browser.close());
   const page = await browser.newPage();
@@ -20,9 +21,15 @@ test("module, changelog and version searches", async (t) => {
     const url = new URL(route.request().url());
     if (url.origin !== "https://docs.test" || !url.pathname.startsWith("/docs/")) return route.abort();
     const file = url.pathname.slice(6) + (url.pathname.endsWith("/") ? "index.html" : "");
-    return route.fulfill({ path: join(root, file === "site.js" ? "static" : "public", file) });
+    return route.fulfill({ path: join(file === "site.js" ? join(root, "static") : built, file) });
   });
+  page.setDefaultTimeout(5000);
   await page.goto("https://docs.test/docs/");
+  return { page, index, errors };
+}
+
+test("suggestions, task searches and version lookup", async (t) => {
+  const { page, index, errors } = await preview(t);
   await page.keyboard.press("/");
   const input = page.getByRole("combobox");
   const links = page.locator("#hits a");
@@ -30,8 +37,35 @@ test("module, changelog and version searches", async (t) => {
     await input.fill(text);
     return links.evaluateAll((items) => items.map((a) => a.pathname.slice(6) + a.hash));
   };
-  await input.fill("physics");
   await links.first().waitFor();
+  const starters = ["guide/", "editor/", "editor/screens/", "modules/", "editor/project-settings/", "changelogs/"];
+  assert.deepEqual(await search(""), starters.filter((url) => index.some((p) => p.u === url)));
+  assert.equal(await input.getAttribute("aria-activedescendant"), "hit0");
+  await input.press("ArrowUp");
+  assert.equal(await input.getAttribute("aria-activedescendant"), "hit" + (await links.count() - 1));
+  for (const [query, expected] of [
+    ["getting started", "guide/"],
+    ["guide", "guide/"],
+    ["ui", "ui/"],
+    ["studio settings", "editor/#settings"],
+    ["project settings", "editor/project-settings/"],
+    ["editor preferences", "editor/#settings"],
+    ["hot reload", "editor/#try-live-reload"],
+    ["assets hot reload", "assets/#load-during-play"],
+    ["unsaved work", "editor/#window-controls-and-unsaved-work"],
+    ["close confirmation", "editor/#window-controls-and-unsaved-work"],
+    ["drag and drop", "editor/screens/#reorder-menu-entries-and-list-items"],
+    ["reorder list", "editor/screens/#reorder-menu-entries-and-list-items"],
+    ["screen scaling", "editor/screens/#auto-layout-and-dpi"],
+    ["DPI", "editor/screens/#auto-layout-and-dpi"],
+  ]) {
+    assert.equal((await search(query))[0], expected, query);
+    const labels = await links.allTextContents();
+    assert.equal(new Set(labels).size, labels.length);
+  }
+  assert.deepEqual(await search("no-such-thing[+"), []);
+  assert.equal(await input.getAttribute("aria-expanded"), "false");
+  assert.equal(await input.getAttribute("aria-activedescendant"), null);
   const physics = await search("physics");
   assert.equal(physics[0], "physics/");
   assert.ok(physics.includes("changelogs/physics/"));
@@ -40,6 +74,7 @@ test("module, changelog and version searches", async (t) => {
   assert.equal((await search("gameui"))[0], "gameui/");
   assert.equal((await search("editor"))[0], "editor/");
   assert.equal((await search("editor versions"))[0], "changelogs/editor/");
+  assert.equal((await search("ui versions"))[0], "changelogs/ui/");
   assert.equal((await search("release notes"))[0], "changelogs/");
   assert.equal((await search("physics versions"))[0], "changelogs/physics/");
   const alpha = index.find((p) => p.u.startsWith("changelogs/physics/") && p.t.includes("-alpha."));
@@ -61,8 +96,65 @@ test("module, changelog and version searches", async (t) => {
   await input.press("Enter");
   await page.waitForURL("https://docs.test/docs/" + target.u);
   await page.keyboard.press("Control+k");
+  await links.first().waitFor();
+  await input.fill("drag/drop");
+  await input.press("Enter");
+  await page.waitForURL("https://docs.test/docs/editor/screens/#reorder-menu-entries-and-list-items");
+  await page.locator("#reorder-menu-entries-and-list-items").waitFor();
+  await page.keyboard.press("Control+k");
   await input.waitFor();
   await input.press("Escape");
   assert.equal(await page.getByRole("dialog").count(), 0);
+  assert.deepEqual(errors, []);
+});
+
+test("follow a task from a phone, switch to desktop, and filter reference pages", async (t) => {
+  const { page, errors } = await preview(t);
+  const checkWidth = async () => assert.equal(await page.evaluate(() =>
+    document.documentElement.scrollWidth > innerWidth), false, page.url());
+  for (const width of [320, 390, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 800 });
+    await checkWidth();
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.locator(".shortcuts a").first().click();
+  const anchor = "reorder-menu-entries-and-list-items";
+  await page.waitForURL("https://docs.test/docs/editor/screens/#" + anchor);
+  const heading = page.locator("#" + anchor);
+  const aboveBar = () => heading.evaluate(h => {
+    const y = h.getBoundingClientRect().top;
+    return y >= document.querySelector(".bar").getBoundingClientRect().bottom && y < innerHeight;
+  });
+  assert.ok(await aboveBar());
+  await checkWidth();
+  await page.evaluate(() => scrollTo(0, 0));
+  await page.locator(".toc > summary").click();
+  await page.locator('.toc a[href="#auto-layout-and-dpi"]').click();
+  await page.waitForURL("**/screens/#auto-layout-and-dpi");
+  assert.equal(await page.locator(".toc").getAttribute("open"), null);
+  await page.locator(".side > summary").click();
+  await page.locator('.side a[aria-current="page"]').waitFor();
+  await page.setViewportSize({ width: 1360, height: 800 });
+  await page.locator(".toc nav").waitFor();
+  assert.equal(await page.locator(".side nav a").first().textContent(), "Overview");
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.locator(".menu summary").click();
+  await page.locator(".menu a", {hasText: "Modules"}).click();
+  await page.waitForURL("**/modules/");
+  const field = page.locator(".filter input");
+  await field.fill("editor");
+  assert.ok(await page.locator('main a[href="/docs/editor/"]').isVisible());
+  await field.fill("nothing-[matches]");
+  assert.ok(await page.locator(".empty").isVisible());
+  await field.fill("");
+  assert.ok(await page.locator("[data-group]:visible").count() >= 7);
+  await checkWidth();
+  await page.locator(".menu summary").click();
+  await page.locator(".menu a", {hasText: "Changelogs"}).click();
+  await field.fill("physics");
+  await page.locator('td a[href="/docs/changelogs/physics/"]').click();
+  await field.fill("alpha");
+  assert.ok(await page.locator(".releases li:visible").count() > 0);
+  await checkWidth();
   assert.deepEqual(errors, []);
 });
