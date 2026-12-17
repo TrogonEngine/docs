@@ -283,3 +283,29 @@ func TestLearningLibrary(t *testing.T) {
 		}
 	}
 }
+
+func TestReadingControls(t *testing.T) {
+	out := t.TempDir()
+	// Reference pages get an outline without removing the content when scripts are off.
+	body := "# Studio\n\nLearn to edit a scene.\n"
+	for _, name := range []string{"Open", "Edit", "Play", "Save"} {
+		body += "\n## " + name + "\n\n" + strings.Repeat("Example sentence. ", 220) + "\n"
+	}
+	dir := fixture(t, map[string]string{"editor/README.md": body})
+	if _, err := build(out, dir, "/test/", nil); err != nil {
+		t.Fatal(err)
+	}
+	manual := read(t, out, "editor/index.html")
+	for _, part := range []string{`data-chapters`, `id="save"`, "Example sentence.", "/test/site.css?v=", "/test/site.js?v="} {
+		if !strings.Contains(manual, part) {
+			t.Errorf("missing %s in generated reference", part)
+		}
+	}
+	if strings.Contains(manual, "menu-example.js") || strings.Contains(read(t, out, "core/index.html"), "data-chapters") {
+		t.Error("the practice list and manual outline should only apply to relevant pages")
+	}
+	tutorial := read(t, out, "tutorials/menu/index.html")
+	if !strings.Contains(tutorial, "/test/menu-example.js?v=") || !strings.Contains(tutorial, "Pine Ridge") {
+		t.Error("menu tutorial is missing the local exercise")
+	}
+}

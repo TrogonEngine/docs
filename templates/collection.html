@@ -1,4 +1,4 @@
-{{define "main"}}<main class="catalog collection" id="main">
+{{define "main"}}<div class="shelf">{{template "rail" .}}<main class="catalog collection" id="main">
 <nav class="crumb" aria-label="Breadcrumb"><a href="{{.Base}}">Docs</a> / {{.Title}}</nav>
 <h1>{{.Title}}</h1>
 <p>{{.About}}</p>
@@ -23,4 +23,4 @@
 {{if eq .Path "tutorials/"}}<a href="{{.Base}}guides/">Browse guides</a>{{else}}<a href="{{.Base}}tutorials/">Follow a tutorial</a>{{end}}
 <a href="{{.Base}}faq/">Frequently asked questions</a>
 </nav>
-</main>{{end}}
+</main></div>{{end}}

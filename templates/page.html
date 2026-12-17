@@ -4,7 +4,7 @@
 {{if .Name}}</ul></details></li>{{end}}{{end}}</ul>
 {{end}}
 {{define "main"}}
-<div class="book">
+<div class="book{{if not .Doc}} learning{{end}}">
 <details class="side" open>
 <summary>{{if .Doc}}{{.Module.Name}} pages{{else if .Collection}}{{.Collection.Title}}{{else}}Learn Trogon{{end}}</summary>
 <nav aria-label="Related documentation">
@@ -46,20 +46,7 @@
 <ul>{{range .Docs}}<li><a href="{{$.Base}}{{.URL}}"{{if eq . $.Lesson}} aria-current="page"{{end}}>{{.Title}}</a></li>{{end}}</ul>
 {{end}}
 {{else}}
-<h2>Learn Trogon</h2>
-<ul>
-<li><a href="{{.Base}}guide/"{{if eq .Path "guide/"}} aria-current="page"{{end}}>Get started</a></li>
-<li><a href="{{.Base}}tutorials/">Tutorials</a></li>
-<li><a href="{{.Base}}guides/">Guides</a></li>
-<li><a href="{{.Base}}faq/"{{if eq .Path "faq/"}} aria-current="page"{{end}}>Frequently asked questions</a></li>
-</ul>
-<h2>Reference</h2>
-<ul>
-<li><a href="{{.Base}}editor/">Studio</a></li>
-<li><a href="{{.Base}}trogon/">Trogon SDK</a></li>
-<li><a href="{{.Base}}waterworks/">Waterworks</a></li>
-<li><a href="{{.Base}}changelogs/">Changelogs</a></li>
-</ul>
+{{template "library" .}}
 {{end}}
 {{end}}
 <a class="all" href="{{.Base}}modules/">Browse all modules {{template "arrow"}}</a>
@@ -88,7 +75,7 @@
 {{if eq .Path "faq/"}}<div data-faq data-filter>
 <label hidden class="filter">{{template "search-icon"}}<input type="search" placeholder="Filter questions and answers" aria-label="Filter questions and answers" autocomplete="off"></label>
 <p role="status" class="empty" hidden>No matches. Try a shorter word or clear the filter to see all questions.</p>{{end}}
-<article class="prose">{{.Body}}</article>
+<article class="prose"{{if and .Doc (ge (len .Contents) 4) (ge (len .Body) 14000)}} data-chapters{{end}}>{{.Body}}</article>
 {{if eq .Path "faq/"}}</div>{{end}}
 {{if .Doc}}
 <nav class="source" aria-label="Page resources">

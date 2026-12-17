@@ -7,6 +7,7 @@ package main
 
 import (
 	"bytes"
+	"crypto/sha256"
 	"encoding/json"
 	"flag"
 	"fmt"
@@ -132,6 +133,15 @@ func build(out, repos, base string, sources map[string]source) (int, error) {
 	if err := os.CopyFS(out, os.DirFS("static")); err != nil {
 		return 0, err
 	}
+	// Keep cached scripts and styles in sync with the generated markup.
+	staticURLs := make(map[string]string)
+	for _, file := range []string{"site.css", "site.js", "menu-example.js"} {
+		content, err := os.ReadFile(filepath.Join(out, file))
+		if err != nil {
+			return 0, err
+		}
+		staticURLs[file] = fmt.Sprintf("%s%s?v=%.12x", base, file, sha256.Sum256(content))
+	}
 	lib, err := load(repos, base, sources)
 	if err != nil {
 		return 0, err
@@ -206,9 +216,10 @@ func build(out, repos, base string, sources map[string]source) (int, error) {
 			p.Areas = allAreas()
 		}
 		t, err := template.New("").Funcs(template.FuncMap{
-			"topic": lib.topic,
-			"slug":  slug,
-			"asset": func(key string) bool { return lib.assets[key] },
+			"topic":     lib.topic,
+			"staticURL": func(name string) string { return staticURLs[name] },
+			"slug":      slug,
+			"asset":     func(key string) bool { return lib.assets[key] },
 		}).ParseFiles("templates/layout.html", "templates/"+p.Template)
 		if err != nil {
 			return 0, err

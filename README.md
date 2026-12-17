@@ -96,6 +96,14 @@
 4. Link to other lessons with their full `https://trogonengine.github.io/docs/` URL. The generator rewrites it for preview builds. Link to repository files on GitHub to follow the imported version.
 5. Keep existing explicit heading IDs such as `{#play}`. They also route bookmarks from the old single-page guide. Ordinary headings get local anchors automatically.
 
+### How reading controls work
+
+Each project on the [homepage](templates/home.html) links to a working example. In the [menu tutorial](content/tutorials/menu.md), the practice list uses the first four names in Studio’s Expedition screen. The [exercise](static/menu-example.js) runs in the browser and never changes a project.
+
+Large imported manuals with at least four sections use the Markdown headings to create a collapsible outline. Links to headings open the matching section. Choose **Expand all sections** for continuous reading. With JavaScript disabled, all articles and examples remain readable, and the interactive controls stay hidden.
+
+[Site scripts](static/site.js) also handle full-size screenshots, code wrapping and the light or dark theme. Only the theme preference is stored locally by these controls. [The generator](main.go) includes a content hash in each script and stylesheet URL to refresh cached assets when a build changes them.
+
 ## Automatic updates
 
 Merging to `main` here publishes the site. The [Site workflow](https://github.com/TrogonEngine/docs/actions/workflows/pages.yml) also checks each listed repository’s `main` commit, semantic version tags and all published GitHub releases every 15 minutes. GitHub may delay scheduled runs. New commits, tags, releases and release edits trigger a build. The docs follow `main`, and [changelogs](changelogs/README.md) keep a page and a Markdown file for each version.
@@ -130,7 +138,7 @@ When adding a repository, update [modules.go](modules.go), the list above and th
 
 ### Check navigation and search
 
-After a full build, run `node --test tests/search.test.cjs` with Playwright and Chromium installed. The test opens the built pages offline and exercises mobile navigation, guide, FAQ, module and release filters, old bookmarks, task searches, keyboard selection and dialog focus. Set `DOCS_PUBLIC` to the build directory if you used a custom `-out` path.
+After a full build, run `node --test tests/search.test.cjs` with Playwright and Chromium installed. The tests open the built pages offline. They cover mobile navigation, filters, bookmarks, search, keyboard controls, chapter links, theme changes, screenshots, code wrapping and the menu exercise. Set `DOCS_PUBLIC` to the build directory if you used a custom `-out` path.
 
 ### Check the first program
 
