@@ -50,7 +50,6 @@ test("suggestions, task searches and version lookup", async (t) => {
     ["guides", "guides/"],
     ["faq", "faq/"],
     ["first program", "tutorials/first-program/"],
-    ["menu tutorial", "tutorials/menu/"],
     ["headless render", "tutorials/headless/"],
     ["ui", "ui/"],
     ["studio settings", "editor/#settings"],
@@ -124,7 +123,7 @@ test("follow a task from a phone, switch to desktop, and filter reference pages"
   }
   await page.setViewportSize({ width: 390, height: 844 });
   await page.locator(".shortcuts a").first().click();
-  const anchor = "reorder-menu-entries-and-list-items";
+  const anchor = "relative-layout-and-spacing";
   await page.waitForURL("https://docs.test/docs/editor/screens/#" + anchor);
   const heading = page.locator("#" + anchor);
   const aboveBar = () => heading.evaluate(h => {
@@ -172,9 +171,9 @@ test("tutorial navigation, guide filters, answer links and old bookmarks", async
   await page.locator('.launch a[href="/docs/tutorials/"]').click();
   await page.locator('.paths a[href="/docs/tutorials/studio/"]').click();
   await page.locator('a[rel="next"]').click();
-  await page.waitForURL(base + "tutorials/menu/");
+  await page.waitForURL(base + "tutorials/waterworks/");
   await page.locator(".side > summary").click();
-  assert.equal(await page.locator('.side [aria-current="page"]').textContent(), "Build and reorder a game menu");
+  assert.equal(await page.locator('.side [aria-current="page"]').textContent(), "Play Waterworks");
   await page.locator(".menu summary").click();
   await page.locator('.menu a[href="/docs/guides/"]').click();
   const filter = page.getByRole("searchbox");
@@ -221,7 +220,7 @@ test("switch examples and themes, open a manual section and enlarge its screensh
   await tabs.nth(1).press("End");
   assert.equal(await start.getAttribute("href"), "/docs/tutorials/headless/");
   await tabs.last().press("ArrowRight");
-  assert.equal(await start.getAttribute("href"), "/docs/tutorials/menu/");
+  assert.equal(await start.getAttribute("href"), "/docs/editor/layout/#in-studio");
   await page.emulateMedia({ colorScheme: "light" });
   await page.locator(".theme").click();
   await page.goto(base + "editor/");
@@ -248,37 +247,5 @@ test("switch examples and themes, open a manual section and enlarge its screensh
   assert.ok(await page.locator(".wrapped").evaluate(el => el.scrollWidth <= el.clientWidth + 1));
   await page.locator('.wrap[aria-pressed="true"]').click();
   assert.equal(await page.locator(".wrapped").count(), 0);
-  assert.deepEqual(errors, []);
-});
-
-test("reorder the practice list by drag, keyboard or one step at a time", async (t) => {
-  const { page, errors } = await preview(t);
-  await page.setViewportSize({ width: 390, height: 850 });
-  await page.locator(".track:visible .start").click();
-  const demo = page.locator(".practice");
-  const pine = demo.locator(".chosen .grip");
-  const position = () => demo.locator(".grip").evaluateAll(items => items.findIndex(item => item.textContent === "Pine Ridge"));
-  assert.equal(await position(), 0);
-  await pine.press("Alt+ArrowDown");
-  assert.equal(await position(), 1);
-  await demo.getByRole("button", {name:"Move Pine Ridge up"}).click();
-  assert.equal(await position(), 0);
-  await page.evaluate(() => document.fonts.ready);
-  const from = await pine.boundingBox();
-  const to = await demo.locator(".grip").last().boundingBox();
-  await page.mouse.move(from.x + 30, from.y + 15);
-  await page.mouse.down();
-  await page.mouse.move(to.x + 30, to.y + to.height - 6, {steps: 6});
-  await page.mouse.up();
-  assert.equal(await position(), 3);
-  assert.match(await demo.locator("output").innerText(), /Done!.*index 3/);
-  await demo.getByRole("button", {name:"Reset"}).click();
-  assert.equal(await position(), 0);
-  await page.mouse.move(from.x + 30, from.y + 15);
-  await page.mouse.down();
-  await page.mouse.move(to.x + 30, to.y + to.height - 6, {steps: 4});
-  await page.keyboard.press("Escape");
-  await page.mouse.up();
-  assert.equal(await position(), 0);
   assert.deepEqual(errors, []);
 });

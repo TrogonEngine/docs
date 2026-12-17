@@ -12,12 +12,12 @@
 </div>
 <section class="track" id="studio">
 <div>
-<h2>Build a game menu</h2>
-<p>Reorder a list of destinations here in the browser, then try it in Studio.</p>
-<a class="start" href="{{.Base}}tutorials/menu/">Try the tutorial {{template "arrow"}}</a>
+<h2>Generate a level in Studio</h2>
+<p>Create rooms, doors and keys, then test the same route in 2D and 3D.</p>
+<a class="start" href="{{topic "editor/docs/layout.md#in-studio"}}">Open the layout guide {{template "arrow"}}</a>
 <a href="{{.Base}}tutorials/studio/">First time in Studio? Open a scene</a>
 </div>
-{{if asset "editor/docs/images/expedition.png"}}<img src="{{.Base}}files/editor/docs/images/expedition.png" width="1280" height="800" alt="The Expedition menu in Studio with a list of destinations and a grid of supplies">{{else}}<img src="{{.Base}}img/studio-map.webp" width="1920" height="1200" alt="A generated map in the Studio editor">{{end}}
+<img src="{{.Base}}img/studio-map.webp" width="1920" height="1200" alt="A generated map in the Studio editor">
 </section>
 <section class="track" id="game">
 <div>
@@ -43,7 +43,7 @@
 <section>
 <h3>In Studio</h3>
 <ul class="shortcuts">
-<li><a href="{{topic "editor/docs/screens.md#reorder-menu-entries-and-list-items"}}">Reorder menu entries and list items</a></li>
+<li><a href="{{topic "editor/docs/screens.md#relative-layout-and-spacing"}}">Position widgets with relative layouts</a></li>
 <li><a href="{{.Base}}guides/responsive-ui/">Scale layouts for different displays</a></li>
 <li><a href="{{.Base}}guides/studio-settings/">Set autosave and update intervals</a></li>
 <li><a href="{{topic "editor/README.md#recover"}}">Recover unsaved changes</a></li>
