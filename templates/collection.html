@@ -9,7 +9,7 @@
 {{range .Collection.Groups}}
 <section data-group id="{{slug .Name}}">
 <div><h2>{{.Name}}</h2>
-{{if eq .Name "In Studio"}}{{if asset "editor/docs/images/expedition.png"}}<img src="{{$.Base}}files/editor/docs/images/expedition.png" alt="" width="1280" height="800">{{else}}<img src="{{$.Base}}img/studio-map.webp" alt="" width="1920" height="1200">{{end}}{{end}}
+{{if eq .Name "In Studio"}}<img src="{{$.Base}}img/studio-map.webp" alt="" width="1920" height="1200">{{end}}
 {{if eq .Name "In Waterworks"}}<img src="{{$.Base}}img/lectern.webp" alt="">{{end}}
 {{if eq .Name "Without a display"}}<img src="{{$.Base}}img/cubes.png" alt="" width="320" height="180">{{end}}
 </div>

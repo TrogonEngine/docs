@@ -29,7 +29,7 @@ var catalogs = []struct {
 	groups             []lessonGroup
 }{
 	{"tutorials/", "Tutorials", "Follow a working example from setup to a result you can check.", []lessonGroup{
-		{"In Studio", []string{"studio", "menu"}},
+		{"In Studio", []string{"studio"}},
 		{"In Waterworks", []string{"waterworks", "replay"}},
 		{"Without a display", []string{"first-program", "headless"}},
 	}},

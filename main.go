@@ -135,7 +135,7 @@ func build(out, repos, base string, sources map[string]source) (int, error) {
 	}
 	// Keep cached scripts and styles in sync with the generated markup.
 	staticURLs := make(map[string]string)
-	for _, file := range []string{"site.css", "site.js", "menu-example.js"} {
+	for _, file := range []string{"site.css", "site.js"} {
 		content, err := os.ReadFile(filepath.Join(out, file))
 		if err != nil {
 			return 0, err
@@ -219,7 +219,6 @@ func build(out, repos, base string, sources map[string]source) (int, error) {
 			"topic":     lib.topic,
 			"staticURL": func(name string) string { return staticURLs[name] },
 			"slug":      slug,
-			"asset":     func(key string) bool { return lib.assets[key] },
 		}).ParseFiles("templates/layout.html", "templates/"+p.Template)
 		if err != nil {
 			return 0, err

@@ -187,6 +187,7 @@ func TestDocumentationNavigation(t *testing.T) {
 		"editor/README.md":                  "# Trogon Studio\n\n## Open the example project\n",
 		"editor/docs/screens.md":            "# Screens\n\n![Example](images/expedition.png)\n\n### Reorder menu entries and list items\n",
 		"editor/docs/images/expedition.png": "image",
+		"editor/docs/layout.md":             "# Layouts\n\n## In Studio\n",
 		"editor/docs/2d.md":                 "# 2D maps\n",
 		"editor/docs/project-settings.md":   "# Project settings\n",
 		"editor/examples/new/README.md":     "# Extra example\n",
@@ -199,14 +200,14 @@ func TestDocumentationNavigation(t *testing.T) {
 	for _, link := range []string{
 		`id="modules"`, `href="/preview/modules/"`,
 		`href="/preview/editor/#open-the-example-project"`,
-		`href="/preview/editor/screens/#reorder-menu-entries-and-list-items"`,
-		`src="/preview/files/editor/docs/images/expedition.png"`,
+		`href="/preview/editor/layout/#in-studio"`,
+		`src="/preview/img/studio-map.webp"`,
 	} {
 		if !strings.Contains(home, link) {
 			t.Errorf("missing shortcut %s", link)
 		}
 	}
-	if strings.Contains(home, "editor/screens/#auto-layout-and-dpi") {
+	if strings.Contains(home, "editor/screens/#relative-layout-and-spacing") {
 		t.Fatal("shortcut to a missing heading")
 	}
 	overview := read(t, out, "editor/index.html")
@@ -220,6 +221,7 @@ func TestDocumentationNavigation(t *testing.T) {
 		`rel="next" href="/preview/editor/project-settings/"`,
 		`href="/preview/editor/examples/new/"`,
 		`href="#reorder-menu-entries-and-list-items"`,
+		`src="/preview/files/editor/docs/images/expedition.png"`,
 	} {
 		if !strings.Contains(screen, link) {
 			t.Errorf("missing navigation %s", link)
@@ -271,8 +273,8 @@ func TestLearningLibrary(t *testing.T) {
 		}
 	}
 	for file, want := range map[string]string{
-		"tutorials/studio/":        `rel="next" href="/preview/tutorials/menu/"`,
-		"tutorials/menu/":          `rel="prev" href="/preview/tutorials/studio/"`,
+		"tutorials/studio/":        `rel="next" href="/preview/tutorials/waterworks/"`,
+		"tutorials/waterworks/":    `rel="prev" href="/preview/tutorials/studio/"`,
 		"tutorials/first-program/": "RequestTicks",
 		"guides/architecture/":     `<figure class="stack">`,
 		"faq/":                     `id="how-do-i-recover-edits-after-a-crash"`,
@@ -301,11 +303,7 @@ func TestReadingControls(t *testing.T) {
 			t.Errorf("missing %s in generated reference", part)
 		}
 	}
-	if strings.Contains(manual, "menu-example.js") || strings.Contains(read(t, out, "core/index.html"), "data-chapters") {
-		t.Error("the practice list and manual outline should only apply to relevant pages")
-	}
-	tutorial := read(t, out, "tutorials/menu/index.html")
-	if !strings.Contains(tutorial, "/test/menu-example.js?v=") || !strings.Contains(tutorial, "Pine Ridge") {
-		t.Error("menu tutorial is missing the local exercise")
+	if strings.Contains(read(t, out, "core/index.html"), "data-chapters") {
+		t.Error("short pages should not get a manual outline")
 	}
 }

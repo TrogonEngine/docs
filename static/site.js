@@ -323,7 +323,6 @@ const aliases = new Map([
   ["guides/", "how how-to tasks"],
   ["faq/", "faq questions answers help troubleshooting"],
   ["tutorials/first-program/", "start create build game go code example first program physics"],
-  ["tutorials/menu/", "tutorial list items listview"],
   ["tutorials/headless/", "cpu server headless software render gpu"],
   ["tutorials/replay/", "reproduce failure debug scenario testing"],
   ["guides/performance/", "performance profiling diagnostics"],

@@ -398,27 +398,3 @@ code { font-family: var(--mono); }
   .book, .shelf { display: block; padding: 0; }
   pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 }
-
-/* Menu tutorial. The selected label stays put when its index changes. */
-.practice { margin: 1.4rem 0; background: var(--panel); padding: 1.1rem 1.3rem; border-radius: 8px; }
-.practice > p { font-size: 1.04rem; color: var(--soft); }
-.practice ol { position: relative; padding: 0; margin-bottom: .6rem; list-style: none; }
-.practice li { display: flex; align-items: center; background: var(--ground); border-bottom: 1px solid var(--line); margin: 0; }
-.practice button { display: flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; background: transparent; border: 0; color: inherit; }
-.practice button[aria-disabled=true] { opacity: .4; cursor: default; }
-.practice button:hover:not([aria-disabled=true]) { color: var(--link); background: var(--well); }
-.practice .grip { flex: 1; justify-content: start; gap: .85rem; padding: .6rem .85rem; font-weight: 550; cursor: grab; touch-action: none; user-select: none; }
-.practice .grip::before { content: ""; width: 9px; height: 15px; background: radial-gradient(circle, currentColor 1.25px, transparent 1.5px) 0 0 / 4.5px 5px; }
-.practice .up::before, .practice .down::before { content: ""; width: .5rem; height: .5rem; border: solid currentColor; border-width: 2px 2px 0 0; transform: rotate(-45deg); }
-.practice .down::before { transform: rotate(135deg); }
-.practice .chosen { color: var(--link); background: var(--well); }
-.practice .chosen .grip { font-weight: 750; }
-.practice .dragging .grip { cursor: grabbing; }
-.practice ol::after { content: ""; position: absolute; inset: var(--drop, 0) 0 auto; border-top: 3px solid var(--link); pointer-events: none; }
-.practice ol:not([style*="--drop"])::after { display: none; }
-.practice > div { display: flex; justify-content: space-between; align-items: center; gap: .5rem; font-size: 1rem; }
-.practice > div button { color: var(--link); font-weight: 660; }
-@media (max-width: 28rem) {
-  .practice { padding: .8rem; }
-  .practice .grip { font-size: 1rem; gap: .5rem; padding-inline: .5rem; }
-}

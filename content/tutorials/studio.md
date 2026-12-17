@@ -36,4 +36,4 @@ git diff -- examples/minimal/scenes/marker.scene
 
 The change to `world.transform.position` should reflect your edit before Play. The extra preview moves should be gone.
 
-Next, [build a game menu](https://trogonengine.github.io/docs/tutorials/menu/) or [choose how Studio saves your work](https://trogonengine.github.io/docs/guides/studio-settings/).
+Next, [open a Waterworks room](https://trogonengine.github.io/docs/tutorials/waterworks/) or [choose how Studio saves your work](https://trogonengine.github.io/docs/guides/studio-settings/).
