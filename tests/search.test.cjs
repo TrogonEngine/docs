@@ -46,6 +46,12 @@ test("suggestions, task searches and version lookup", async (t) => {
   for (const [query, expected] of [
     ["getting started", "guide/"],
     ["guide", "guide/"],
+    ["tutorials", "tutorials/"],
+    ["guides", "guides/"],
+    ["faq", "faq/"],
+    ["first program", "tutorials/first-program/"],
+    ["menu tutorial", "tutorials/menu/"],
+    ["headless render", "tutorials/headless/"],
     ["ui", "ui/"],
     ["studio settings", "editor/#settings"],
     ["project settings", "editor/project-settings/"],
@@ -156,5 +162,51 @@ test("follow a task from a phone, switch to desktop, and filter reference pages"
   await field.fill("alpha");
   assert.ok(await page.locator(".releases li:visible").count() > 0);
   await checkWidth();
+  assert.deepEqual(errors, []);
+});
+
+test("tutorial navigation, guide filters, answer links and old bookmarks", async (t) => {
+  const { page, errors } = await preview(t);
+  const base = "https://docs.test/docs/";
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.locator('.launch a[href="/docs/tutorials/"]').click();
+  await page.locator('.paths a[href="/docs/tutorials/studio/"]').click();
+  await page.locator('a[rel="next"]').click();
+  await page.waitForURL(base + "tutorials/menu/");
+  await page.locator(".side > summary").click();
+  assert.equal(await page.locator('.side [aria-current="page"]').textContent(), "Build and reorder a game menu");
+  await page.locator(".menu summary").click();
+  await page.locator('.menu a[href="/docs/guides/"]').click();
+  const filter = page.getByRole("searchbox");
+  await filter.fill("DPI");
+  assert.equal(await page.locator("[data-row]:visible a").getAttribute("href"), "/docs/guides/responsive-ui/");
+  await filter.fill("no such guide");
+  assert.ok(await page.locator(".empty").isVisible());
+
+  await page.goto(base + "faq/#why-does-my-grid-lose-columns-at-higher-dpi");
+  assert.match(await page.locator("[data-faq] details[open] p").innerText(), /AutoGrid/);
+  await filter.fill("GOWORK");
+  assert.equal(await page.locator("[data-faq] [data-group]:visible").count(), 1);
+  const question = page.locator("[data-faq] details:visible");
+  await question.locator("summary").press("Enter");
+  assert.equal(await question.locator("a").last().getAttribute("href"), "#why-is-go-using-a-different-checkout");
+  await question.locator("a").last().click();
+  await filter.fill("no such question");
+  assert.ok(await page.locator(".empty").isVisible());
+  await page.keyboard.press("Tab");
+  await page.locator(".find").click();
+  const input = page.getByRole("combobox");
+  await input.fill("how do I recover edits after a crash");
+  await page.locator("#hits a").first().click();
+  await page.waitForURL(base + "faq/#how-do-i-recover-edits-after-a-crash");
+  await page.locator("[data-faq] details[open]:has(#how-do-i-recover-edits-after-a-crash) p").waitFor();
+  assert.equal(await filter.inputValue(), "");
+  assert.match(await page.locator("[data-faq] details:has(#how-do-i-recover-edits-after-a-crash)").innerText(), /-recover/);
+
+  await page.goto(base + "guide/#physics");
+  await page.waitForURL(base + "guides/modules/#physics");
+  await page.goto(base + "guide/");
+  await page.evaluate(() => { location.hash = "play"; });
+  await page.waitForURL(base + "tutorials/waterworks/#play");
   assert.deepEqual(errors, []);
 });

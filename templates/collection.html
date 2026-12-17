@@ -1,0 +1,26 @@
+{{define "main"}}<main class="catalog collection" id="main">
+<nav class="crumb" aria-label="Breadcrumb"><a href="{{.Base}}">Docs</a> / {{.Title}}</nav>
+<h1>{{.Title}}</h1>
+<p>{{.About}}</p>
+<div{{if eq .Path "guides/"}} data-filter{{end}}>
+{{if eq .Path "tutorials/"}}<p class="setup">First time here? <a href="{{.Base}}guide/#run">Check your setup</a>.</p>
+{{else}}<label class="filter" hidden>{{template "search-icon"}}<input type="search" aria-label="Filter guides" placeholder="Filter guides by task or topic" autocomplete="off"></label>
+<p class="empty" role="status" hidden>No matching guides. Try a shorter word or search all documentation.</p>{{end}}
+{{range .Collection.Groups}}
+<section data-group id="{{slug .Name}}">
+<div><h2>{{.Name}}</h2>
+{{if eq .Name "In Studio"}}{{if asset "editor/docs/images/expedition.png"}}<img src="{{$.Base}}files/editor/docs/images/expedition.png" alt="" width="1280" height="800">{{else}}<img src="{{$.Base}}img/studio-map.webp" alt="" width="1920" height="1200">{{end}}{{end}}
+{{if eq .Name "In Waterworks"}}<img src="{{$.Base}}img/lectern.webp" alt="">{{end}}
+{{if eq .Name "Without a display"}}<img src="{{$.Base}}img/cubes.png" alt="" width="320" height="180">{{end}}
+</div>
+<ul class="paths">{{$group := .Name}}{{range .Docs}}
+<li data-row data-key="{{$group}} {{range .Headings}}{{.Title}} {{end}}"><a href="{{$.Base}}{{.URL}}"><span><b>{{.Title}}</b>{{.Lead}}</span>{{template "arrow"}}</a></li>
+{{end}}</ul>
+</section>
+{{end}}
+</div>
+<nav class="source" aria-label="More help">
+{{if eq .Path "tutorials/"}}<a href="{{.Base}}guides/">Browse guides</a>{{else}}<a href="{{.Base}}tutorials/">Follow a tutorial</a>{{end}}
+<a href="{{.Base}}faq/">Frequently asked questions</a>
+</nav>
+</main>{{end}}

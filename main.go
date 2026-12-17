@@ -120,6 +120,9 @@ type page struct {
 	Logs                               []*changelog
 	Log                                *changelog
 	Note                               *note
+	Lesson                             *Doc
+	Collection                         *collection
+	Moved                              []bookmark
 }
 
 func build(out, repos, base string, sources map[string]source) (int, error) {
@@ -137,7 +140,7 @@ func build(out, repos, base string, sources map[string]source) (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	guide, err := renderGuide(lib)
+	learn, index, err := learningPages(lib)
 	if err != nil {
 		return 0, err
 	}
@@ -145,12 +148,17 @@ func build(out, repos, base string, sources map[string]source) (int, error) {
 		{Path: "", Template: "home.html", Title: "Trogon documentation",
 			About: "Learn Trogon, build game screens in Studio, browse Go modules and find release notes."},
 		{Path: "modules/", Template: "modules.html", Title: "Modules", About: "Find Trogon modules by name, feature or area."},
-		{Path: "guide/", Template: "page.html", Title: "Get started", Key: "project", Contents: guide.Contents, Body: template.HTML(guide.HTML),
-			About: "Run Trogon, write a first program and find the module you need, on one page."},
 		{Path: "404.html", Template: "404.html", Title: "Page not found", Key: "project", About: "This page does not exist."},
 	}
-	index := []found{{"Get started", "", "guide/", guide.Headings}, {"Modules", "", "modules/", nil}}
-	seen := map[string]string{"guide/": "the guide", "modules/": "the module directory", "files/": "pictures", "img/": "pictures", "fonts/": "fonts"}
+	pages = append(pages, learn...)
+	index = append(index, found{"Modules", "", "modules/", nil})
+	seen := map[string]string{"modules/": "the module directory", "files/": "pictures", "img/": "pictures", "fonts/": "fonts"}
+	for _, p := range learn {
+		if was, exists := seen[p.Path]; exists {
+			return 0, fmt.Errorf("%s and %s have the same address", was, p.Title)
+		}
+		seen[p.Path] = p.Title
+	}
 	for _, a := range allAreas() {
 		for _, m := range a.Modules {
 			docs := lib.byRepo[m.ID]
@@ -199,6 +207,7 @@ func build(out, repos, base string, sources map[string]source) (int, error) {
 		}
 		t, err := template.New("").Funcs(template.FuncMap{
 			"topic": lib.topic,
+			"slug":  slug,
 			"asset": func(key string) bool { return lib.assets[key] },
 		}).ParseFiles("templates/layout.html", "templates/"+p.Template)
 		if err != nil {
@@ -253,23 +262,6 @@ func sections(docs []*Doc, now *Doc) []Section {
 		last.Open = last.Open || d == now
 	}
 	return s
-}
-
-// renderGuide renders content/guide.md. {{crate}} and {{stack}} stand for a
-// tested program and a figure that Markdown cannot draw.
-func renderGuide(lib *library) (rendered, error) {
-	var parts [3][]byte
-	for i, name := range []string{"content/guide.md", "content/crate.go.txt", "templates/stack.html"} {
-		b, err := os.ReadFile(name)
-		if err != nil {
-			return rendered{}, err
-		}
-		parts[i] = b
-	}
-	src := bytes.Replace(parts[0], []byte("{{crate}}"), bytes.TrimSpace(parts[1]), 1)
-	r, err := render(src, func(to string) string { return lib.link(nil, to) })
-	r.HTML = strings.Replace(r.HTML, "<p>{{stack}}</p>", string(parts[2]), 1)
-	return r, err
 }
 
 func short(s string, n int) string {

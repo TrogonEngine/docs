@@ -2,8 +2,9 @@
 
 **[Trogon documentation](https://trogonengine.github.io/docs/)** brings the [engine’s repositories](https://github.com/TrogonEngine) together in one searchable site.
 
-- [Run the example game](https://trogonengine.github.io/docs/guide/#play) or [write your first Go program](https://trogonengine.github.io/docs/guide/#first-program).
-- [Open Studio](https://trogonengine.github.io/docs/editor/) and [design a game screen](https://trogonengine.github.io/docs/editor/screens/).
+- [Check your setup](https://trogonengine.github.io/docs/guide/) and [follow a tutorial](https://trogonengine.github.io/docs/tutorials/) in Studio, Waterworks or Go.
+- [Browse guides](https://trogonengine.github.io/docs/guides/) or [find a quick answer](https://trogonengine.github.io/docs/faq/).
+- [Open Studio](https://trogonengine.github.io/docs/editor/) and [build a game menu](https://trogonengine.github.io/docs/tutorials/menu/).
 - [Find a module by feature](https://trogonengine.github.io/docs/modules/) or [look up release notes](https://trogonengine.github.io/docs/changelogs/).
 - [Preview a documentation change](#build-and-preview).
 
@@ -81,9 +82,19 @@
 | Page | File |
 | --- | --- |
 | A repository's pages | `README.md` and the other Markdown files **in that repository**. Each page links to its source. |
-| The guide | [content/guide.md](content/guide.md). Every heading needs an `{#id}`. |
-| The guide's first program | [content/crate.go.txt](content/crate.go.txt). Run it after changing it. |
+| Get started | [content/guide.md](content/guide.md) |
+| Tutorials and guides | [content/tutorials/](content/tutorials/) and [content/guides/](content/guides/). Set the reading order in [learn.go](learn.go). |
+| Frequently asked questions | [content/faq.md](content/faq.md). Use level-two headings for groups and level-three headings for questions. |
+| The first Go program | [content/crate.go.txt](content/crate.go.txt). Run it after changing it. |
 | The home page and the module directory | [templates/home.html](templates/home.html), [templates/modules.html](templates/modules.html) and [modules.go](modules.go) |
+
+### Add a tutorial or guide
+
+1. Create a Markdown file in `content/tutorials/` for a complete exercise or `content/guides/` for a specific task.
+2. Start with a single `#` title and one sentence describing the result. The generator uses these in the directory and page metadata. Use `##` headings for steps and show how to check the result.
+3. Add the filename without `.md` to a group in [learn.go](learn.go). This adds the page to search, the sidebar, the directory and previous/next navigation.
+4. Link to other lessons with their full `https://trogonengine.github.io/docs/` URL. The generator rewrites it for preview builds. Link to repository files on GitHub to follow the imported version.
+5. Keep existing explicit heading IDs such as `{#play}`. They also route bookmarks from the old single-page guide. Ordinary headings get local anchors automatically.
 
 ## Automatic updates
 
@@ -113,13 +124,13 @@ Open [localhost:8000/docs/](http://localhost:8000/docs/). Each run rebuilds `pub
 go run . -repos /path/to/checkouts -serve localhost:8000
 ```
 
-The build checks local pages, anchors, images and links to files and folders on the checked-out `main` branches. It reports broken links from imported pages so you can fix them at the source. Broken links on the home page, module directory, guide, 404 page or changelog indexes stop the build. Other external links need a manual check.
+The build checks local pages, anchors, images and links to files and folders on the checked-out `main` branches. It reports broken links from imported pages so you can fix them at the source. Broken links on the home page, module directory, tutorials, guides, FAQ, 404 page or changelog indexes stop the build. Other external links need a manual check.
 
-When adding a repository, update [modules.go](modules.go), the list above and the guide. Give the guide section the repository ID, such as `{#physics}`. The document tree skips `AGENTS.md` and codes of conduct. Changelogs appear in [their own archive](https://trogonengine.github.io/docs/changelogs/).
+When adding a repository, update [modules.go](modules.go), the list above and the [package reference](content/guides/modules.md). Give the module section the repository ID, such as `{#physics}`. The document tree skips `AGENTS.md` and codes of conduct. Changelogs appear in [their own archive](https://trogonengine.github.io/docs/changelogs/).
 
 ### Check navigation and search
 
-After a full build, run `node --test tests/search.test.cjs` with Playwright and Chromium installed. The test opens the built pages offline and exercises mobile navigation, module and release filters, task searches, keyboard selection and dialog focus. Set `DOCS_PUBLIC` to the build directory if you used a custom `-out` path.
+After a full build, run `node --test tests/search.test.cjs` with Playwright and Chromium installed. The test opens the built pages offline and exercises mobile navigation, guide, FAQ, module and release filters, old bookmarks, task searches, keyboard selection and dialog focus. Set `DOCS_PUBLIC` to the build directory if you used a custom `-out` path.
 
 ### Check the first program
 
@@ -139,7 +150,7 @@ After editing [the crate example](content/crate.go.txt), run it in a fresh modul
 )
 ```
 
-Expect `0.76 m`. If the example needs new module versions, update the commands here and in the [guide](content/guide.md) together.
+Expect `0.76 m`. If the example needs new module versions, update the commands here and in the [tutorial](content/tutorials/first-program.md) together.
 
 ## Licenses
 

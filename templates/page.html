@@ -6,32 +6,61 @@
 {{define "main"}}
 <div class="book">
 <details class="side" open>
-<summary>{{if .Doc}}{{.Module.Name}} pages{{else}}Guides{{end}}</summary>
+<summary>{{if .Doc}}{{.Module.Name}} pages{{else if .Collection}}{{.Collection.Title}}{{else}}Learn Trogon{{end}}</summary>
 <nav aria-label="Related documentation">
 {{if .Doc}}
 <h2>{{.Module.Name}}</h2>
 {{template "side-links" .}}
 {{if eq .Module.ID "editor"}}
+<h2>Studio tutorials</h2>
+<ul>
+<li><a href="{{.Base}}tutorials/studio/">Preview a scene</a></li>
+<li><a href="{{.Base}}tutorials/menu/">Build a game menu</a></li>
+<li><a href="{{.Base}}guides/responsive-ui/">Test layouts at different DPI settings</a></li>
+</ul>
 <h2>Studio settings</h2>
 <ul>
 <li><a href="{{topic "editor/README.md#settings"}}">Personal preferences</a></li>
 <li><a href="{{topic "editor/README.md#install-studio-with-automatic-updates"}}">Install and update</a></li>
 <li><a href="{{topic "editor/README.md#keys"}}">Keyboard shortcuts</a></li>
 </ul>
+{{else if eq .Module.ID "waterworks"}}
+<h2>Waterworks tutorials</h2>
+<ul>
+<li><a href="{{.Base}}tutorials/waterworks/">Play and edit a room</a></li>
+<li><a href="{{.Base}}tutorials/replay/">Replay a failing test</a></li>
+</ul>
+{{else if eq .Module.ID "trogon"}}
+<h2>Go tutorials</h2>
+<ul>
+<li><a href="{{.Base}}tutorials/first-program/">Simulate a falling crate</a></li>
+<li><a href="{{.Base}}tutorials/headless/">Render a PNG on the CPU</a></li>
+</ul>
 {{end}}
 <h2>More in {{.Area.Name}}</h2>
 <ul>{{range .Area.Modules}}{{if ne .ID $.Module.ID}}<li><a href="{{$.Base}}{{.ID}}/">{{.Name}}</a></li>{{end}}{{end}}</ul>
 {{else}}
-<h2>Guides</h2>
+{{with .Collection}}
+<h2><a href="{{$.Base}}{{.Path}}">{{.Title}}</a></h2>
+{{range .Groups}}<h3>{{.Name}}</h3>
+<ul>{{range .Docs}}<li><a href="{{$.Base}}{{.URL}}"{{if eq . $.Lesson}} aria-current="page"{{end}}>{{.Title}}</a></li>{{end}}</ul>
+{{end}}
+{{else}}
+<h2>Learn Trogon</h2>
 <ul>
-<li><a href="{{.Base}}guide/" aria-current="page">Get started</a></li>
-<li><a href="{{.Base}}editor/">Studio</a></li>
-<li><a href="{{topic "editor/docs/screens.md"}}">UI Design</a></li>
-<li><a href="{{topic "trogon/docs/getting-started.md"}}">Make a game</a></li>
-<li><a href="{{.Base}}waterworks/">Waterworks</a></li>
+<li><a href="{{.Base}}guide/"{{if eq .Path "guide/"}} aria-current="page"{{end}}>Get started</a></li>
+<li><a href="{{.Base}}tutorials/">Tutorials</a></li>
+<li><a href="{{.Base}}guides/">Guides</a></li>
+<li><a href="{{.Base}}faq/"{{if eq .Path "faq/"}} aria-current="page"{{end}}>Frequently asked questions</a></li>
 </ul>
 <h2>Reference</h2>
-<ul><li><a href="{{.Base}}trogon/">Trogon SDK</a></li><li><a href="{{.Base}}changelogs/">Changelogs</a></li></ul>
+<ul>
+<li><a href="{{.Base}}editor/">Studio</a></li>
+<li><a href="{{.Base}}trogon/">Trogon SDK</a></li>
+<li><a href="{{.Base}}waterworks/">Waterworks</a></li>
+<li><a href="{{.Base}}changelogs/">Changelogs</a></li>
+</ul>
+{{end}}
 {{end}}
 <a class="all" href="{{.Base}}modules/">Browse all modules {{template "arrow"}}</a>
 </nav>
@@ -42,7 +71,7 @@
 <nav aria-label="On this page">
 <h2>On this page</h2>
 <ul>{{range .Contents}}
-<li><a href="#{{.ID}}">{{.Title}}</a>{{if .Children}}
+<li><a href="#{{.ID}}">{{.Title}}</a>{{if and .Children (ne $.Path "faq/")}}
 {{if gt (len .Children) 7}}<details><summary>Show sections ({{len .Children}})</summary>{{end}}
 <ul>{{range .Children}}<li><a href="#{{.ID}}">{{.Title}}</a></li>{{end}}</ul>
 {{if gt (len .Children) 7}}</details>{{end}}
@@ -52,20 +81,32 @@
 {{end}}
 <main id="main">
 <nav class="crumb" aria-label="Breadcrumb">
-<a href="{{.Base}}">Docs</a> / {{if .Doc}}{{if ne .Module.ID "editor"}}<a href="{{.Base}}modules/#{{.Area.Key}}">{{.Area.Name}}</a> / {{end}}{{if ne .Doc.File "README.md"}}<a href="{{.Base}}{{.Module.ID}}/">{{.Module.Name}}</a> / {{.Doc.Nav}}{{else}}{{.Module.Name}}{{end}}{{else}}Get started{{end}}
+<a href="{{.Base}}">Docs</a> / {{if .Doc}}{{if ne .Module.ID "editor"}}<a href="{{.Base}}modules/#{{.Area.Key}}">{{.Area.Name}}</a> / {{end}}{{if ne .Doc.File "README.md"}}<a href="{{.Base}}{{.Module.ID}}/">{{.Module.Name}}</a> / {{.Doc.Nav}}{{else}}{{.Module.Name}}{{end}}{{else}}{{with .Collection}}<a href="{{$.Base}}{{.Path}}">{{.Title}}</a> / {{end}}{{if eq .Path "faq/"}}FAQ{{else}}{{.Title}}{{end}}{{end}}
 </nav>
+{{range .Moved}}<a class="moved" id="{{.ID}}" href="{{$.Base}}{{.URL}}">Go to {{.Title}} {{template "arrow"}}</a>{{end}}
 <h1>{{.Title}}</h1>
+{{if eq .Path "faq/"}}<div data-faq data-filter>
+<label hidden class="filter">{{template "search-icon"}}<input type="search" placeholder="Filter questions and answers" aria-label="Filter questions and answers" autocomplete="off"></label>
+<p role="status" class="empty" hidden>No matches. Try a shorter word or clear the filter to see all questions.</p>{{end}}
 <article class="prose">{{.Body}}</article>
+{{if eq .Path "faq/"}}</div>{{end}}
 {{if .Doc}}
 <nav class="source" aria-label="Page resources">
 <a href="https://github.com/TrogonEngine/{{.Doc.Repo}}">Repository</a>
 <a href="https://github.com/TrogonEngine/{{.Doc.Repo}}/blob/main/{{.Doc.File}}">Page source</a>
 {{if .Log}}<a href="{{.Base}}changelogs/{{.Module.ID}}/">{{.Module.Name}} changelog</a>{{end}}
 </nav>
+{{else}}
+<nav class="source" aria-label="Page resources">
+<a href="https://github.com/TrogonEngine/docs/blob/main/{{.Lesson.File}}">Page source</a>
+{{if ne .Path "faq/"}}<a href="{{.Base}}faq/">Frequently asked questions</a>{{end}}
+{{if eq .Path "guide/"}}<a href="{{.Base}}tutorials/">All tutorials</a>{{end}}
+{{if eq .Path "faq/"}}<a href="{{.Base}}guides/">All guides</a>{{end}}
+</nav>
+{{end}}
 {{if or .Previous .Next}}<nav class="pager" aria-label="Adjacent guides">
 {{with .Previous}}<a rel="prev" href="{{$.Base}}{{.URL}}"><span>Previous</span>{{if eq .File "README.md"}}{{$.Module.Name}} overview{{else}}{{.Nav}}{{end}}</a>{{end}}
 {{with .Next}}<a rel="next" href="{{$.Base}}{{.URL}}"><span>Next</span>{{.Nav}}</a>{{end}}
 </nav>{{end}}
-{{end}}
 </main>
 </div>{{end}}
