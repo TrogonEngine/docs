@@ -9,53 +9,67 @@
 {{template "find"}}
 </div>
 </section>
+<nav class="quick-links" aria-label="Quick links">
+<a href="{{.Base}}guide/">Get started</a>
+<a href="{{.Base}}guides/">Guides</a>
+<a href="{{.Base}}modules/">Modules</a>
+<a href="{{.Base}}faq/">FAQ</a>
+</nav>
 <div class="launch">
 <section>
-<h2>Get started</h2>
+<div class="section-heading"><h2>Tutorials</h2><a href="{{.Base}}tutorials/">All tutorials {{template "arrow"}}</a></div>
 <ul class="paths">
-<li><a href="{{.Base}}guide/#play">
+<li><a href="{{.Base}}tutorials/waterworks/">
 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 6h10c3 0 4 4 5 11 0 3-3 3-5 0l-2-2H9l-2 2c-2 3-5 3-5 0C3 10 4 6 7 6ZM6 11h4M8 9v4m7-1h.3M18 10h.3"/></svg>
 <span><b>Run the example game</b>Play Waterworks and open a room in its editor.</span>{{template "arrow"}}</a></li>
-<li><a href="{{topic "editor/README.md#open-the-example-project"}}">
+<li><a href="{{.Base}}tutorials/studio/">
 <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 9h20M9 9v11"/></svg>
-<span><b>Open your first scene in Studio</b>Move an object, undo an edit and preview a menu.</span>{{template "arrow"}}</a></li>
-<li><a href="{{.Base}}guide/#first-program">
+<span><b>Open your first scene in Studio</b>Move a marker, preview the change and save it.</span>{{template "arrow"}}</a></li>
+<li><a href="{{.Base}}tutorials/first-program/">
 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7-5 5 5 5M17 7l5 5-5 5M14 4l-4 16"/></svg>
 <span><b>Write your first Go program</b>Simulate a falling crate without a display or GPU.</span>{{template "arrow"}}</a></li>
-<li><a href="{{.Base}}guide/#test">
+<li><a href="{{.Base}}tutorials/replay/">
 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10a9 9 0 1 1 1 7M3 4v6h6m0 3 2 2 5-6"/></svg>
-<span><b>Test and replay a game</b>Run a scenario and track down the first changed tick.</span>{{template "arrow"}}</a></li>
+<span><b>Replay a failing test</b>Find the first tick where a puzzle goes wrong.</span>{{template "arrow"}}</a></li>
 </ul>
 </section>
 <section class="studio-guides">
-<h2>Studio guides</h2>
-<a class="preview" href="{{topic "editor/docs/screens.md"}}">
+<div class="section-heading"><h2>Studio</h2><a href="{{.Base}}guides/#studio-and-ui">Studio guides {{template "arrow"}}</a></div>
+<a class="preview" href="{{.Base}}tutorials/menu/">
 {{if asset "editor/docs/images/expedition.png"}}<img src="{{.Base}}files/editor/docs/images/expedition.png" width="1280" height="800" alt="Expedition, a game menu with destinations and supplies open in Studio">{{else}}<img src="{{.Base}}img/studio-map.webp" width="1920" height="1200" alt="A map open in Studio">{{end}}
-<b>Design a game screen {{template "arrow"}}</b>
+<b>Build a game menu {{template "arrow"}}</b>
 </a>
 <ul class="shortcuts">
 <li><a href="{{topic "editor/docs/screens.md#reorder-menu-entries-and-list-items"}}">Reorder menu entries and list items</a></li>
-<li><a href="{{topic "editor/docs/screens.md#auto-layout-and-dpi"}}">Adapt layouts to different displays</a></li>
-<li><a href="{{topic "editor/docs/project-settings.md"}}">Configure project settings</a></li>
+<li><a href="{{.Base}}guides/responsive-ui/">Adapt layouts to different displays</a></li>
+<li><a href="{{.Base}}guides/studio-settings/">Configure Studio and your project</a></li>
 <li><a href="{{topic "editor/README.md#recover"}}">Recover unsaved work</a></li>
 </ul>
 </section>
 </div>
 <section class="directory" id="modules">
-<div class="section-heading"><h2>Browse by module</h2><a href="{{.Base}}modules/">All modules {{template "arrow"}}</a></div>
-{{range .Areas}}<div class="topic-line"><h3>{{.Name}}</h3>
-<ul>{{range .Modules}}<li><a href="{{$.Base}}{{.ID}}/">{{.Name}}</a></li>{{end}}</ul>
-</div>{{end}}
-</section>
-<section class="resources">
-<h2>Engine resources</h2>
-<nav aria-label="Engine resources">
-<a href="{{.Base}}trogon/">Trogon SDK</a>
-<a href="{{.Base}}waterworks/">Waterworks project</a>
-<a id="ticks" href="{{.Base}}guide/#baseline">Debug a replay</a>
-<a href="{{.Base}}guide/#ship">Package a game</a>
-<a href="{{.Base}}guide/#platforms">Supported platforms</a>
-<a href="{{.Base}}changelogs/">Release notes</a>
-</nav>
+<div class="section-heading"><h2>Engine reference</h2><a href="{{.Base}}modules/">All modules {{template "arrow"}}</a></div>
+<div class="topic-line"><h3>Build in Go</h3>
+<ul>
+<li><a href="{{.Base}}trogon/">Trogon SDK</a></li>
+<li><a href="{{.Base}}guides/modules/">Packages and functions</a></li>
+<li><a href="{{.Base}}guides/plugins/">Plugins</a></li>
+<li><a href="{{.Base}}guides/assets/">Assets</a></li>
+<li><a href="{{.Base}}guides/performance/">Performance</a></li>
+</ul></div>
+<div class="topic-line"><h3>Work with examples</h3>
+<ul>
+<li><a href="{{topic "editor/README.md#open-the-example-project"}}">Studio example project</a></li>
+<li><a href="{{.Base}}waterworks/">Waterworks</a></li>
+<li><a id="ticks" href="{{.Base}}tutorials/replay/#baseline">Debug a replay</a></li>
+<li><a href="{{.Base}}faq/">Frequently asked questions</a></li>
+</ul></div>
+<div class="topic-line"><h3>Ship and update</h3>
+<ul>
+<li><a href="{{.Base}}guides/platforms/">Supported platforms</a></li>
+<li><a href="{{.Base}}guides/packaging/">Package a game</a></li>
+<li><a href="{{.Base}}guides/versions/">Update a module</a></li>
+<li><a href="{{.Base}}changelogs/">Release notes</a></li>
+</ul></div>
 </section>
 </main>{{end}}

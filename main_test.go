@@ -36,8 +36,7 @@ func read(t *testing.T, out, name string) string {
 	return string(b)
 }
 
-// Every link of the home page and the guide works, and every module has its
-// section in the guide.
+// Check local links, including all original bookmarks in the single-page guide.
 func TestOwnPages(t *testing.T) {
 	out := t.TempDir()
 	if _, err := build(out, fixture(t, nil), "/docs/", nil); err != nil {
@@ -50,17 +49,20 @@ func TestOwnPages(t *testing.T) {
 	}
 	for _, p := range bad {
 		// The READMEs of the fixture do not have the sections of the real ones.
-		if p.Why != "has no such anchor" || strings.HasPrefix(p.Link, "#") || strings.HasPrefix(p.Link, "/docs/guide/") {
+		if p.Why != "has no such anchor" || strings.HasPrefix(p.Link, "#") || strings.HasPrefix(p.Link, "/docs/guide/") || strings.HasPrefix(p.Link, "/docs/guides/") ||
+			strings.HasPrefix(p.Link, "/docs/tutorials/") || strings.HasPrefix(p.Link, "/docs/faq/") {
 			t.Error(p)
 		}
 	}
 	guide := read(t, out, "guide/index.html")
-	if strings.Contains(guide, "{{") {
-		t.Error("a placeholder is left in the guide")
+	for _, id := range strings.Fields("run play open-editor studio first-program headless structure test reproduce baseline ticks work-with-an-agent ship platforms versions modules forks contribute licenses") {
+		if strings.Count(guide, ` id="`+id+`"`) != 1 {
+			t.Errorf("missing or duplicate bookmark #%s", id)
+		}
 	}
 	for _, a := range areas {
 		for _, m := range a.Modules {
-			if !strings.Contains(guide, ` id="`+m.ID+`"`) {
+			if !strings.Contains(guide, ` id="`+m.ID+`" href="/docs/guides/modules/#`+m.ID+`"`) {
 				t.Errorf("the guide has no section for %s", m.ID)
 			}
 		}
@@ -236,5 +238,48 @@ func TestDocumentationNavigation(t *testing.T) {
 	}
 	if !strings.Contains(read(t, out, "search.json"), `"u":"modules/"`) {
 		t.Fatal("missing directory in search")
+	}
+}
+
+// Every published lesson has a directory entry, a source link and a search
+// result. New files should never disappear because a reading group missed one.
+func TestLearningLibrary(t *testing.T) {
+	out := t.TempDir()
+	if _, err := build(out, fixture(t, nil), "/preview/", nil); err != nil {
+		t.Fatal(err)
+	}
+	index := read(t, out, "search.json")
+	for _, dir := range []string{"tutorials", "guides"} {
+		list := read(t, out, dir+"/index.html")
+		files, err := filepath.Glob("content/" + dir + "/*.md")
+		if err != nil || len(files) == 0 {
+			t.Fatalf("listing %s: %v", dir, err)
+		}
+		for _, file := range files {
+			url := dir + "/" + strings.TrimSuffix(filepath.Base(file), ".md") + "/"
+			if !strings.Contains(list, `href="/preview/`+url+`"`) || strings.Count(index, `"u":"`+url+`"`) != 1 {
+				t.Errorf("missing or duplicate lesson %s in directory or search", url)
+			}
+			body := read(t, out, url+"index.html")
+			if strings.Contains(body, "{{") || !strings.Contains(body, "/docs/blob/main/"+filepath.ToSlash(file)) ||
+				!strings.Contains(body, `href="/preview/`+url+`" aria-current="page"`) {
+				t.Errorf("invalid lesson body, source link or current location for %s", url)
+			}
+			if !(problem{Page: url + "index.html"}).own() {
+				t.Errorf("links on %s must be checked", url)
+			}
+		}
+	}
+	for file, want := range map[string]string{
+		"tutorials/studio/":        `rel="next" href="/preview/tutorials/menu/"`,
+		"tutorials/menu/":          `rel="prev" href="/preview/tutorials/studio/"`,
+		"tutorials/first-program/": "RequestTicks",
+		"guides/architecture/":     `<figure class="stack">`,
+		"faq/":                     `id="how-do-i-recover-edits-after-a-crash"`,
+		"guide/":                   `id="baseline" href="/preview/tutorials/replay/#baseline"`,
+	} {
+		if !strings.Contains(read(t, out, file+"index.html"), want) {
+			t.Errorf("%s missing %s", file, want)
+		}
 	}
 }

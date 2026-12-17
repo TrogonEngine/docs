@@ -2,6 +2,14 @@
 // without any of them.
 const base = document.body.dataset.base;
 
+// Old /guide/#section bookmarks also have a plain link for readers without JS.
+function followBookmark() {
+  const target = document.getElementById(location.hash.slice(1));
+  if (target?.matches("a.moved")) location.replace(target.href);
+}
+followBookmark();
+addEventListener("hashchange", followBookmark);
+
 for (const pre of document.querySelectorAll("pre")) {
   const b = Object.assign(document.createElement("button"), { type: "button", className: "copy", textContent: "Copy" });
   b.addEventListener("click", async () => {
@@ -26,11 +34,39 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
+// With scripting off, every FAQ answer remains readable and linkable.
+const faq = document.querySelector("[data-faq]");
+if (faq) {
+  const article = faq.querySelector("article");
+  article.firstElementChild.after(faq.querySelector(".filter"), faq.querySelector(".empty"));
+  for (const title of article.querySelectorAll(":scope > h2")) {
+    const group = document.createElement("section");
+    group.dataset.group = "";
+    title.before(group);
+    group.append(title);
+    while (group.nextElementSibling?.matches("h3")) {
+      const question = group.nextElementSibling;
+      const row = document.createElement("details"), summary = document.createElement("summary");
+      row.dataset.row = "";
+      row.dataset.key = title.textContent;
+      group.append(row);
+      row.append(summary);
+      summary.append(question);
+      while (group.nextElementSibling && !group.nextElementSibling.matches("h2,h3")) row.append(group.nextElementSibling);
+      row.dataset.key += " " + row.textContent;
+      const link = document.createElement("a");
+      link.href = "#" + question.id;
+      link.textContent = "Link to this answer";
+      row.append(link);
+    }
+  }
+}
+
 for (const list of document.querySelectorAll("[data-filter]")) {
   const field = list.querySelector(".filter"), query = field.querySelector("input");
   const rows = [...list.querySelectorAll("[data-row]")];
   const groups = list.querySelectorAll("[data-group]");
-  const keys = rows.map(row => (row.textContent + " " + (row.dataset.key || "")).toLowerCase());
+  const keys = rows.map(row => ((row.dataset.key || "") + " " + (list === faq ? "" : row.textContent)).toLowerCase());
   const filter = () => {
     const words = query.value.toLowerCase().trim().split(/\s+/);
     rows.forEach((row, i) => { row.hidden = !words.every(word => keys[i].includes(word)); });
@@ -40,6 +76,22 @@ for (const list of document.querySelectorAll("[data-filter]")) {
   field.hidden = false;
   query.addEventListener("input", filter);
   filter();
+  if (list === faq) {
+    const reveal = () => {
+      const target = document.getElementById(location.hash.slice(1));
+      if (!target || !faq.contains(target)) return;
+      if (target.closest("[hidden]")) { query.value = ""; filter(); }
+      const row = target.closest("details");
+      if (row) row.open = true;
+      target.scrollIntoView();
+    };
+    document.addEventListener("click", e => {
+      const link = e.target.closest("a");
+      if (link && link.href === location.href) reveal();
+    });
+    addEventListener("hashchange", reveal);
+    addEventListener("load", reveal);
+  }
 }
 
 function responsivePanel(selector, breakpoint) {
@@ -69,12 +121,14 @@ if (toc) {
   const heads = [...document.querySelectorAll(".prose [id]")].filter(h => links.has(h.id));
   let now;
   const mark = () => {
-    let at = heads[0];
-    for (const h of heads) if (h.getBoundingClientRect().top < 110) at = h;
-    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2) at = heads.at(-1);
-    if (!at || at === now) return;
+    const visible = faq ? heads.filter(h => !h.closest("[hidden]")) : heads;
+    let at = visible[0];
+    for (const h of visible) if (h.getBoundingClientRect().top < 110) at = h;
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2) at = visible.at(-1);
+    if (at === now) return;
     links.get(now?.id)?.removeAttribute("aria-current");
     now = at;
+    if (!at) return;
     const a = links.get(at.id);
     a.setAttribute("aria-current", "location");
     const section = a.closest("li details");
@@ -84,6 +138,8 @@ if (toc) {
       if (r.top < t.top || r.bottom > t.bottom) toc.scrollTop += r.top - t.top - t.height / 2;
     }
   };
+  faq?.addEventListener("input", mark);
+  faq?.addEventListener("toggle", mark, true);
   addEventListener("scroll", mark, { passive: true });
   mark();
 }
@@ -94,9 +150,17 @@ const input = box.querySelector("input"), hits = box.querySelector("#hits"), non
 // renamed heading simply drops out, including in partial local builds.
 const starters = ["guide/", "editor/", "editor/screens/", "modules/", "editor/project-settings/", "changelogs/"];
 const aliases = new Map([
-  ["guide/", "guide start starting get getting started quick quickstart beginner tutorial"],
+  ["guide/", "guide start starting get getting started quick quickstart beginner setup"],
   ["modules/", "browse directory packages libraries"],
-  ["guide/#first-program", "start create build game go code example"],
+  ["tutorials/", "tutorial examples walkthrough lessons beginner learn"],
+  ["guides/", "how how-to tasks"],
+  ["faq/", "faq questions answers help troubleshooting"],
+  ["tutorials/first-program/", "start create build game go code example first program physics"],
+  ["tutorials/menu/", "tutorial list items listview"],
+  ["tutorials/headless/", "cpu server headless software render gpu"],
+  ["tutorials/replay/", "reproduce failure debug scenario testing"],
+  ["guides/performance/", "performance profiling diagnostics"],
+  ["guides/packaging/", "shipping distribute packaging"],
   ["assets/#load-during-play", "hot reload hot-reload hotreload"],
   ["editor/#install-studio-with-automatic-updates", "setup installation download update"],
   ["editor/#open-the-example-project", "start launch run sample demo"],

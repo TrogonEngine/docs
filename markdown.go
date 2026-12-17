@@ -21,6 +21,7 @@ import (
 // Entry is a heading, for the contents of a page.
 type Entry struct {
 	ID, Title string
+	Explicit  bool
 	Children  []Entry
 }
 
@@ -71,7 +72,7 @@ func renderWith(md goldmark.Markdown, src []byte, link func(string) string) (ren
 		case *ast.Heading:
 			title := plain(n, src)
 			id, ok := n.AttributeString("id")
-			e := Entry{Title: title}
+			e := Entry{Title: title, Explicit: ok}
 			if ok {
 				e.ID = string(id.([]byte))
 			} else {

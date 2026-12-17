@@ -27,7 +27,8 @@ func (p problem) own() bool {
 	if strings.HasPrefix(p.Page, "changelogs/") && strings.Count(p.Page, "/") <= 2 {
 		return true
 	}
-	return p.Page == "index.html" || p.Page == "modules/index.html" || p.Page == "404.html" || p.Page == "guide/index.html"
+	return p.Page == "index.html" || p.Page == "modules/index.html" || p.Page == "404.html" || p.Page == "guide/index.html" ||
+		p.Page == "faq/index.html" || strings.HasPrefix(p.Page, "guides/") || strings.HasPrefix(p.Page, "tutorials/")
 }
 
 // check follows links within the built site and, when available, its source checkouts.

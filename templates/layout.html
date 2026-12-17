@@ -3,9 +3,12 @@
 {{define "find"}}<button class="find" type="button" aria-haspopup="dialog" hidden>{{template "search-icon"}}<span>Search<span class="wide"> documentation</span></span><kbd>/</kbd></button>{{end}}
 {{define "links"}}
 <a href="{{.Base}}guide/"{{if eq .Path "guide/"}} aria-current="page"{{end}}>Get started</a>
+<a href="{{.Base}}tutorials/"{{if and .Collection (eq .Collection.Path "tutorials/")}} aria-current="location"{{end}}>Tutorials</a>
+<a href="{{.Base}}guides/"{{if and .Collection (eq .Collection.Path "guides/")}} aria-current="location"{{end}}>Guides</a>
 <a href="{{.Base}}editor/"{{if and .Doc (eq .Module.ID "editor")}} aria-current="location"{{end}}>Studio</a>
 <a href="{{.Base}}modules/"{{if eq .Path "modules/"}} aria-current="page"{{else if and .Doc (ne .Module.ID "editor")}} aria-current="location"{{end}}>Modules</a>
 <a href="{{.Base}}changelogs/"{{if eq .Template "changelogs.html"}} aria-current="location"{{end}}>Changelogs</a>
+<a href="{{.Base}}faq/"{{if eq .Path "faq/"}} aria-current="page"{{end}}>FAQ</a>
 {{end}}
 {{define "github"}}<a href="https://github.com/TrogonEngine" class="external">GitHub <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a>{{end}}
 {{define "layout"}}<!doctype html>
@@ -44,7 +47,7 @@
 {{template "main" .}}
 <footer class="foot">
 <p>Trogon is before 1.0. APIs and file formats can change.</p>
-<nav aria-label="More"><a href="{{.Base}}guide/#platforms">Platforms</a> <a href="{{.Base}}guide/#licenses">Licenses</a> <a href="{{.Base}}guide/#contribute">Contribute</a> <a href="https://github.com/TrogonEngine/docs">Edit this site</a></nav>
+<nav aria-label="More"><a href="{{.Base}}guides/platforms/">Platforms</a> <a href="{{.Base}}guides/contributing/#licenses">Licenses</a> <a href="{{.Base}}guides/contributing/">Contribute</a> <a href="https://github.com/TrogonEngine/docs">Edit this site</a></nav>
 </footer>
 <dialog class="search" aria-label="Search">
 <form method="dialog">
