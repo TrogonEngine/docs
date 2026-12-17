@@ -10,6 +10,155 @@ function followBookmark() {
 followBookmark();
 addEventListener("hashchange", followBookmark);
 
+const theme = document.querySelector(".theme");
+const darkMode = matchMedia("(prefers-color-scheme: dark)");
+function isDark() {
+  return document.documentElement.dataset.theme ? document.documentElement.dataset.theme === "dark" : darkMode.matches;
+}
+function themeLabel() {
+  if (!theme) return;
+  const dark = isDark();
+  theme.title = dark ? "Use light theme" : "Use dark theme";
+  theme.setAttribute("aria-label", theme.title);
+  theme.querySelector(".sun").toggleAttribute("hidden", !dark);
+  theme.querySelector(".moon").toggleAttribute("hidden", dark);
+  theme.hidden = false;
+}
+themeLabel();
+darkMode.addEventListener("change", themeLabel);
+theme?.addEventListener("click", () => {
+  const next = isDark() ? "light" : "dark";
+  document.documentElement.dataset.theme = next;
+  try { localStorage.setItem("trogon-docs-theme", next); } catch {}
+  themeLabel();
+});
+
+const tabs = document.querySelector(".track-tabs");
+if (tabs) {
+  const choices = [...tabs.querySelectorAll("button")];
+  const showProject = current => {
+    for (const tab of choices) {
+      const active = tab === current;
+      tab.tabIndex = active ? 0 : -1;
+      tab.setAttribute("aria-selected", active);
+      const panel = document.getElementById(tab.getAttribute("aria-controls"));
+      panel.setAttribute("role", "tabpanel");
+      panel.setAttribute("aria-labelledby", tab.id);
+      panel.hidden = !active;
+    }
+  };
+  tabs.hidden = false;
+  showProject(choices[0]);
+  choices.forEach((tab, i) => {
+    tab.addEventListener("click", () => showProject(tab));
+    tab.addEventListener("keydown", e => {
+      const index = {ArrowLeft: i - 1, ArrowRight: i + 1, Home: 0, End: choices.length - 1}[e.key];
+      if (index === undefined) return;
+      e.preventDefault();
+      const next = choices[(index + choices.length) % choices.length];
+      showProject(next);
+      next.focus();
+    });
+  });
+}
+
+// Fold long imported manuals at their existing sections. The original headings
+// stay in the document for links, browser search, printing and no-script use.
+const manual = document.querySelector("[data-chapters]");
+if (manual) {
+  const chapters = [];
+  for (const heading of manual.querySelectorAll(":scope > h2")) {
+    const chapter = document.createElement("details");
+    chapter.className = "chapter";
+    const summary = document.createElement("summary");
+    heading.before(chapter);
+    summary.append(heading);
+    chapter.append(summary);
+    while (chapter.nextSibling && !chapter.nextSibling.matches?.("h1,h2")) {
+      chapter.append(chapter.nextSibling);
+    }
+    // Show the subtopics without making readers expand each heading to see them.
+    const titles = [...chapter.querySelectorAll(":scope > h3")].map(h => h.textContent.trim());
+    if (titles.length) {
+      const topics = document.createElement("span");
+      topics.textContent = titles.slice(0, 4).join(" · ") + (titles.length > 4 ? " …" : "");
+      summary.append(topics);
+    }
+    chapters.push(chapter);
+  }
+  if (chapters.length) {
+    const all = document.createElement("button");
+    all.className = "expand-all";
+    const update = () => {
+      all.textContent = chapters.every(c => c.open) ? "Collapse all sections" : "Expand all sections";
+    };
+    all.addEventListener("click", () => {
+      const expand = !chapters.every(c => c.open);
+      for (const c of chapters) c.open = expand;
+    });
+    manual.addEventListener("toggle", update, true);
+    chapters[0].before(all);
+    update();
+    const reveal = () => {
+      let id;
+      try { id = decodeURIComponent(location.hash.slice(1)); } catch { return; }
+      const target = document.getElementById(id);
+      const chapter = target?.closest(".chapter");
+      if (!chapter) return;
+      chapter.open = true;
+      target.scrollIntoView();
+    };
+    reveal();
+    addEventListener("load", reveal, {once: true});
+    addEventListener("hashchange", reveal);
+    document.addEventListener("click", e => {
+      if (e.target.closest("a")?.href === location.href) reveal();
+    });
+    let closed = [];
+    addEventListener("beforeprint", () => {
+      closed = chapters.filter(c => !c.open);
+      for (const chapter of closed) chapter.open = true;
+    });
+    addEventListener("afterprint", () => {
+      for (const chapter of closed) chapter.open = false;
+    });
+  }
+}
+
+// Show screenshots at their original size on small screens, with scroll
+// available in both directions. Leave linked and inline images alone.
+for (const img of document.querySelectorAll(".prose p > img:only-child")) {
+  const enable = () => {
+    if (img.naturalWidth < 480 || img.closest("a,button")) return;
+    const zoom = document.createElement("button");
+    zoom.className = "zoom";
+    zoom.setAttribute("aria-label", "Enlarge image: " + img.alt);
+    zoom.title = "Enlarge image";
+    const label = document.createElement("span");
+    label.textContent = "Enlarge";
+    img.before(zoom);
+    zoom.append(img, label);
+    zoom.addEventListener("click", () => {
+      const viewer = document.createElement("dialog");
+      viewer.className = "viewer";
+      viewer.setAttribute("aria-label", img.alt || "Full size image");
+      const close = document.createElement("button");
+      close.textContent = "Close";
+      const frame = document.createElement("div");
+      frame.tabIndex = 0;
+      frame.append(img.cloneNode());
+      viewer.append(close, frame);
+      document.body.append(viewer);
+      viewer.addEventListener("click", () => viewer.close());
+      viewer.addEventListener("close", () => viewer.remove(), {once:true});
+      viewer.showModal();
+      frame.scrollLeft = (frame.scrollWidth - frame.clientWidth) / 2;
+    });
+  };
+  if (img.complete) enable();
+  else img.addEventListener("load", enable, {once:true});
+}
+
 for (const pre of document.querySelectorAll("pre")) {
   const b = Object.assign(document.createElement("button"), { type: "button", className: "copy", textContent: "Copy" });
   b.addEventListener("click", async () => {
@@ -20,7 +169,23 @@ for (const pre of document.querySelectorAll("pre")) {
   });
   const box = Object.assign(document.createElement("div"), { className: "code" });
   pre.replaceWith(box);
-  box.append(pre, b);
+  const bar = document.createElement("div");
+  const wrap = document.createElement("button");
+  wrap.className = "wrap";
+  wrap.textContent = "Wrap lines";
+  wrap.setAttribute("aria-pressed", "false");
+  wrap.addEventListener("click", () => {
+    const active = pre.classList.toggle("wrapped");
+    wrap.setAttribute("aria-pressed", active);
+    wrap.textContent = active ? "Unwrap lines" : "Wrap lines";
+  });
+  if ("ResizeObserver" in window) {
+    new ResizeObserver(() => {
+      wrap.hidden = !pre.classList.contains("wrapped") && pre.scrollWidth <= pre.clientWidth;
+    }).observe(pre);
+  }
+  bar.append(wrap, b);
+  box.append(bar, pre);
 }
 
 const menu = document.querySelector(".menu");
@@ -112,7 +277,7 @@ function responsivePanel(selector, breakpoint) {
     if (compact.matches && e.target.closest("a")) panel.open = false;
   });
 }
-responsivePanel(".side", "(max-width: 58rem)");
+responsivePanel("details.side", "(max-width: 58rem)");
 responsivePanel(".toc", "(max-width: 72rem)");
 
 const toc = document.querySelector(".toc");
@@ -121,10 +286,11 @@ if (toc) {
   const heads = [...document.querySelectorAll(".prose [id]")].filter(h => links.has(h.id));
   let now;
   const mark = () => {
-    const visible = faq ? heads.filter(h => !h.closest("[hidden]")) : heads;
+    const visible = manual || faq ? heads.filter(h => h.getClientRects().length) : heads;
     let at = visible[0];
     for (const h of visible) if (h.getBoundingClientRect().top < 110) at = h;
-    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2) at = visible.at(-1);
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2 && scrollY > 0) at = visible.at(-1);
+    if (manual && scrollY < 1 && !location.hash) at = undefined;
     if (at === now) return;
     links.get(now?.id)?.removeAttribute("aria-current");
     now = at;
@@ -138,6 +304,7 @@ if (toc) {
       if (r.top < t.top || r.bottom > t.bottom) toc.scrollTop += r.top - t.top - t.height / 2;
     }
   };
+  manual?.addEventListener("toggle", mark, true);
   faq?.addEventListener("input", mark);
   faq?.addEventListener("toggle", mark, true);
   addEventListener("scroll", mark, { passive: true });
