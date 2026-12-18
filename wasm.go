@@ -11,8 +11,8 @@ import (
 
 // Pin the executable separately from the imported Markdown checkouts.
 // Only compile the published game module at the reviewed checksum.
-const canopyModule = "github.com/trogonengine/canopy-flight@v0.0.0-20261218231011-77801748bf20"
-const canopySum = "h1:LGsproGPqw6UyuO+U37ub4dG7E0j+GDn4WMh3VNp4B4="
+const canopyModule = "github.com/trogonengine/canopy-flight@v0.0.0-20261218232614-1056eae2878b"
+const canopySum = "h1:U0lt+NpWX4sNmACUr8z9qREdWkiFl9sliL9rKqmZUis="
 
 func buildDemos(out string) error {
 	root := runtime.GOROOT()
