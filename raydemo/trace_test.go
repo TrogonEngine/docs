@@ -117,3 +117,55 @@ func TestSphereLightRays(t *testing.T) {
 		}
 	}
 }
+
+// An emitter seen in the mirror should bypass denoising just as it would
+// when viewed directly. Its radiance must not spread to its neighbours.
+func TestReflectedEmitter(t *testing.T) {
+	s := &scene{
+		eye: vec{0, 1, 3}, forward: vec{0, 0, -1}, right: vec{.007, 0, 0},
+		strip:  lightStrip{firstBall: 2},
+		blocks: []box{{vec{-1, 0, 5}, vec{1, 2, 5.1}, plaster}},
+		balls: []ball{
+			{vec{0, 1, 0}, 1, chrome},
+			{vec{0, 1, 4}, .05, material{white, 0, true}},
+		},
+	}
+	f := newFilm(s, 3, 1, 1)
+	f.samples = 16
+	f.sums[1] = white.scale(16)
+	f.resolve()
+	if f.pixels[0] != 0 || f.pixels[4] != channel(.5) || f.pixels[8] != 0 {
+		t.Fatalf("reflected lamp bled across the mirror: %v", f.pixels)
+	}
+}
+
+// On an odd-sized film the optical axis must pass through the centre
+// of the middle pixel. The guide and every jittered ray should hit this
+// emitter, whose radius just covers that pixel's corners.
+func TestOddFilmCenter(t *testing.T) {
+	s := &scene{
+		eye: vec{0, 1, 0}, forward: vec{0, 0, -1}, right: vec{.25, 0, 0}, vertical: vec{0, .25, 0},
+		balls: []ball{{vec{0, 1, -1}, .08, material{white, 0, true}}},
+		strip: lightStrip{firstBall: 1},
+	}
+	f := newFilm(s, 7, 5, 1)
+	for range 64 {
+		f.pass()
+	}
+	if got := f.sums[2*7+3]; got != white.scale(64) {
+		t.Fatalf("middle pixel saw background: %v", got)
+	}
+}
+
+func BenchmarkResolveHD(b *testing.B) {
+	f := newFilm(makeScene(false, 0, .09), 1280, 720, 4)
+	f.pass()
+	for i := range f.sums {
+		f.sums[i] = f.sums[i].scale(96)
+	}
+	f.samples = 96
+	b.ReportAllocs()
+	for b.Loop() {
+		f.resolve()
+	}
+}
