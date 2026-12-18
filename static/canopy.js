@@ -22,7 +22,7 @@
       poster.hidden = false;
       status.textContent = code ? "Flight stopped. Try Fast mode or the desktop version." : "Flight ended. Reload to fly again.";
     };
-    const response = await fetch(base + "canopy.wasm");
+    const response = await fetch(base + "canopy.wasm?v=" + encodeURIComponent(game.dataset.version));
     if (!response.ok) throw Error("Game download failed (" + response.status + ")");
     const { instance } = response.headers.get("content-type") === "application/wasm"
       ? await WebAssembly.instantiateStreaming(response, go.importObject)
