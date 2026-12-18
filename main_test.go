@@ -307,3 +307,39 @@ func TestReadingControls(t *testing.T) {
 		t.Error("short pages should not get a manual outline")
 	}
 }
+
+func TestSplitGuides(t *testing.T) {
+	dir := fixture(t, map[string]string{
+		"trogon/GETTING_STARTED.md":           "# SDK demos\n\n## Walk together\n",
+		"trogon/docs/getting-started.md":      "# Make a game\n",
+		"trogon/workspace/README.md":          "# Workspace\n",
+		"trogon/workspace/template/README.md": "# Exported template\n",
+		"editor/README.md":                    "# Studio\n\n## Install\n",
+		"editor/docs/getting-started.md":      "# Studio guide\n\n## Install\n\n## Keys\n",
+		"core/README.md":                      "# Core\n\n[Keyboard](https://github.com/TrogonEngine/editor#keys)\n",
+	})
+	lib, err := load(dir, "/preview/", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for key, want := range map[string]string{
+		"trogon/GETTING_STARTED.md":      "trogon/demos/",
+		"trogon/docs/getting-started.md": "trogon/getting-started/",
+		"trogon/workspace/README.md":     "trogon/workspace/",
+		"editor/README.md#install":       "editor/#install",
+		"editor/README.md#keys":          "editor/getting-started/#keys",
+	} {
+		if got := lib.topic(key); got != "/preview/"+want {
+			t.Errorf("%s: got %s, want /preview/%s", key, got, want)
+		}
+	}
+	if lib.docs["trogon/workspace/template/README.md"] != nil {
+		t.Error("indexed an unexported workspace template")
+	}
+	if !strings.Contains(lib.docs["core/README.md"].HTML, `href="/preview/editor/getting-started/#keys"`) {
+		t.Error("missed cross-repository link to moved section")
+	}
+	if got := lib.link(nil, github+"editor#missing"); got != "/preview/editor/#missing" {
+		t.Errorf("lost a broken anchor before validation: %s", got)
+	}
+}
