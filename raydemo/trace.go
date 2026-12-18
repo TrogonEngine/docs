@@ -377,6 +377,15 @@ func newFilm(s *scene, w, h, bounces int) *film {
 		y := 1 - (float64(i/w)+.5)*2/float64(h)
 		d := s.forward.add(s.right.scale(x)).add(s.vertical.scale(y)).unit()
 		hit := s.intersect(s.eye, d, far, false)
+		// On a mirror, guide the filter with the reflected surface. This
+		// preserves reflected edges even across a single smooth sphere.
+		if hit.mat.mirror == 1 && bounces > 0 {
+			n := hit.normal
+			o := s.eye.add(d.scale(hit.t)).add(n.scale(eps))
+			d = d.sub(n.scale(2 * d.dot(n)))
+			hit = s.intersect(o, d, far, false)
+			hit.normal = hit.normal.sub(n.scale(2 * hit.normal.dot(n)))
+		}
 		f.normals[i] = hit.normal
 		if hit.mat.emission {
 			f.normals[i] = vec{}
@@ -395,12 +404,14 @@ func (f *film) pass() {
 func (f *film) rows(start, end int) {
 	s := f.scene
 	k := 2 / float64(f.height)
+	// Match the guide rays in newFilm even when a dimension is odd.
+	cx, cy := float64(f.width)/2, float64(f.height)/2
 	for y := start; y < end; y++ {
 		rng := sampler(uint32(y+1)*0x9e3779b9^uint32(f.samples)*0x85ebca6b) | 1
 		for x := range f.width {
 			i := y*f.width + x
-			dx := (float64(x-f.width/2) + rng.next()) * k
-			dy := (float64(f.height/2-y) - rng.next()) * k
+			dx := (float64(x) - cx + rng.next()) * k
+			dy := (cy - float64(y) - rng.next()) * k
 			d := s.forward.add(s.right.scale(dx)).add(s.vertical.scale(dy)).unit()
 			f.sums[i] = f.sums[i].add(s.trace(s.eye, d, &rng, f.bounces))
 		}
@@ -412,10 +423,18 @@ func (f *film) rows(start, end int) {
 func (f *film) resolve() {
 	exposure := .50 / float64(f.samples)
 	noise := 1 / float64(f.samples)
+	// As sampling noise falls, average across smaller colour differences.
+	// Keep a floor for nearly flat areas in long offline renders.
+	contrast := max(.125, min(1., 24*noise))
 	for i, v := range f.sums {
 		f.buffer[i] = v.scale(exposure)
 	}
 	for _, step := range []int{1, 2, 4, 1} {
+		// The room needs the widest pass for indirect light on its walls.
+		// In the outdoor scene it blurs the narrow reflections of the bulbs.
+		if step == 4 && f.samples >= 64 && !f.scene.room {
+			continue
+		}
 		preserve := step > 1 || f.samples >= 32
 		for i, c := range f.buffer {
 			n := f.normals[i]
@@ -425,7 +444,7 @@ func (f *film) resolve() {
 			}
 			sum, weight := c.scale(4), 4.
 			cx, cy := i%f.width, i/f.width
-			threshold := .035 + c.dot(c)*.07 + noise
+			threshold := (.035 + c.dot(c)*.07 + noise) * contrast
 			for dy := -step; dy <= step; dy += step {
 				y := cy + dy
 				if y < 0 || y >= f.height {
