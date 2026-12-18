@@ -77,7 +77,7 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	if err := buildRayDemo(*out); err != nil {
+	if err := buildDemos(*out); err != nil {
 		log.Fatal(err)
 	}
 	// A broken link in another repository is that repository's to fix. One in
@@ -138,7 +138,7 @@ func build(out, repos, base string, sources map[string]source) (int, error) {
 	}
 	// Keep cached scripts and styles in sync with the generated markup.
 	staticURLs := make(map[string]string)
-	for _, file := range []string{"site.css", "site.js", "trace.js", "trace-worker.js"} {
+	for _, file := range []string{"site.css", "site.js", "trace.js", "trace-worker.js", "canopy.js"} {
 		content, err := os.ReadFile(filepath.Join(out, file))
 		if err != nil {
 			return 0, err
@@ -160,11 +160,12 @@ func build(out, repos, base string, sources map[string]source) (int, error) {
 	pages := []page{
 		{Path: "", Template: "home.html", Title: "Trogon documentation",
 			About: "Learn Trogon, build game screens in Studio, browse Go modules and find release notes."},
+		{Path: "play/canopy-flight/", Template: "canopy.html", Title: "Play Canopy Flight", About: "Fly a trogon across the Serra do Mar in your browser with WebAssembly and WebGPU."},
 		{Path: "modules/", Template: "modules.html", Title: "Modules", About: "Find Trogon modules by name, feature or area."},
 		{Path: "404.html", Template: "404.html", Title: "Page not found", Key: "project", About: "This page does not exist."},
 	}
 	pages = append(pages, learn...)
-	index = append(index, found{"Modules", "", "modules/", nil})
+	index = append(index, found{"Modules", "", "modules/", nil}, found{"Play Canopy Flight", "WebAssembly game", "play/canopy-flight/", nil})
 	seen := map[string]string{"modules/": "the module directory", "files/": "pictures", "img/": "pictures", "fonts/": "fonts"}
 	for _, p := range learn {
 		if was, exists := seen[p.Path]; exists {

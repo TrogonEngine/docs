@@ -48,6 +48,8 @@ Use the original render size when encoding WebP files for [static/img](static/im
 
 ### Build the WebAssembly examples
 
+[Play Canopy Flight](https://trogonengine.github.io/docs/play/canopy-flight/) with a keyboard and WebGPU. The site builds the game from a pinned public Go module. A first build downloads the module including its media. To update it, review the new revision and set `canopyModule` and `canopySum` in [wasm.go](wasm.go) from the Version and Sum reported by `go mod download -json github.com/trogonengine/canopy-flight@<commit>`. The site uses the same Go runtime for both demos.
+
 The site command compiles [raydemo](raydemo/) with the installed Go toolchain and copies the matching Go runtime and license into the output directory. Serve the site over HTTP. The browser compiles the module once per run and shares it across up to four workers. Each renders overlapping rows so filtering matches a single full-frame render. The reference images remain available with scripting disabled.
 
 Generate new reference frames with `GOWORK=off go run ./raydemo -scene room -width 1280 -samples 192 -out room.png` and repeat with `-scene lighting -samples 192 -out lighting.png`. Encode the outputs as `static/img/trace-room.webp` and `static/img/trace-lighting.webp`. The native SDK captures below each example are separate renders.
