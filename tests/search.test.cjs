@@ -249,3 +249,55 @@ test("switch examples and themes, open a manual section and enlarge its screensh
   assert.equal(await page.locator(".wrapped").count(), 0);
   assert.deepEqual(errors, []);
 });
+
+test("trace both scenes with WebAssembly, save a frame and cancel a render", async (t) => {
+  const { page, errors } = await preview(t);
+  await page.goto("https://docs.test/docs/tutorials/headless/#render-a-sunlit-room");
+  const room = page.locator('[data-scene="room"]');
+  const lighting = page.locator('[data-scene="lighting"]');
+  const render = async demo => {
+    await demo.getByRole("button", {name: "Run in browser"}).click();
+    await demo.getByText("320 × 180 · 16/16 samples").waitFor({ timeout: 60000 });
+    return demo.locator("canvas").evaluate(canvas => {
+      const pixels = canvas.getContext("2d").getImageData(0,0,320,180).data;
+      return pixels.reduce((sum,c,i) => i%4 === 3 ? sum : sum+c, 0);
+    });
+  };
+  const first = await render(room);
+  assert.ok(first > 0);
+  const download = page.waitForEvent("download");
+  await room.getByText("Save PNG").click();
+  const png = await download;
+  assert.equal(png.suggestedFilename(), "room-traced.png");
+  assert.equal(readFileSync(await png.path()).readUInt32BE(16), 320);
+  await room.getByLabel("Light size").selectOption("0");
+  assert.notEqual(await render(room), first);
+  await room.getByLabel("Quality").selectOption("1280");
+  await room.getByText("Run in browser").click();
+  await room.getByText("Stop", {exact:true}).click();
+  assert.equal(await room.locator("output").innerText(), "Stopped");
+  await page.setViewportSize({width: 375, height: 800});
+  assert.notEqual(await render(lighting), first);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  assert.deepEqual(errors, []);
+});
+
+test("keep the reference image on download failure and retry with a generic MIME type", async t => {
+  const { page, errors } = await preview(t);
+  await page.goto("https://docs.test/docs/tutorials/headless/");
+  const demo = page.locator('[data-scene="lighting"]');
+  const run = demo.getByRole("button", {name: "Run in browser"});
+  const built = process.env.DOCS_PUBLIC || join(__dirname, "..", "public");
+  let attempts = 0;
+  await page.route("**/trace.wasm", route => {
+    if (++attempts === 1) return route.fulfill({status: 503});
+    return route.fulfill({path: join(built, "trace.wasm"), contentType: "application/octet-stream"});
+  });
+  await run.click();
+  await demo.getByText(/Could not run WebAssembly/).waitFor();
+  assert.ok(await demo.locator("img").isVisible());
+  await run.click();
+  await demo.getByText("320 × 180 · 16/16 samples").waitFor({timeout: 60000});
+  assert.ok(await demo.locator("canvas").isVisible());
+  assert.deepEqual(errors, []);
+});

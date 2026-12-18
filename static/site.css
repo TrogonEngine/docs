@@ -398,3 +398,16 @@ code { font-family: var(--mono); }
   .book, .shelf { display: block; padding: 0; }
   pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 }
+.ray-demo { overflow: hidden; border-radius: 8px; background: var(--panel); margin: 1rem 0 1.4rem; }
+.prose .ray-demo img, .ray-demo canvas { display: block; width: 100%; aspect-ratio: 16/9; margin: 0; border-radius: 0; }
+.ray-demo form { padding: 1rem; }
+.ray-demo fieldset { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .8rem; border: none; padding: 0; min-width: 0; margin: 0; }
+.ray-demo legend { padding: 0; font-weight: 700; margin-bottom: .6rem; }
+.ray-demo label, .trace-actions output { color: var(--soft); font-size: .94rem; }
+.ray-demo select { display: block; margin-top: .2rem; color: var(--text); background: var(--ground); border: 1px solid var(--line); border-radius: 5px; padding: .5rem; width: 100%; font: inherit; }
+.trace-actions { margin-top: 1rem; display: flex; align-items: center; flex-wrap: wrap; gap: .6rem; }
+.trace-actions button { background: var(--mint); color: var(--ink); border: none; border-radius: 5px; font-weight: 700; padding: .6rem .85rem; }
+.trace-actions button[type=button] { background: var(--ground); color: var(--link); }
+@media (max-width: 65rem) {
+  .ray-demo fieldset { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
