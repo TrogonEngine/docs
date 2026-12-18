@@ -30,9 +30,12 @@
     canvas.addEventListener("keydown", event => {
       if (event.code === "Space" || event.code.startsWith("Arrow")) event.preventDefault();
     });
-    poster.hidden = true;
-    canvas.focus({ preventScroll: true });
-    status.textContent = "Click the game to focus the keyboard. Switching graphics modes restarts the flight.";
+    status.textContent = "Preparing the first frame…";
+    window.addEventListener("canopy-ready", () => {
+      poster.hidden = true;
+      canvas.focus({ preventScroll: true });
+      status.textContent = "Click the game to focus the keyboard. Switching graphics modes restarts the flight.";
+    }, { once: true });
     await go.run(instance);
   } catch (error) {
     console.error(error);

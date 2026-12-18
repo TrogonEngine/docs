@@ -381,3 +381,26 @@ test("Canopy Flight links to a lightweight fallback without WebGPU", async (t) =
   await page.getByRole("link", { name: /Play Canopy Flight in your browser/ }).waitFor();
   assert.deepEqual(errors, []);
 });
+
+test("Canopy Flight keeps the poster visible until GPU warmup completes", async (t) => {
+  const { page, errors } = await preview(t);
+  await page.addInitScript(() => Object.defineProperty(navigator, "gpu", {
+    value: { requestAdapter: async () => ({ info: {} }) },
+  }));
+  await page.route("**/wasm_exec.js", route => route.fulfill({
+    contentType: "text/javascript",
+    body: "globalThis.Go = class { run() { window.started = true; } };",
+  }));
+  await page.route("**/canopy.wasm?*", route => route.fulfill({
+    contentType: "application/wasm",
+    body: Buffer.from([0, 97, 115, 109, 1, 0, 0, 0]),
+  }));
+  await page.getByRole("link", { name: /Play in browser/ }).click();
+  await page.waitForFunction(() => window.started);
+  const poster = page.locator(".flight-game img");
+  assert.equal(await poster.isVisible(), true);
+  await page.evaluate(() => window.dispatchEvent(new Event("canopy-ready")));
+  assert.equal(await poster.isHidden(), true);
+  assert.equal(await page.evaluate(() => document.activeElement.tagName), "CANVAS");
+  assert.deepEqual(errors, []);
+});
