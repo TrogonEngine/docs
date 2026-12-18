@@ -169,3 +169,26 @@ func BenchmarkResolveHD(b *testing.B) {
 		f.resolve()
 	}
 }
+
+func TestParallelBands(t *testing.T) {
+	const w, h = 81, 47
+	for _, room := range []bool{false, true} {
+		s := makeScene(room, .3, .1)
+		full := newFilm(s, w, h, 4)
+		for range 65 {
+			full.pass()
+		}
+		full.resolve()
+		for i := range 4 {
+			start, end := i*h/4, (i+1)*h/4
+			part := newBand(s, w, h, 4, start, end)
+			for range 65 {
+				part.pass()
+			}
+			part.resolve()
+			if !bytes.Equal(part.pixels[(start-part.top)*w*4:(end-part.top)*w*4], full.pixels[start*w*4:end*w*4]) {
+				t.Fatalf("room=%t rows %d..%d differ from full render", room, start, end)
+			}
+		}
+	}
+}

@@ -1,3 +1,5 @@
+const traceWorkerURL = document.currentScript.dataset.worker;
+
 for (const demo of document.querySelectorAll(".ray-demo")) {
   const scene = demo.dataset.scene;
   const poster = demo.querySelector("img");
@@ -30,10 +32,10 @@ for (const demo of document.querySelectorAll(".ray-demo")) {
   const [run, save] = form.querySelectorAll("button");
   const status = form.querySelector("output");
   const settings = form.querySelector("fieldset");
-  let worker;
+  let job;
   function stop(message) {
-    worker?.terminate();
-    worker = null;
+    job?.abort();
+    job = null;
     settings.disabled = false;
     run.textContent = "Run in browser";
     status.textContent = message;
@@ -44,37 +46,44 @@ for (const demo of document.querySelectorAll(".ray-demo")) {
     status.textContent = "Reference render";
   }
   form.onchange = reset;
-  form.onsubmit = event => {
+  form.onsubmit = async event => {
     event.preventDefault();
-    if (worker) return stop("Stopped");
+    if (job) return stop("Stopped");
     const { camera, softness, bounces, quality } = form.elements;
     const width = Number(quality.value);
     const samples = width === 320 ? 16 : width === 640 ? 48 : 96;
-    const opts = { scene, width, samples, camera: +camera.value, softness: +softness.value, bounces: +bounces.value };
-    const fail = () => stop("Could not run WebAssembly. Try the command below.");
+    const opts = { scene, width, camera: +camera.value, softness: +softness.value, bounces: +bounces.value };
+    job = new AbortController();
+    const { signal } = job;
+    const fail = () => {
+      if (!signal.aborted) stop("Could not run WebAssembly. Try the command below.");
+    };
+    reset();
+    settings.disabled = true;
+    status.textContent = "Loading WebAssembly…";
+    run.textContent = "Stop";
     try {
-      reset();
-      settings.disabled = true;
-      status.textContent = "Loading WebAssembly…";
-      run.textContent = "Stop";
-      const task = worker = new Worker(document.body.dataset.base + "trace-worker.js");
-      task.onerror = () => { if (task === worker) fail(); };
-      task.onmessage = ({ data }) => {
-        if (task !== worker) return;
-        if (data.error) return fail();
-        const { pixels, i } = data;
-        if (i === 1) {
+      const base = document.body.dataset.base;
+      const response = await fetch(base + "trace.wasm", { signal, cache: "no-cache" });
+      if (!response.ok) return fail();
+      // Local servers may send a generic MIME type, which streaming rejects.
+      const stream = WebAssembly.compileStreaming && response.headers.get("content-type") === "application/wasm";
+      const module = stream ? await WebAssembly.compileStreaming(response) : await WebAssembly.compile(await response.arrayBuffer());
+      if (signal.aborted) return;
+
+      traceBands(module, opts, samples, signal, fail, (bands, completed, height) => {
+        if (canvas.hidden) {
           canvas.width = width;
-          canvas.height = width * 9 / 16;
+          canvas.height = height;
           poster.hidden = true;
           canvas.hidden = save.hidden = false;
         }
-        canvas.getContext("2d").putImageData(new ImageData(new Uint8ClampedArray(pixels.buffer), width), 0, 0);
-        const progress = width + " × " + canvas.height + " · " + i + "/" + samples + " samples";
-        if (i === samples) stop(progress);
-        else status.textContent = progress;
-      };
-      task.postMessage(opts);
+        const ctx = canvas.getContext("2d");
+        for (const band of bands) ctx.putImageData(band.image, 0, band.start);
+        const progress = width + " × " + height + " · " + completed + "/" + samples + " samples";
+        if (completed === samples) return stop(progress);
+        status.textContent = progress;
+      });
     } catch { fail(); }
   };
   // Encode asynchronously so exporting an HD frame does not stall the page.
@@ -86,5 +95,41 @@ for (const demo of document.querySelectorAll(".ray-demo")) {
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   });
-  window.addEventListener("pagehide", () => { if (worker) stop("Stopped"); });
+  window.addEventListener("pagehide", () => { if (job) stop("Stopped"); });
+}
+
+function traceBands(module, opts, samples, signal, fail, show) {
+  const { width } = opts;
+  const height = width * 9 / 16;
+  const count = Math.min(4, Math.max(1, (navigator.hardwareConcurrency || 2) - 1));
+  const workers = [];
+  const bands = new Array(count);
+  let ready = 0, completed = 0, batch = 1, started = performance.now();
+  for (let i = 0; i < count; i++) {
+    const start = Math.floor(i * height / count);
+    const end = Math.floor((i + 1) * height / count);
+    const task = new Worker(traceWorkerURL, { name: "trace-" + i });
+    workers.push(task);
+    signal.addEventListener("abort", () => task.terminate(), { once: true });
+    task.onerror = fail;
+    task.onmessage = ({ data }) => {
+      if (signal.aborted) return;
+      if (data.error) return fail();
+      bands[i] = { image: new ImageData(new Uint8ClampedArray(data.pixels.buffer), width), start };
+      if (++ready !== count) return;
+
+      // Show only complete frames. Saving mid-render never mixes samples.
+      completed += batch;
+      show(bands, completed, height);
+      if (completed === samples) return;
+
+      // Aim for a preview every 300 ms without resolving every sample.
+      const elapsed = Math.max(1, performance.now() - started);
+      batch = Math.min(samples - completed, Math.max(1, Math.round(300 * batch / elapsed)));
+      ready = 0;
+      started = performance.now();
+      for (const worker of workers) worker.postMessage({ count: batch });
+    };
+    task.postMessage({ ...opts, module, start, end, count: batch });
+  }
 }

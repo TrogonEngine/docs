@@ -73,7 +73,7 @@ try {
 <p class="none" role="status"></p>
 </dialog>
 <script src="{{staticURL "site.js"}}" defer></script>
-{{if eq .Path "tutorials/headless/"}}<script src="{{staticURL "trace.js"}}" defer></script>{{end}}
+{{if eq .Path "tutorials/headless/"}}<script src="{{staticURL "trace.js"}}" data-worker="{{staticURL "trace-worker.js"}}" defer></script>{{end}}
 </body>
 </html>{{end}}
 

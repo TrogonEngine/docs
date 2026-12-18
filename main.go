@@ -138,7 +138,7 @@ func build(out, repos, base string, sources map[string]source) (int, error) {
 	}
 	// Keep cached scripts and styles in sync with the generated markup.
 	staticURLs := make(map[string]string)
-	for _, file := range []string{"site.css", "site.js", "trace.js"} {
+	for _, file := range []string{"site.css", "site.js", "trace.js", "trace-worker.js"} {
 		content, err := os.ReadFile(filepath.Join(out, file))
 		if err != nil {
 			return 0, err

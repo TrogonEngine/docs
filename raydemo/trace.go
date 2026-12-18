@@ -365,16 +365,34 @@ type film struct {
 	scene                           *scene
 	width, height, bounces, samples int
 
+	top, fullHeight          int
 	sums                     []vec
 	pixels                   []byte
 	normals, buffer, scratch []vec
 }
 
 func newFilm(s *scene, w, h, bounces int) *film {
-	f := &film{scene: s, width: w, height: h, bounces: bounces, sums: make([]vec, w*h), pixels: make([]byte, w*h*4), normals: make([]vec, w*h), buffer: make([]vec, w*h), scratch: make([]vec, w*h)}
+	return newBand(s, w, h, bounces, 0, h)
+}
+
+// Filters read up to one step on either side of each pixel. Trace enough
+// overlap for all passes so a band resolves exactly like a full film.
+var filterSteps = [...]int{1, 2, 4, 1}
+
+func newBand(s *scene, w, h, bounces, start, end int) *film {
+	padding := 0
+	for _, step := range filterSteps {
+		padding += step
+	}
+	top := max(0, start-padding)
+	rows := min(h, end+padding) - top
+	size := w * rows
+	f := &film{scene: s, width: w, height: rows, top: top, fullHeight: h, bounces: bounces,
+		sums: make([]vec, size), pixels: make([]byte, size*4), normals: make([]vec, size),
+		buffer: make([]vec, size), scratch: make([]vec, size)}
 	for i := range f.normals {
 		x := (float64(i%w) + .5 - float64(w)/2) * 2 / float64(h)
-		y := 1 - (float64(i/w)+.5)*2/float64(h)
+		y := 1 - (float64(top+i/w)+.5)*2/float64(h)
 		d := s.forward.add(s.right.scale(x)).add(s.vertical.scale(y)).unit()
 		hit := s.intersect(s.eye, d, far, false)
 		// On a mirror, guide the filter with the reflected surface. This
@@ -403,15 +421,16 @@ func (f *film) pass() {
 }
 func (f *film) rows(start, end int) {
 	s := f.scene
-	k := 2 / float64(f.height)
+	k := 2 / float64(f.fullHeight)
 	// Match the guide rays in newFilm even when a dimension is odd.
-	cx, cy := float64(f.width)/2, float64(f.height)/2
+	cx, cy := float64(f.width)/2, float64(f.fullHeight)/2
 	for y := start; y < end; y++ {
-		rng := sampler(uint32(y+1)*0x9e3779b9^uint32(f.samples)*0x85ebca6b) | 1
+		row := f.top + y
+		rng := sampler(uint32(row+1)*0x9e3779b9^uint32(f.samples)*0x85ebca6b) | 1
 		for x := range f.width {
 			i := y*f.width + x
 			dx := (float64(x) - cx + rng.next()) * k
-			dy := (cy - float64(y) - rng.next()) * k
+			dy := (cy - float64(row) - rng.next()) * k
 			d := s.forward.add(s.right.scale(dx)).add(s.vertical.scale(dy)).unit()
 			f.sums[i] = f.sums[i].add(s.trace(s.eye, d, &rng, f.bounces))
 		}
@@ -429,7 +448,7 @@ func (f *film) resolve() {
 	for i, v := range f.sums {
 		f.buffer[i] = v.scale(exposure)
 	}
-	for _, step := range []int{1, 2, 4, 1} {
+	for _, step := range filterSteps {
 		// The room needs the widest pass for indirect light on its walls.
 		// In the outdoor scene it blurs the narrow reflections of the bulbs.
 		if step == 4 && f.samples >= 64 && !f.scene.room {
