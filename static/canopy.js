@@ -3,8 +3,9 @@
   const canvas = game.querySelector("canvas");
   const poster = game.querySelector("img");
   const status = game.querySelector("[role=status]");
-  const fast = new URLSearchParams(location.search).get("quality") === "fast";
-  game.querySelectorAll("nav a")[fast ? 1 : 0].setAttribute("aria-current", "page");
+  const quality = new URLSearchParams(location.search).get("quality");
+  const mode = quality === "fast" || quality === "temporal" ? quality : "native";
+  game.querySelector('nav a[href="?quality=' + mode + '"]').setAttribute("aria-current", "page");
   const base = document.body.dataset.base;
   try {
     status.textContent = "Checking WebGPU support…";
@@ -16,7 +17,8 @@
     status.textContent = "Loading Canopy Flight (39 MiB)…";
     await import(base + "wasm_exec.js");
     const go = new Go();
-    const preset = fast ? ["-fast"] : ["-aa", "taa", "-upscale", "fsr1"];
+    const preset = mode === "fast" ? ["-fast"] : ["-aa", mode === "native" ? "taa4x" : "taa"];
+    if (mode === "temporal") preset.push("-upscale", "fsr1");
     go.argv = ["canopy-flight", "-offline", ...preset, "-width", "800", "-height", "450"];
     go.exit = code => {
       poster.hidden = false;
