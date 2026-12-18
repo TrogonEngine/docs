@@ -220,9 +220,10 @@ func build(out, repos, base string, sources map[string]source) (int, error) {
 			p.Areas = allAreas()
 		}
 		t, err := template.New("").Funcs(template.FuncMap{
-			"topic":     lib.topic,
-			"staticURL": func(name string) string { return staticURLs[name] },
-			"slug":      slug,
+			"topic":         lib.topic,
+			"staticURL":     func(name string) string { return staticURLs[name] },
+			"canopyVersion": func() string { return fmt.Sprintf("%.12x", sha256.Sum256([]byte(canopySum))) },
+			"slug":          slug,
 		}).ParseFiles("templates/layout.html", "templates/"+p.Template)
 		if err != nil {
 			return 0, err
