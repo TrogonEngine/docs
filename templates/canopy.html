@@ -1,7 +1,7 @@
 {{define "main"}}<main id="main" class="flight-game" data-version="{{canopyVersion}}">
 <header>
 <h1>Canopy Flight</h1>
-<nav aria-label="Graphics quality"><a href="?quality=temporal">Quality</a> <a href="?quality=fast">Fast</a></nav>
+<nav aria-label="Graphics quality"><a href="?quality=native">Quality</a> <a href="?quality=temporal">Balanced</a> <a href="?quality=fast">Fast</a></nav>
 </header>
 <div class="flight-stage">
 <canvas width="800" height="450" tabindex="0" aria-label="Canopy Flight" aria-describedby="controls"></canvas>
@@ -9,6 +9,6 @@
 </div>
 <p role="status">Enable JavaScript and WebGPU to fly.</p>
 <p id="controls"><strong>WASD or arrows</strong> to steer · <strong>Space</strong> to boost · <strong>C</strong> for camera · <strong>V</strong> for mist · <strong>P</strong> to pause · <strong>R</strong> to reset</p>
-<a href="{{.Base}}tutorials/canopy-flight/">Fly on desktop and capture a frame</a> · <a href="https://github.com/TrogonEngine/canopy-flight/blob/8df026fbbba25ed15ab53163c7e467ba265bfb03/media/temporal.mp4">Watch desktop footage</a>
+<a href="{{.Base}}tutorials/canopy-flight/">Fly on desktop and capture a frame</a> · <a href="https://github.com/TrogonEngine/canopy-flight/blob/77801748bf203ae92ec702648026aed6028eb631/media/temporal.mp4">Watch desktop footage</a>
 <script src="{{staticURL "canopy.js"}}" defer></script>
 </main>{{end}}

@@ -389,7 +389,7 @@ test("Canopy Flight keeps the poster visible until GPU warmup completes", async 
   }));
   await page.route("**/wasm_exec.js", route => route.fulfill({
     contentType: "text/javascript",
-    body: "globalThis.Go = class { run() { window.started = true; } };",
+    body: "globalThis.Go = class { run() { window.started = this.argv; } };",
   }));
   await page.route("**/canopy.wasm?*", route => route.fulfill({
     contentType: "application/wasm",
@@ -402,5 +402,17 @@ test("Canopy Flight keeps the poster visible until GPU warmup completes", async 
   await page.evaluate(() => window.dispatchEvent(new Event("canopy-ready")));
   assert.equal(await poster.isHidden(), true);
   assert.equal(await page.evaluate(() => document.activeElement.tagName), "CANVAS");
+  for (const [name, flags] of [
+    ["Quality", ["-aa", "taa4x"]],
+    ["Balanced", ["-aa", "taa", "-upscale", "fsr1"]],
+    ["Fast", ["-fast"]],
+  ]) {
+    const link = page.getByRole("link", { name, exact: true });
+    if (name !== "Quality") await link.click();
+    await page.waitForFunction(() => Array.isArray(window.started));
+    assert.equal(await link.getAttribute("aria-current"), "page");
+    assert.deepEqual(await page.evaluate(() => window.started),
+      ["canopy-flight", "-offline", ...flags, "-width", "800", "-height", "450"]);
+  }
   assert.deepEqual(errors, []);
 });
