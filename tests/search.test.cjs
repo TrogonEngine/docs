@@ -364,12 +364,17 @@ test("single and multi-worker previews match and share one download per render",
 
 test("Canopy Flight links to a lightweight fallback without WebGPU", async (t) => {
   const { page, errors } = await preview(t);
-  await page.addInitScript(() => Object.defineProperty(navigator, "gpu", { value: undefined }));
+  await page.addInitScript(() => Object.defineProperty(navigator, "gpu", {
+    value: location.search ? { requestAdapter: async () => ({ info: { isFallbackAdapter: true } }) } : undefined,
+  }));
   const downloads = [];
   page.on("request", request => {
     if (request.url().includes(".wasm")) downloads.push(request.url());
   });
   await page.getByRole("link", { name: /Play in browser/ }).click();
+  await page.getByText(/This game needs WebGPU/).waitFor();
+  assert.deepEqual(downloads, []);
+  await page.getByRole("link", { name: "Fast", exact: true }).click();
   await page.getByText(/This game needs WebGPU/).waitFor();
   assert.deepEqual(downloads, []);
   await page.getByRole("link", { name: /Fly on desktop/ }).click();

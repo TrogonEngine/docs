@@ -8,7 +8,8 @@
   const base = document.body.dataset.base;
   try {
     status.textContent = "Checking WebGPU support…";
-    if (!await navigator.gpu?.requestAdapter()) {
+    const adapter = await navigator.gpu?.requestAdapter();
+    if (!adapter || adapter.info?.isFallbackAdapter || adapter.isFallbackAdapter) {
       status.textContent = "This game needs WebGPU. Enable hardware acceleration in a supported browser or try the desktop version.";
       return;
     }
