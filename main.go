@@ -77,6 +77,9 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
+	if err := buildRayDemo(*out); err != nil {
+		log.Fatal(err)
+	}
 	// A broken link in another repository is that repository's to fix. One in
 	// this repository stops the build.
 	bad, err := check(os.DirFS(*out), os.DirFS(*src), *base)
@@ -135,7 +138,7 @@ func build(out, repos, base string, sources map[string]source) (int, error) {
 	}
 	// Keep cached scripts and styles in sync with the generated markup.
 	staticURLs := make(map[string]string)
-	for _, file := range []string{"site.css", "site.js"} {
+	for _, file := range []string{"site.css", "site.js", "trace.js"} {
 		content, err := os.ReadFile(filepath.Join(out, file))
 		if err != nil {
 			return 0, err

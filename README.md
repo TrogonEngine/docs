@@ -158,6 +158,12 @@ After editing [the crate example](content/crate.go.txt), run it in a fresh modul
 
 Expect `0.76 m`. If the example needs new module versions, update the commands here and in the [tutorial](content/tutorials/first-program.md) together.
 
+### Build the WebAssembly examples
+
+The site command compiles [raydemo](raydemo/) with the installed Go toolchain and copies the matching Go runtime and license into the output directory. Serve the site over HTTP so a web worker can load the module. The reference images remain available with scripting disabled.
+
+Generate new reference frames with `GOWORK=off go run ./raydemo -scene room -width 1280 -samples 192 -out room.png` and repeat with `-scene lighting -samples 192 -out lighting.png`. Encode the outputs as `static/img/trace-room.webp` and `static/img/trace-lighting.webp`. The native SDK captures below each example are separate renders.
+
 ## Licenses
 
 Chakra Petch, Sofia Sans and JetBrains Mono are under the [SIL Open Font License](static/fonts). The trogon illustration was made with OpenAI Imagegen. No license has been chosen for the rest yet.
