@@ -367,6 +367,7 @@ type film struct {
 
 	top, fullHeight          int
 	sums                     []vec
+	squares, variance        []float32
 	pixels                   []byte
 	normals, buffer, scratch []vec
 }
@@ -387,9 +388,12 @@ func newBand(s *scene, w, h, bounces, start, end int) *film {
 	top := max(0, start-padding)
 	rows := min(h, end+padding) - top
 	size := w * rows
-	f := &film{scene: s, width: w, height: rows, top: top, fullHeight: h, bounces: bounces,
-		sums: make([]vec, size), pixels: make([]byte, size*4), normals: make([]vec, size),
-		buffer: make([]vec, size), scratch: make([]vec, size)}
+	f := &film{
+		scene: s, width: w, height: rows, top: top, fullHeight: h, bounces: bounces,
+		sums: make([]vec, size), squares: make([]float32, size), variance: make([]float32, size),
+		pixels: make([]byte, size*4), normals: make([]vec, size),
+		buffer: make([]vec, size), scratch: make([]vec, size),
+	}
 	for i := range f.normals {
 		x := (float64(i%w) + .5 - float64(w)/2) * 2 / float64(h)
 		y := 1 - (float64(top+i/w)+.5)*2/float64(h)
@@ -432,7 +436,9 @@ func (f *film) rows(start, end int) {
 			dx := (float64(x) - cx + rng.next()) * k
 			dy := (cy - float64(row) - rng.next()) * k
 			d := s.forward.add(s.right.scale(dx)).add(s.vertical.scale(dy)).unit()
-			f.sums[i] = f.sums[i].add(s.trace(s.eye, d, &rng, f.bounces))
+			c := s.trace(s.eye, d, &rng, f.bounces)
+			f.sums[i] = f.sums[i].add(c)
+			f.squares[i] += float32(c.dot(c))
 		}
 	}
 }
@@ -442,11 +448,22 @@ func (f *film) rows(start, end int) {
 func (f *film) resolve() {
 	exposure := .50 / float64(f.samples)
 	noise := 1 / float64(f.samples)
-	// As sampling noise falls, average across smaller colour differences.
-	// Keep a floor for nearly flat areas in long offline renders.
-	contrast := max(.125, min(1., 24*noise))
+	// The room has broad, noisy indirect illumination. Outside, narrow
+	// highlights need a tighter filter to keep their shape.
+	contrast := max(.015, min(1., 2*noise))
+	strength := .6
+	if f.scene.room {
+		contrast = max(.0625, min(1., 14*noise))
+		strength = 1.1
+	}
 	for i, v := range f.sums {
-		f.buffer[i] = v.scale(exposure)
+		c := v.scale(exposure)
+		f.buffer[i] = c
+		// E[|L|²] - |E[L]|², in the same exposure as the filter buffer.
+		// Scale by 1/N to estimate the variance of the mean. Compute this
+		// once per resolve, keeping the progressive moments untouched.
+		variance := max(0., float64(f.squares[i])*.25*noise-c.dot(c))
+		f.variance[i] = float32(variance * noise * strength)
 	}
 	for _, step := range filterSteps {
 		// The room needs the widest pass for indirect light on its walls.
@@ -454,7 +471,7 @@ func (f *film) resolve() {
 		if step == 4 && f.samples >= 64 && !f.scene.room {
 			continue
 		}
-		preserve := step > 1 || f.samples >= 32
+
 		for i, c := range f.buffer {
 			n := f.normals[i]
 			if n == (vec{}) {
@@ -463,7 +480,7 @@ func (f *film) resolve() {
 			}
 			sum, weight := c.scale(4), 4.
 			cx, cy := i%f.width, i/f.width
-			threshold := (.035 + c.dot(c)*.07 + noise) * contrast
+			threshold := (.035+c.dot(c)*.07)*contrast + float64(f.variance[i])
 			for dy := -step; dy <= step; dy += step {
 				y := cy + dy
 				if y < 0 || y >= f.height {
@@ -483,10 +500,9 @@ func (f *film) resolve() {
 					if dx == 0 || dy == 0 {
 						w = 2
 					}
-					if preserve {
-						diff := c.sub(v)
-						w /= 1 + float64(step)*diff.dot(diff)/threshold
-					}
+					// Average noisy neighbours more freely than stable edges.
+					diff := c.sub(v)
+					w /= 1 + float64(step)*diff.dot(diff)/(threshold+float64(f.variance[j]))
 					sum = sum.add(v.scale(w))
 					weight += w
 				}
