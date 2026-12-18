@@ -219,7 +219,7 @@ test("switch examples and themes, open a manual section and enlarge its screensh
   const base = "https://docs.test/docs/";
   const tabs = page.getByRole("tab");
   const start = page.locator(".track:visible .start");
-  assert.equal(await start.getAttribute("href"), "/docs/tutorials/canopy-flight/");
+  assert.equal(await start.getAttribute("href"), "/docs/play/canopy-flight/");
   await tabs.first().press("ArrowRight");
   assert.equal(await start.getAttribute("href"), "/docs/editor/screens/#lists-for-game-screens");
   await tabs.nth(1).press("ArrowRight");
@@ -227,7 +227,7 @@ test("switch examples and themes, open a manual section and enlarge its screensh
   await tabs.nth(2).press("End");
   assert.equal(await start.getAttribute("href"), "/docs/tutorials/headless/#render-a-sunlit-room");
   await tabs.last().press("ArrowRight");
-  assert.equal(await start.getAttribute("href"), "/docs/tutorials/canopy-flight/");
+  assert.equal(await start.getAttribute("href"), "/docs/play/canopy-flight/");
   await page.emulateMedia({ colorScheme: "light" });
   await page.locator(".theme").click();
   await page.goto(base + "editor/getting-started/");
@@ -359,5 +359,20 @@ test("single and multi-worker previews match and share one download per render",
   const first = await render(1);
   assert.equal(await render(8), first);
   assert.equal(downloads, 2);
+  assert.deepEqual(errors, []);
+});
+
+test("Canopy Flight links to a lightweight fallback without WebGPU", async (t) => {
+  const { page, errors } = await preview(t);
+  await page.addInitScript(() => Object.defineProperty(navigator, "gpu", { value: undefined }));
+  const downloads = [];
+  page.on("request", request => {
+    if (request.url().includes(".wasm")) downloads.push(request.url());
+  });
+  await page.getByRole("link", { name: /Play in browser/ }).click();
+  await page.getByText(/This game needs WebGPU/).waitFor();
+  assert.deepEqual(downloads, []);
+  await page.getByRole("link", { name: /Fly on desktop/ }).click();
+  await page.getByRole("link", { name: /Play Canopy Flight in your browser/ }).waitFor();
   assert.deepEqual(errors, []);
 });

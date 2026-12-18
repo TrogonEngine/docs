@@ -428,3 +428,14 @@ code { font-family: var(--mono); }
 @media (max-width: 65rem) {
   .ray-demo fieldset { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+.flight-game { width: min(94%, 60rem); margin: 1.5rem auto 4rem; }
+.flight-game header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+.flight-game h1 { margin: 0; }
+.flight-game nav a { padding: .4rem .8rem; }
+.flight-game [aria-current] { background: var(--well); font-weight: 700; border-radius: .4rem; }
+.flight-stage { position: relative; background: var(--ink); }
+.flight-stage canvas { display: block; width: 100% !important; height: auto !important; }
+.flight-stage img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.flight-stage img[hidden] { display: none; }
+.flight-game [role=status] { color: var(--soft); }

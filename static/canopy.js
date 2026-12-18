@@ -1,0 +1,41 @@
+(async () => {
+  const game = document.querySelector(".flight-game");
+  const canvas = game.querySelector("canvas");
+  const poster = game.querySelector("img");
+  const status = game.querySelector("[role=status]");
+  const fast = new URLSearchParams(location.search).get("quality") === "fast";
+  game.querySelectorAll("nav a")[fast ? 1 : 0].setAttribute("aria-current", "page");
+  const base = document.body.dataset.base;
+  try {
+    status.textContent = "Checking WebGPU support…";
+    if (!await navigator.gpu?.requestAdapter()) {
+      status.textContent = "This game needs WebGPU. Enable hardware acceleration in a supported browser or try the desktop version.";
+      return;
+    }
+    status.textContent = "Loading Canopy Flight (39 MiB)…";
+    await import(base + "wasm_exec.js");
+    const go = new Go();
+    const preset = fast ? ["-fast"] : ["-aa", "taa", "-upscale", "fsr1"];
+    go.argv = ["canopy-flight", "-offline", ...preset, "-width", "800", "-height", "450"];
+    go.exit = code => {
+      poster.hidden = false;
+      status.textContent = code ? "Flight stopped. Try Fast mode or the desktop version." : "Flight ended. Reload to fly again.";
+    };
+    const response = await fetch(base + "canopy.wasm");
+    if (!response.ok) throw Error("Game download failed (" + response.status + ")");
+    const { instance } = response.headers.get("content-type") === "application/wasm"
+      ? await WebAssembly.instantiateStreaming(response, go.importObject)
+      : await WebAssembly.instantiate(await response.arrayBuffer(), go.importObject);
+    canvas.addEventListener("keydown", event => {
+      if (event.code === "Space" || event.code.startsWith("Arrow")) event.preventDefault();
+    });
+    poster.hidden = true;
+    canvas.focus({ preventScroll: true });
+    status.textContent = "Click the game to focus the keyboard. Switching graphics modes restarts the flight.";
+    await go.run(instance);
+  } catch (error) {
+    console.error(error);
+    poster.hidden = false;
+    status.textContent = "Couldn’t start Canopy Flight. Check your connection and WebGPU support, then reload.";
+  }
+})();
