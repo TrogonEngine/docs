@@ -12,7 +12,7 @@ CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o mygame .
 
 ## Pack the assets
 
-To try the SDK’s asset packer, return to the `trogon` directory where you [rendered the cubes](https://trogonengine.github.io/docs/tutorials/headless/). Pack just that image first.
+To try the SDK’s asset packer, return to the `trogon` directory where you [rendered the cubes](https://trogonengine.github.io/docs/tutorials/headless/#check-the-image). Pack just that image first.
 
 ```sh
 mkdir -p demo-assets

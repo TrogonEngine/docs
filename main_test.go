@@ -201,7 +201,7 @@ func TestDocumentationNavigation(t *testing.T) {
 		`id="modules"`, `href="/preview/modules/"`,
 		`href="/preview/editor/#open-the-example-project"`,
 		`href="/preview/editor/layout/#in-studio"`,
-		`src="/preview/img/studio-map.webp"`,
+		`src="/preview/img/expedition.webp"`,
 	} {
 		if !strings.Contains(home, link) {
 			t.Errorf("missing shortcut %s", link)

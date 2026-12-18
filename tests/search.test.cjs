@@ -56,7 +56,7 @@ test("suggestions, task searches and version lookup", async (t) => {
     ["project settings", "editor/project-settings/"],
     ["editor preferences", "editor/getting-started/#settings"],
     ["hot reload", "editor/getting-started/#try-live-reload"],
-    ["assets hot reload", "assets/#load-during-play"],
+    ["assets hot reload", index.some((p) => p.u === "assets/guide/") ? "assets/guide/#load-during-play" : "assets/#load-during-play"],
     ["unsaved work", "editor/getting-started/#window-controls-and-unsaved-work"],
     ["close confirmation", "editor/getting-started/#window-controls-and-unsaved-work"],
     ["drag and drop", "editor/screens/#reorder-menu-entries-and-list-items"],
@@ -189,7 +189,11 @@ test("tutorial navigation, guide filters, answer links and old bookmarks", async
   const question = page.locator("[data-faq] details:visible");
   await question.locator("summary").press("Enter");
   assert.equal(await question.locator("a").last().getAttribute("href"), "#why-is-go-using-a-different-checkout");
-  await question.locator("a").last().click();
+  // Let the answer link finish revealing its target before hiding it with a new filter.
+  await Promise.all([
+    page.evaluate(() => new Promise(resolve => window.addEventListener("hashchange", () => resolve(), { once: true }))),
+    question.locator("a").last().click(),
+  ]);
   await filter.fill("no such question");
   assert.ok(await page.locator(".empty").isVisible());
   await page.keyboard.press("Tab");
@@ -214,13 +218,16 @@ test("switch examples and themes, open a manual section and enlarge its screensh
   const { page, errors } = await preview(t);
   const base = "https://docs.test/docs/";
   const tabs = page.getByRole("tab");
-  await tabs.first().press("ArrowRight");
   const start = page.locator(".track:visible .start");
+  assert.equal(await start.getAttribute("href"), "/docs/tutorials/canopy-flight/");
+  await tabs.first().press("ArrowRight");
+  assert.equal(await start.getAttribute("href"), "/docs/editor/screens/#lists-for-game-screens");
+  await tabs.nth(1).press("ArrowRight");
   assert.equal(await start.getAttribute("href"), "/docs/tutorials/waterworks/");
-  await tabs.nth(1).press("End");
-  assert.equal(await start.getAttribute("href"), "/docs/tutorials/headless/");
+  await tabs.nth(2).press("End");
+  assert.equal(await start.getAttribute("href"), "/docs/tutorials/headless/#render-a-sunlit-room");
   await tabs.last().press("ArrowRight");
-  assert.equal(await start.getAttribute("href"), "/docs/editor/layout/#in-studio");
+  assert.equal(await start.getAttribute("href"), "/docs/tutorials/canopy-flight/");
   await page.emulateMedia({ colorScheme: "light" });
   await page.locator(".theme").click();
   await page.goto(base + "editor/getting-started/");
@@ -247,6 +254,32 @@ test("switch examples and themes, open a manual section and enlarge its screensh
   assert.ok(await page.locator(".wrapped").evaluate(el => el.scrollWidth <= el.clientWidth + 1));
   await page.locator('.wrap[aria-pressed="true"]').click();
   assert.equal(await page.locator(".wrapped").count(), 0);
+  assert.deepEqual(errors, []);
+});
+
+test("compare the Field guide at three display scales", async (t) => {
+  const { page, errors } = await preview(t);
+  await page.setViewportSize({ width: 320, height: 760 });
+  await page.goto("https://docs.test/docs/guides/responsive-ui/");
+  const previewer = page.getByRole("group", { name: "Display scale" });
+  const active = previewer.locator("img:visible");
+  const check = async (scale, width) => {
+    assert.ok(await previewer.getByRole("radio", { name: scale }).isChecked());
+    assert.equal(await active.count(), 1);
+    assert.equal(await active.evaluate(async img => {
+      await img.decode();
+      return img.naturalWidth;
+    }), width);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  };
+  await check("100%", 2560);
+  await previewer.getByRole("radio", { name: "100%" }).press("ArrowRight");
+  await check("150%", 1706);
+  await previewer.locator('label[for="dpi200"]').click();
+  await check("200%", 1280);
+  await previewer.getByRole("button", { name: /Enlarge image: 200%/ }).click();
+  assert.equal(await page.locator(".viewer img").getAttribute("src"), "/docs/img/trail-640x360.webp");
+  await page.keyboard.press("Escape");
   assert.deepEqual(errors, []);
 });
 
