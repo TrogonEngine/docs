@@ -301,3 +301,30 @@ test("keep the reference image on download failure and retry with a generic MIME
   assert.ok(await demo.locator("canvas").isVisible());
   assert.deepEqual(errors, []);
 });
+
+test("single and multi-worker previews match and share one download per render", async t => {
+  const { page, errors } = await preview(t);
+  let downloads = 0;
+  page.on("request", request => {
+    if (request.url().endsWith("/trace.wasm")) downloads++;
+  });
+  await page.goto("https://docs.test/docs/tutorials/headless/");
+  const demo = page.locator('[data-scene="room"]');
+  const render = async cores => {
+    await page.evaluate(value => Object.defineProperty(navigator, "hardwareConcurrency", {
+      value, configurable: true
+    }), cores);
+    const workers = [];
+    const track = worker => workers.push(worker);
+    page.on("worker", track);
+    await demo.getByText("Run in browser").click();
+    await demo.getByText("320 × 180 · 16/16 samples").waitFor({timeout: 60000});
+    page.off("worker", track);
+    assert.equal(workers.length, cores === 1 ? 1 : 4);
+    return demo.locator("canvas").evaluate(canvas => canvas.toDataURL());
+  };
+  const first = await render(1);
+  assert.equal(await render(8), first);
+  assert.equal(downloads, 2);
+  assert.deepEqual(errors, []);
+});

@@ -160,7 +160,7 @@ Expect `0.76 m`. If the example needs new module versions, update the commands h
 
 ### Build the WebAssembly examples
 
-The site command compiles [raydemo](raydemo/) with the installed Go toolchain and copies the matching Go runtime and license into the output directory. Serve the site over HTTP so a web worker can load the module. The reference images remain available with scripting disabled.
+The site command compiles [raydemo](raydemo/) with the installed Go toolchain and copies the matching Go runtime and license into the output directory. Serve the site over HTTP. The browser compiles the module once per run and shares it across up to four workers. Each renders overlapping rows so filtering matches a single full-frame render. The reference images remain available with scripting disabled.
 
 Generate new reference frames with `GOWORK=off go run ./raydemo -scene room -width 1280 -samples 192 -out room.png` and repeat with `-scene lighting -samples 192 -out lighting.png`. Encode the outputs as `static/img/trace-room.webp` and `static/img/trace-lighting.webp`. The native SDK captures below each example are separate renders.
 

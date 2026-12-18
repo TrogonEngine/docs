@@ -6,20 +6,22 @@ import "syscall/js"
 // immediately, even while a sample is in progress.
 func main() {
 	var f *film
+	var output []byte
 	js.Global().Set("traceStart", js.FuncOf(func(_ js.Value, args []js.Value) any {
 		w := args[1].Int()
-		f = newFilm(makeScene(args[0].String() == "room", args[2].Float(), args[3].Float()), w, w*9/16, args[4].Int())
+		start, end := args[5].Int(), args[6].Int()
+		f = newBand(makeScene(args[0].String() == "room", args[2].Float(), args[3].Float()), w, w*9/16, args[4].Int(), start, end)
+		output = f.pixels[(start-f.top)*w*4 : (end-f.top)*w*4]
 		return nil
 	}))
 	js.Global().Set("tracePass", js.FuncOf(func(_ js.Value, args []js.Value) any {
-		f.pass()
-		if args[0].Truthy() {
-			f.resolve()
-			dst := js.Global().Get("Uint8Array").New(len(f.pixels))
-			js.CopyBytesToJS(dst, f.pixels)
-			return dst
+		for range args[0].Int() {
+			f.pass()
 		}
-		return nil
+		f.resolve()
+		dst := js.Global().Get("Uint8Array").New(len(output))
+		js.CopyBytesToJS(dst, output)
+		return dst
 	}))
 	select {}
 }

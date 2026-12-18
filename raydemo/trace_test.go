@@ -162,10 +162,54 @@ func BenchmarkResolveHD(b *testing.B) {
 	f.pass()
 	for i := range f.sums {
 		f.sums[i] = f.sums[i].scale(96)
+		f.squares[i] *= 96
 	}
 	f.samples = 96
 	b.ReportAllocs()
 	for b.Loop() {
 		f.resolve()
+	}
+}
+
+// Equal means with different noise levels should produce different
+// weights, even when both pixels have the same surface normal.
+func TestVarianceFilter(t *testing.T) {
+	f := newFilm(makeScene(false, 0, .09), 2, 1, 1)
+	f.normals[0], f.normals[1] = up, up
+	f.samples = 16
+	f.sums[1] = white.scale(16)
+	// A stable light next to a dark pixel must preserve its edge.
+	f.squares[1] = 16 * 3
+	f.resolve()
+	stable := f.pixels[0]
+	// One bright sample among fifteen dark samples has the same mean
+	// but needs more smoothing. Both pixels should benefit.
+	f.squares[1] = 16 * 16 * 3
+	f.resolve()
+	if noisy := f.pixels[0]; noisy <= stable || noisy >= f.pixels[4] {
+		t.Fatalf("dark neighbour after smoothing: stable=%d noisy=%d light=%d", stable, noisy, f.pixels[4])
+	}
+}
+
+func TestParallelBands(t *testing.T) {
+	const w, h = 81, 47
+	for _, room := range []bool{false, true} {
+		s := makeScene(room, .3, .1)
+		full := newFilm(s, w, h, 4)
+		for range 65 {
+			full.pass()
+		}
+		full.resolve()
+		for i := range 4 {
+			start, end := i*h/4, (i+1)*h/4
+			part := newBand(s, w, h, 4, start, end)
+			for range 65 {
+				part.pass()
+			}
+			part.resolve()
+			if !bytes.Equal(part.pixels[(start-part.top)*w*4:(end-part.top)*w*4], full.pixels[start*w*4:end*w*4]) {
+				t.Fatalf("room=%t rows %d..%d differ from full render", room, start, end)
+			}
+		}
 	}
 }
