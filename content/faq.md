@@ -24,11 +24,11 @@ From the `trogon` SDK checkout, run `CGO_ENABLED=0 go run ./cmd/headless -backen
 
 ### How do I open my own project?
 
-Run `editor -project /path/to/project` with [Studio installed](https://github.com/TrogonEngine/editor#install-studio-with-automatic-updates). Add `-screen ui/menu.screen` to open a specific screen for this launch. Studio resolves the screen path from the project root.
+Run `editor -project /path/to/project` with [Studio installed](https://github.com/TrogonEngine/editor/blob/main/docs/getting-started.md#install-studio-with-automatic-updates). Add `-screen ui/menu.screen` to open a specific screen for this launch. Studio resolves the screen path from the project root.
 
 ### Why did my changes disappear after Play?
 
-**F5** runs a copy of the active scene or screen. Stop [Play](https://github.com/TrogonEngine/editor#play) with **F5**, make the changes in the editor and press **Ctrl+S** to keep them.
+**F5** runs a copy of the active scene or screen. Stop [Play](https://github.com/TrogonEngine/editor/blob/main/docs/getting-started.md#play) with **F5**, make the changes in the editor and press **Ctrl+S** to keep them.
 
 ### How do I reorder menu entries without moving the widget?
 
@@ -42,29 +42,29 @@ At 200% DPI, a 1280 × 720 preview gives the layout 640 × 360 points. **AutoGri
 
 ### Which settings do I share with my team?
 
-Use **Ctrl+,** for personal preferences such as the Studio theme. Open [Project settings](https://github.com/TrogonEngine/editor#project-settings) with **Ctrl+.**, choose **Apply** and commit `trogon.project.json` to share defaults. Your game can [read the player settings in Go](https://github.com/TrogonEngine/editor/blob/main/docs/project-settings.md#read-player-defaults-in-go).
+Use **Ctrl+,** for personal preferences such as the Studio theme. Open [Project settings](https://github.com/TrogonEngine/editor/blob/main/docs/getting-started.md#project-settings) with **Ctrl+.**, choose **Apply** and commit `trogon.project.json` to share defaults. Your game can [read the player settings in Go](https://github.com/TrogonEngine/editor/blob/main/docs/project-settings.md#read-player-defaults-in-go).
 
 ### Does Save include inactive scenes?
 
-**Ctrl+S** [saves all open views](https://github.com/TrogonEngine/editor#save-your-work), including inactive scenes, the screen and the character preset. Inside **Project settings**, the same shortcut applies that panel’s draft.
+**Ctrl+S** [saves all open views](https://github.com/TrogonEngine/editor/blob/main/docs/getting-started.md#save-your-work), including inactive scenes, the screen and the character preset. Inside **Project settings**, the same shortcut applies that panel’s draft.
 
 ### What happens if I close Studio with unsaved edits?
 
-Choose **Save and close** to save pending edits or **Cancel** to keep working. If saving fails, Studio stays open. [Discard](https://github.com/TrogonEngine/editor#window-controls-and-unsaved-work) archives pending journal entries so they won’t replay on the next launch.
+Choose **Save and close** to save pending edits or **Cancel** to keep working. If saving fails, Studio stays open. [Discard](https://github.com/TrogonEngine/editor/blob/main/docs/getting-started.md#window-controls-and-unsaved-work) archives pending journal entries so they won’t replay on the next launch.
 
 ### How do I recover edits after a crash?
 
-Reopen the same project and scene list. If automatic restore is off, run `editor -project /path/to/project -recover` to [restore the saved session](https://github.com/TrogonEngine/editor#recover) and replay journaled edits.
+Reopen the same project and scene list. If automatic restore is off, run `editor -project /path/to/project -recover` to [restore the saved session](https://github.com/TrogonEngine/editor/blob/main/docs/getting-started.md#recover) and replay journaled edits.
 
 ## Studio updates and module versions
 
 ### Why isn’t Studio checking for updates?
 
-Automatic checks run in the installed `editor` command. Development builds and embedded Studio sessions skip them. In [Settings → Studio updates](https://github.com/TrogonEngine/editor#manage-updates), enable **Automatic updates** and set the interval, which defaults to one hour.
+Automatic checks run in the installed `editor` command. Development builds and embedded Studio sessions skip them. In [Settings → Studio updates](https://github.com/TrogonEngine/editor/blob/main/docs/getting-started.md#manage-updates), enable **Automatic updates** and set the interval, which defaults to one hour.
 
 ### Can Studio update while I keep working?
 
-[Live reload](https://github.com/TrogonEngine/editor#try-live-reload) can apply color and scripted extension changes in the same window. Compiled changes need a restart, and Studio saves edited views before an automatic restart even with autosave off. Turn off **Restart when idle** to use the new build on your next launch.
+[Live reload](https://github.com/TrogonEngine/editor/blob/main/docs/getting-started.md#try-live-reload) can apply color and scripted extension changes in the same window. Compiled changes need a restart, and Studio saves edited views before an automatic restart even with autosave off. Turn off **Restart when idle** to use the new build on your next launch.
 
 ### Does updating Studio upgrade my game?
 

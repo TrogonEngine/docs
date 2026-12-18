@@ -165,6 +165,22 @@ func (l *library) link(d *Doc, to string) string {
 			}
 		}
 	}
+	// The site builds from independent repository snapshots. A tutorial can
+	// refer to a section that still lives in the module README while the
+	// linked guide is awaiting publication. Preserve the section only when
+	// it exists in that snapshot. Leave missing anchors for check to report.
+	if d == nil && anchor != "" && l.docs[repo+"/"+file] == nil {
+		switch file {
+		case "docs/getting-started.md", "GETTING_STARTED.md", "GUIDE.md":
+			if overview := l.docs[repo+"/README.md"]; overview != nil {
+				for _, section := range overview.Headings {
+					if "#"+section.ID == anchor {
+						return l.base + overview.URL + anchor
+					}
+				}
+			}
+		}
+	}
 	for _, f := range []string{file, path.Join(file, "README.md")} {
 		if p := l.docs[repo+"/"+f]; p != nil {
 			return l.base + p.URL + anchor
