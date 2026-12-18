@@ -49,3 +49,21 @@ func TestRefreshCheckout(t *testing.T) {
 		t.Fatal("wrong revision or moved branch")
 	}
 }
+
+func TestFetchRevisionRetriesOnlyTimeouts(t *testing.T) {
+	for message, want := range map[string]int{
+		"fatal: SSL connection timeout": 2,
+		"Operation too slow":            2,
+		"SSL certificate problem":       1,
+		"Authentication failed":         1,
+	} {
+		calls := 0
+		_, err := fetchRevision(func() ([]byte, error) {
+			calls++
+			return []byte(message), exec.ErrNotFound
+		})
+		if err == nil || calls != want {
+			t.Errorf("%q got %d attempts, error %v", message, calls, err)
+		}
+	}
+}

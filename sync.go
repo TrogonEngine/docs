@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"fmt"
 	"os"
 	"os/exec"
@@ -62,12 +63,30 @@ func fetchOne(dir, repo, revision string) error {
 	// A push during the build must not change the inputs recorded in the digest.
 	// Detach so a refresh never moves a developer's branch or discards
 	// ignored files that conflict with the fetched tree.
-	steps = append(steps, []string{"-C", dir, "fetch", "-q", "--depth", "1", "--no-tags", "origin", revision},
-		[]string{"-C", dir, "checkout", "-q", "--detach", "--no-overwrite-ignore", "FETCH_HEAD"})
 	for _, args := range steps {
 		if out, err := exec.Command("git", args...).CombinedOutput(); err != nil {
 			return fmt.Errorf("%s: %w: %s", repo, err, out)
 		}
 	}
+	out, err := fetchRevision(func() ([]byte, error) {
+		return exec.Command("git", "-C", dir, "-c", "http.lowSpeedLimit=1", "-c", "http.lowSpeedTime=30",
+			"fetch", "-q", "--depth", "1", "--no-tags", "origin", revision).CombinedOutput()
+	})
+	if err != nil {
+		return fmt.Errorf("%s: %w: %s", repo, err, out)
+	}
+	if out, err := exec.Command("git", "-C", dir, "checkout", "-q", "--detach", "--no-overwrite-ignore", "FETCH_HEAD").CombinedOutput(); err != nil {
+		return fmt.Errorf("%s: %w: %s", repo, err, out)
+	}
 	return nil
+}
+
+// Retry a stalled transport once, using the same pinned revision. Never
+// retry local checkout failures, authentication or certificate errors.
+func fetchRevision(run func() ([]byte, error)) ([]byte, error) {
+	out, err := run()
+	if err != nil && (bytes.Contains(out, []byte("SSL connection timeout")) || bytes.Contains(out, []byte("Operation too slow"))) {
+		return run()
+	}
+	return out, err
 }
