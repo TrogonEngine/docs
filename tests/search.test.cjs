@@ -52,13 +52,13 @@ test("suggestions, task searches and version lookup", async (t) => {
     ["first program", "tutorials/first-program/"],
     ["headless render", "tutorials/headless/"],
     ["ui", "ui/"],
-    ["studio settings", "editor/#settings"],
+    ["studio settings", "editor/getting-started/#settings"],
     ["project settings", "editor/project-settings/"],
-    ["editor preferences", "editor/#settings"],
-    ["hot reload", "editor/#try-live-reload"],
+    ["editor preferences", "editor/getting-started/#settings"],
+    ["hot reload", "editor/getting-started/#try-live-reload"],
     ["assets hot reload", "assets/#load-during-play"],
-    ["unsaved work", "editor/#window-controls-and-unsaved-work"],
-    ["close confirmation", "editor/#window-controls-and-unsaved-work"],
+    ["unsaved work", "editor/getting-started/#window-controls-and-unsaved-work"],
+    ["close confirmation", "editor/getting-started/#window-controls-and-unsaved-work"],
     ["drag and drop", "editor/screens/#reorder-menu-entries-and-list-items"],
     ["reorder list", "editor/screens/#reorder-menu-entries-and-list-items"],
     ["screen scaling", "editor/screens/#auto-layout-and-dpi"],
@@ -74,7 +74,7 @@ test("suggestions, task searches and version lookup", async (t) => {
   const physics = await search("physics");
   assert.equal(physics[0], "physics/");
   assert.ok(physics.includes("changelogs/physics/"));
-  assert.ok(physics.some((link) => link.startsWith("physics/#")));
+  assert.ok(physics.some((link) => link.startsWith("physics/getting-started/#")));
   assert.ok(!physics.some((link) => link.startsWith("changelogs/physics/v")));
   assert.equal((await search("gameui"))[0], "gameui/");
   assert.equal((await search("editor"))[0], "editor/");
@@ -223,7 +223,7 @@ test("switch examples and themes, open a manual section and enlarge its screensh
   assert.equal(await start.getAttribute("href"), "/docs/editor/layout/#in-studio");
   await page.emulateMedia({ colorScheme: "light" });
   await page.locator(".theme").click();
-  await page.goto(base + "editor/");
+  await page.goto(base + "editor/getting-started/");
   assert.equal(await page.locator("html").getAttribute("data-theme"), "dark");
   const chapters = page.locator("details.chapter");
   assert.ok(await chapters.count() > 3);
