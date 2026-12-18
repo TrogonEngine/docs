@@ -17,7 +17,7 @@ Open **Settings → Saving & recovery**. Autosave defaults to five minutes after
 
 ## Control updates and restarts
 
-In an [installed copy of Studio](https://github.com/TrogonEngine/editor/blob/main/README.md#install-studio-with-automatic-updates), open **Settings → Studio updates**. Source builds launched with `go run` skip automatic updates.
+In an [installed copy of Studio](https://github.com/TrogonEngine/editor/blob/main/docs/getting-started.md#install-studio-with-automatic-updates), open **Settings → Studio updates**. Source builds launched with `go run` skip automatic updates.
 
 - With **Automatic updates** enabled, Studio checks at startup and hourly by default. Choose 15 minutes to 24 hours between checks.
 - **Live reload** applies eligible color and scripted extension changes in the same window.
