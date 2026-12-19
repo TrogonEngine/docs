@@ -35,7 +35,7 @@ The generator turns `physics/docs/joints.md` into `/docs/physics/joints/`. It lo
 
 ### Refresh the example images
 
-Use the original render size when encoding WebP files for [static/img](static/img/). Keep UI text lossless. The small CPU reference in the headless tutorial matches the first SDK command.
+Use the original render size when encoding WebP files for [static/img](static/img/). Keep UI text lossless. The small CPU reference in the headless tutorial matches the 320 × 180 command in the “Check the image” section.
 
 | Example | Source |
 | --- | --- |
