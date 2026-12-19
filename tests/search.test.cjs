@@ -52,13 +52,13 @@ test("suggestions, task searches and version lookup", async (t) => {
     ["first program", "tutorials/first-program/"],
     ["headless render", "tutorials/headless/"],
     ["ui", "ui/"],
-    ["studio settings", "editor/#settings"],
+    ["studio settings", "editor/getting-started/#settings"],
     ["project settings", "editor/project-settings/"],
-    ["editor preferences", "editor/#settings"],
-    ["hot reload", "editor/#try-live-reload"],
-    ["assets hot reload", "assets/#load-during-play"],
-    ["unsaved work", "editor/#window-controls-and-unsaved-work"],
-    ["close confirmation", "editor/#window-controls-and-unsaved-work"],
+    ["editor preferences", "editor/getting-started/#settings"],
+    ["hot reload", "editor/getting-started/#try-live-reload"],
+    ["assets hot reload", index.some((p) => p.u === "assets/guide/") ? "assets/guide/#load-during-play" : "assets/#load-during-play"],
+    ["unsaved work", "editor/getting-started/#window-controls-and-unsaved-work"],
+    ["close confirmation", "editor/getting-started/#window-controls-and-unsaved-work"],
     ["drag and drop", "editor/screens/#reorder-menu-entries-and-list-items"],
     ["reorder list", "editor/screens/#reorder-menu-entries-and-list-items"],
     ["screen scaling", "editor/screens/#auto-layout-and-dpi"],
@@ -74,7 +74,7 @@ test("suggestions, task searches and version lookup", async (t) => {
   const physics = await search("physics");
   assert.equal(physics[0], "physics/");
   assert.ok(physics.includes("changelogs/physics/"));
-  assert.ok(physics.some((link) => link.startsWith("physics/#")));
+  assert.ok(physics.some((link) => link.startsWith("physics/getting-started/#")));
   assert.ok(!physics.some((link) => link.startsWith("changelogs/physics/v")));
   assert.equal((await search("gameui"))[0], "gameui/");
   assert.equal((await search("editor"))[0], "editor/");
@@ -189,7 +189,11 @@ test("tutorial navigation, guide filters, answer links and old bookmarks", async
   const question = page.locator("[data-faq] details:visible");
   await question.locator("summary").press("Enter");
   assert.equal(await question.locator("a").last().getAttribute("href"), "#why-is-go-using-a-different-checkout");
-  await question.locator("a").last().click();
+  // Let the answer link finish revealing its target before hiding it with a new filter.
+  await Promise.all([
+    page.evaluate(() => new Promise(resolve => window.addEventListener("hashchange", () => resolve(), { once: true }))),
+    question.locator("a").last().click(),
+  ]);
   await filter.fill("no such question");
   assert.ok(await page.locator(".empty").isVisible());
   await page.keyboard.press("Tab");
@@ -214,16 +218,19 @@ test("switch examples and themes, open a manual section and enlarge its screensh
   const { page, errors } = await preview(t);
   const base = "https://docs.test/docs/";
   const tabs = page.getByRole("tab");
-  await tabs.first().press("ArrowRight");
   const start = page.locator(".track:visible .start");
+  assert.equal(await start.getAttribute("href"), "/docs/play/canopy-flight/");
+  await tabs.first().press("ArrowRight");
+  assert.equal(await start.getAttribute("href"), "/docs/editor/screens/#lists-for-game-screens");
+  await tabs.nth(1).press("ArrowRight");
   assert.equal(await start.getAttribute("href"), "/docs/tutorials/waterworks/");
-  await tabs.nth(1).press("End");
-  assert.equal(await start.getAttribute("href"), "/docs/tutorials/headless/");
+  await tabs.nth(2).press("End");
+  assert.equal(await start.getAttribute("href"), "/docs/tutorials/headless/#render-a-sunlit-room");
   await tabs.last().press("ArrowRight");
-  assert.equal(await start.getAttribute("href"), "/docs/editor/layout/#in-studio");
+  assert.equal(await start.getAttribute("href"), "/docs/play/canopy-flight/");
   await page.emulateMedia({ colorScheme: "light" });
   await page.locator(".theme").click();
-  await page.goto(base + "editor/");
+  await page.goto(base + "editor/getting-started/");
   assert.equal(await page.locator("html").getAttribute("data-theme"), "dark");
   const chapters = page.locator("details.chapter");
   assert.ok(await chapters.count() > 3);
@@ -247,5 +254,165 @@ test("switch examples and themes, open a manual section and enlarge its screensh
   assert.ok(await page.locator(".wrapped").evaluate(el => el.scrollWidth <= el.clientWidth + 1));
   await page.locator('.wrap[aria-pressed="true"]').click();
   assert.equal(await page.locator(".wrapped").count(), 0);
+  assert.deepEqual(errors, []);
+});
+
+test("compare the Field guide at three display scales", async (t) => {
+  const { page, errors } = await preview(t);
+  await page.setViewportSize({ width: 320, height: 760 });
+  await page.goto("https://docs.test/docs/guides/responsive-ui/");
+  const previewer = page.getByRole("group", { name: "Display scale" });
+  const active = previewer.locator("img:visible");
+  const check = async (scale, width) => {
+    assert.ok(await previewer.getByRole("radio", { name: scale }).isChecked());
+    assert.equal(await active.count(), 1);
+    assert.equal(await active.evaluate(async img => {
+      await img.decode();
+      return img.naturalWidth;
+    }), width);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  };
+  await check("100%", 2560);
+  await previewer.getByRole("radio", { name: "100%" }).press("ArrowRight");
+  await check("150%", 1706);
+  await previewer.locator('label[for="dpi200"]').click();
+  await check("200%", 1280);
+  await previewer.getByRole("button", { name: /Enlarge image: 200%/ }).click();
+  assert.equal(await page.locator(".viewer img").getAttribute("src"), "/docs/img/trail-640x360.webp");
+  await page.keyboard.press("Escape");
+  assert.deepEqual(errors, []);
+});
+
+test("trace both scenes with WebAssembly, save a frame and cancel a render", async (t) => {
+  const { page, errors } = await preview(t);
+  await page.goto("https://docs.test/docs/tutorials/headless/#render-a-sunlit-room");
+  const room = page.locator('[data-scene="room"]');
+  const lighting = page.locator('[data-scene="lighting"]');
+  const render = async demo => {
+    await demo.getByRole("button", {name: "Run in browser"}).click();
+    await demo.getByText("320 × 180 · 16/16 samples").waitFor({ timeout: 60000 });
+    return demo.locator("canvas").evaluate(canvas => {
+      const pixels = canvas.getContext("2d").getImageData(0,0,320,180).data;
+      return pixels.reduce((sum,c,i) => i%4 === 3 ? sum : sum+c, 0);
+    });
+  };
+  const first = await render(room);
+  assert.ok(first > 0);
+  const download = page.waitForEvent("download");
+  await room.getByText("Save PNG").click();
+  const png = await download;
+  assert.equal(png.suggestedFilename(), "room-traced.png");
+  assert.equal(readFileSync(await png.path()).readUInt32BE(16), 320);
+  await room.getByLabel("Light size").selectOption("0");
+  assert.notEqual(await render(room), first);
+  await room.getByLabel("Quality").selectOption("1280");
+  await room.getByText("Run in browser").click();
+  await room.getByText("Stop", {exact:true}).click();
+  assert.equal(await room.locator("output").innerText(), "Stopped");
+  await page.setViewportSize({width: 375, height: 800});
+  assert.notEqual(await render(lighting), first);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  assert.deepEqual(errors, []);
+});
+
+test("keep the reference image on download failure and retry with a generic MIME type", async t => {
+  const { page, errors } = await preview(t);
+  await page.goto("https://docs.test/docs/tutorials/headless/");
+  const demo = page.locator('[data-scene="lighting"]');
+  const run = demo.getByRole("button", {name: "Run in browser"});
+  const built = process.env.DOCS_PUBLIC || join(__dirname, "..", "public");
+  let attempts = 0;
+  await page.route("**/trace.wasm", route => {
+    if (++attempts === 1) return route.fulfill({status: 503});
+    return route.fulfill({path: join(built, "trace.wasm"), contentType: "application/octet-stream"});
+  });
+  await run.click();
+  await demo.getByText(/Could not run WebAssembly/).waitFor();
+  assert.ok(await demo.locator("img").isVisible());
+  await run.click();
+  await demo.getByText("320 × 180 · 16/16 samples").waitFor({timeout: 60000});
+  assert.ok(await demo.locator("canvas").isVisible());
+  assert.deepEqual(errors, []);
+});
+
+test("single and multi-worker previews match and share one download per render", async t => {
+  const { page, errors } = await preview(t);
+  let downloads = 0;
+  page.on("request", request => {
+    if (request.url().endsWith("/trace.wasm")) downloads++;
+  });
+  await page.goto("https://docs.test/docs/tutorials/headless/");
+  const demo = page.locator('[data-scene="room"]');
+  const render = async cores => {
+    await page.evaluate(value => Object.defineProperty(navigator, "hardwareConcurrency", {
+      value, configurable: true
+    }), cores);
+    const workers = [];
+    const track = worker => workers.push(worker);
+    page.on("worker", track);
+    await demo.getByText("Run in browser").click();
+    await demo.getByText("320 × 180 · 16/16 samples").waitFor({timeout: 60000});
+    page.off("worker", track);
+    assert.equal(workers.length, cores === 1 ? 1 : 4);
+    return demo.locator("canvas").evaluate(canvas => canvas.toDataURL());
+  };
+  const first = await render(1);
+  assert.equal(await render(8), first);
+  assert.equal(downloads, 2);
+  assert.deepEqual(errors, []);
+});
+
+test("Canopy Flight links to a lightweight fallback without WebGPU", async (t) => {
+  const { page, errors } = await preview(t);
+  await page.addInitScript(() => Object.defineProperty(navigator, "gpu", {
+    value: location.search ? { requestAdapter: async () => ({ info: { isFallbackAdapter: true } }) } : undefined,
+  }));
+  const downloads = [];
+  page.on("request", request => {
+    if (request.url().includes(".wasm")) downloads.push(request.url());
+  });
+  await page.getByRole("link", { name: /Play in browser/ }).click();
+  await page.getByText(/This game needs WebGPU/).waitFor();
+  assert.deepEqual(downloads, []);
+  await page.getByRole("link", { name: "Fast", exact: true }).click();
+  await page.getByText(/This game needs WebGPU/).waitFor();
+  assert.deepEqual(downloads, []);
+  await page.getByRole("link", { name: /Fly on desktop/ }).click();
+  await page.getByRole("link", { name: /Play Canopy Flight in your browser/ }).waitFor();
+  assert.deepEqual(errors, []);
+});
+
+test("Canopy Flight keeps the poster visible until GPU warmup completes", async (t) => {
+  const { page, errors } = await preview(t);
+  await page.addInitScript(() => Object.defineProperty(navigator, "gpu", {
+    value: { requestAdapter: async () => ({ info: {} }) },
+  }));
+  await page.route("**/wasm_exec.js", route => route.fulfill({
+    contentType: "text/javascript",
+    body: "globalThis.Go = class { run() { window.started = this.argv; } };",
+  }));
+  await page.route("**/canopy.wasm?*", route => route.fulfill({
+    contentType: "application/wasm",
+    body: Buffer.from([0, 97, 115, 109, 1, 0, 0, 0]),
+  }));
+  await page.getByRole("link", { name: /Play in browser/ }).click();
+  await page.waitForFunction(() => window.started);
+  const poster = page.locator(".flight-game img");
+  assert.equal(await poster.isVisible(), true);
+  await page.evaluate(() => window.dispatchEvent(new Event("canopy-ready")));
+  assert.equal(await poster.isHidden(), true);
+  assert.equal(await page.evaluate(() => document.activeElement.tagName), "CANVAS");
+  for (const [name, flags] of [
+    ["Quality", ["-aa", "taa4x"]],
+    ["Balanced", ["-aa", "taa", "-upscale", "fsr1"]],
+    ["Fast", ["-fast"]],
+  ]) {
+    const link = page.getByRole("link", { name, exact: true });
+    if (name !== "Quality") await link.click();
+    await page.waitForFunction(() => Array.isArray(window.started));
+    assert.equal(await link.getAttribute("aria-current"), "page");
+    assert.deepEqual(await page.evaluate(() => window.started),
+      ["canopy-flight", "-offline", ...flags, "-width", "800", "-height", "450"]);
+  }
   assert.deepEqual(errors, []);
 });

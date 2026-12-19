@@ -9,9 +9,10 @@
 {{range .Collection.Groups}}
 <section data-group id="{{slug .Name}}">
 <div><h2>{{.Name}}</h2>
-{{if eq .Name "In Studio"}}<img src="{{$.Base}}img/studio-map.webp" alt="" width="1920" height="1200">{{end}}
-{{if eq .Name "In Waterworks"}}<img src="{{$.Base}}img/lectern.webp" alt="">{{end}}
-{{if eq .Name "Without a display"}}<img src="{{$.Base}}img/cubes.png" alt="" width="320" height="180">{{end}}
+{{if eq .Name "In Canopy Flight"}}<img src="{{$.Base}}img/coastal-flight.webp" alt="" width="1920" height="1080" loading="lazy">{{end}}
+{{if eq .Name "In Studio"}}<img src="{{$.Base}}img/expedition.webp" alt="" width="2240" height="1260">{{end}}
+{{if eq .Name "In Waterworks"}}<img src="{{$.Base}}img/waterworks.webp" alt="" width="3840" height="2160" loading="lazy">{{end}}
+{{if eq .Name "Without a display"}}<img src="{{$.Base}}img/sunlit-room.webp" alt="" width="1920" height="1080" loading="lazy">{{end}}
 </div>
 <ul class="paths">{{$group := .Name}}{{range .Docs}}
 <li data-row data-key="{{$group}} {{range .Headings}}{{.Title}} {{end}}"><a href="{{$.Base}}{{.URL}}"><span><b>{{.Title}}</b>{{.Lead}}</span>{{template "arrow"}}</a></li>

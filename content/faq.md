@@ -18,7 +18,7 @@ From the [Waterworks checkout](https://trogonengine.github.io/docs/tutorials/wat
 
 ### Can I render without a display or GPU?
 
-From the `trogon` SDK checkout, run `CGO_ENABLED=0 go run ./cmd/headless -backend software -width 320 -height 180 -out cubes.png`. The [CPU renderer](https://trogonengine.github.io/docs/tutorials/headless/#headless) writes the image to your current directory. A software driver warning is expected.
+From the `trogon` SDK checkout, run `CGO_ENABLED=0 go run ./cmd/headless -backend software -width 320 -height 180 -out cubes.png`. The [CPU renderer](https://trogonengine.github.io/docs/tutorials/headless/#check-the-image) writes the image to your current directory. A software driver warning is expected.
 
 ## Editing in Studio
 

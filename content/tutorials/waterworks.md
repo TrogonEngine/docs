@@ -15,7 +15,7 @@ go run ./cmd/game
 
 Press **Enter** to start. Walk with **WASD**, hold **Shift** to run and use the mouse to look around. **Escape** pauses the game. If the game runs slowly, try `go run ./cmd/game -preset=Low`.
 
-![The keeper at a lectern facing three glowing dials in Waterworks](https://trogonengine.github.io/docs/img/lectern.webp)
+![The keeper at a lectern facing three glowing dials in Waterworks](https://trogonengine.github.io/docs/img/waterworks.webp)
 
 ## Open a room in the editor {#open-editor}
 

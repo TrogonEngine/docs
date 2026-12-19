@@ -6,18 +6,28 @@
 
 <div class="tracks">
 <div class="track-tabs" hidden role="tablist" aria-label="Choose a first project">
+<button role="tab" id="choose-flight" aria-controls="flight">Canopy Flight</button>
 <button role="tab" id="choose-studio" aria-controls="studio">Studio</button>
 <button role="tab" id="choose-game" aria-controls="game">Waterworks</button>
 <button role="tab" id="choose-go" aria-controls="go">Go</button>
 </div>
+<section class="track" id="flight">
+<div>
+<h2>Fly over the rainforest</h2>
+<p>Guide a trogon through the mist of the Serra do Mar, then photograph the flock over the ocean.</p>
+<a class="start" href="{{.Base}}play/canopy-flight/">Play in browser {{template "arrow"}}</a>
+<a href="{{.Base}}tutorials/canopy-flight/">Capture a frame on desktop</a>
+</div>
+<img src="{{.Base}}img/canopy.webp" width="1280" height="720" fetchpriority="high" alt="A trogon gliding through sunlit mist above the forest">
+</section>
 <section class="track" id="studio">
 <div>
-<h2>Generate a level in Studio</h2>
-<p>Create rooms, doors and keys, then test the same route in 2D and 3D.</p>
-<a class="start" href="{{topic "editor/docs/layout.md#in-studio"}}">Open the layout guide {{template "arrow"}}</a>
+<h2>Design a game menu</h2>
+<p>Open Expedition in Studio. Rearrange destinations and supplies, then try the menu in Play.</p>
+<a class="start" href="{{topic "editor/docs/screens.md#lists-for-game-screens"}}">Edit the menu {{template "arrow"}}</a>
 <a href="{{.Base}}tutorials/studio/">First time in Studio? Open a scene</a>
 </div>
-<img src="{{.Base}}img/studio-map.webp" width="1920" height="1200" alt="A generated map in the Studio editor">
+<img src="{{.Base}}img/expedition.webp" width="2240" height="1260" loading="lazy" alt="Expedition’s destination list and supply grid over a mountain sunset">
 </section>
 <section class="track" id="game">
 <div>
@@ -26,16 +36,16 @@
 <a class="start" href="{{.Base}}tutorials/waterworks/">Run the game {{template "arrow"}}</a>
 <a href="{{.Base}}tutorials/replay/">Reproduce a failing test</a>
 </div>
-<img src="{{.Base}}img/lectern.webp" alt="The keeper facing three puzzle dials in Waterworks">
+<img src="{{.Base}}img/waterworks.webp" width="3840" height="2160" loading="lazy" alt="The keeper facing three puzzle dials in Waterworks">
 </section>
 <section class="track" id="go">
 <div>
 <h2>Render a scene in Go</h2>
-<p>Draw this scene with the CPU and save it as a PNG. You can run the example on a server without a GPU.</p>
-<a class="start" href="{{.Base}}tutorials/headless/">Render the image {{template "arrow"}}</a>
+<p>Trace reflections and soft shadows in your browser. Change the camera and compare the result with Vulkan.</p>
+<a class="start" href="{{.Base}}tutorials/headless/#render-a-sunlit-room">Try ray tracing {{template "arrow"}}</a>
 <a href="{{.Base}}tutorials/first-program/">Write a physics simulation</a>
 </div>
-<img src="{{.Base}}img/cubes.png" width="320" height="180" alt="The CPU renderer’s output with pastel cubes arranged around a sphere">
+<img src="{{.Base}}img/trace-room.webp" width="1280" height="720" loading="lazy" alt="A sphere reflecting a sunlit room beside a cube">
 </section>
 </div>
 <div class="section-heading"><h2>Common tasks</h2><a href="{{.Base}}guides/">All guides {{template "arrow"}}</a></div>
@@ -44,6 +54,7 @@
 <h3>In Studio</h3>
 <ul class="shortcuts">
 <li><a href="{{topic "editor/docs/screens.md#relative-layout-and-spacing"}}">Position widgets with relative layouts</a></li>
+<li><a href="{{topic "editor/docs/layout.md#in-studio"}}">Generate a level with rooms, doors and keys</a></li>
 <li><a href="{{.Base}}guides/responsive-ui/">Scale layouts for different displays</a></li>
 <li><a href="{{.Base}}guides/studio-settings/">Set autosave and update intervals</a></li>
 <li><a href="{{topic "editor/README.md#recover"}}">Recover unsaved changes</a></li>

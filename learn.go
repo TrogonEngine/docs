@@ -32,6 +32,7 @@ var catalogs = []struct {
 		{"In Studio", []string{"studio"}},
 		{"In Waterworks", []string{"waterworks", "replay"}},
 		{"Without a display", []string{"first-program", "headless"}},
+		{"In Canopy Flight", []string{"canopy-flight"}},
 	}},
 	{"guides/", "Guides", "Choose a task in Studio, work with Go modules or prepare a game for release.", []lessonGroup{
 		{"Studio and UI", []string{"studio", "responsive-ui", "studio-settings", "agents"}},
