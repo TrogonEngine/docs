@@ -308,6 +308,24 @@ func TestReadingControls(t *testing.T) {
 	}
 }
 
+// A guide and its references can ship in either order across repositories.
+func TestGuideSectionAcrossSnapshots(t *testing.T) {
+	const target = github + "editor/blob/main/docs/getting-started.md#play"
+	l := &library{base: "/docs/", docs: map[string]*Doc{
+		"editor/README.md": {URL: "editor/", rendered: rendered{Headings: []Entry{{ID: "play"}}}},
+	}}
+	if got := l.link(nil, target); got != "/docs/editor/#play" {
+		t.Errorf("section still in the README resolved to %s", got)
+	}
+	if got := l.link(nil, target+"-missing"); got != target+"-missing" {
+		t.Errorf("missing section was hidden by %s", got)
+	}
+	l.docs["editor/docs/getting-started.md"] = &Doc{URL: "editor/getting-started/"}
+	if got := l.link(nil, target); got != "/docs/editor/getting-started/#play" {
+		t.Errorf("published guide resolved to %s", got)
+	}
+}
+
 func TestSplitGuides(t *testing.T) {
 	dir := fixture(t, map[string]string{
 		"trogon/GETTING_STARTED.md":           "# SDK demos\n\n## Walk together\n",

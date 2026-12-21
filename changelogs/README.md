@@ -27,7 +27,7 @@ To withdraw notes intentionally, remove the text from the current sources and ad
 
 ## Preview with GitHub releases
 
-For an offline preview, follow [Build and preview](../README.md#build-and-preview). To include tags and release metadata, run the following commands from the site checkout with GitHub CLI signed in. Use the default disposable `.repos/` directory for synchronization.
+For an offline preview, follow [Build and preview](../GETTING_STARTED.md#build-and-preview). To include tags and release metadata, run the following commands from the site checkout with GitHub CLI signed in. Use the default disposable `.repos/` directory for synchronization.
 
 ```sh
 mkdir -p .repos

@@ -40,4 +40,4 @@ go run ./cmd/playtest -scenario testdata/lab/slice-without-fuse.json -baseline s
 
 This run is also expected to fail. The pumps fail at tick 729. The first difference is at tick 529, when the player waits instead of picking up the fuse. The [playtest command guide](https://github.com/TrogonEngine/waterworks/tree/main/cmd/playtest) explains the output fields and how to save the comparison.
 
-For your own game, write the parser and the simulator of a [`playtest.Suite`](https://github.com/TrogonEngine/playtest#run-a-scenario).
+For your own game, write the parser and the simulator of a [`playtest.Suite`](https://github.com/TrogonEngine/playtest/blob/main/GUIDE.md#run-a-scenario).

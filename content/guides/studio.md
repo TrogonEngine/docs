@@ -4,7 +4,7 @@ Choose a view for your game, preview a change and recover edits after a crash.
 
 ## Choose a view {#studio}
 
-[Try the example scene](https://trogonengine.github.io/docs/tutorials/studio/) or run `editor -project /path/to/project` with [Studio installed](https://github.com/TrogonEngine/editor#install-studio-with-automatic-updates). Pass `-scene` or `-screen` with a path relative to your project to open a specific file.
+[Try the example scene](https://trogonengine.github.io/docs/tutorials/studio/) or run `editor -project /path/to/project` with [Studio installed](https://github.com/TrogonEngine/editor/blob/main/docs/getting-started.md#install-studio-with-automatic-updates). Pass `-scene` or `-screen` with a path relative to your project to open a specific file.
 
 In the example project, press **U** and open **lists.screen** to edit the Expedition menu.
 
@@ -12,7 +12,7 @@ In the example project, press **U** and open **lists.screen** to edit the Expedi
 
 | View | What you edit | Guide |
 | --- | --- | --- |
-| 3D | Entities in a scene, and the output of a procedural graph | [Keyboard shortcuts](https://github.com/TrogonEngine/editor#keys) |
+| 3D | Entities in a scene, and the output of a procedural graph | [Keyboard shortcuts](https://github.com/TrogonEngine/editor/blob/main/docs/getting-started.md#keys) |
 | 2D | Side-view and top-down maps | [2D maps](https://github.com/TrogonEngine/editor/blob/main/docs/2d.md) |
 | UI Design | HUDs, menus, lists and grids | [Screen design](https://github.com/TrogonEngine/editor/blob/main/docs/screens.md) |
 | Character | Parts, morphs and dialogue | [Characters](https://github.com/TrogonEngine/editor/blob/main/docs/characters.md) |
@@ -20,8 +20,8 @@ In the example project, press **U** and open **lists.screen** to edit the Expedi
 ## Preview and recover edits
 
 - **Play never changes your scene.** F5 runs a copy, and stopping discards it.
-- **Recover after a crash.** Start with [`-recover`](https://github.com/TrogonEngine/editor#recover) to replay journaled edits.
-- **Undo your own changes.** In the [Waterworks editor](https://github.com/TrogonEngine/waterworks#work-beside-an-agent), Ctrl+Z undoes your own edits. An agent uses `history.undo` for its own batch.
+- **Recover after a crash.** Start with [`-recover`](https://github.com/TrogonEngine/editor/blob/main/docs/getting-started.md#recover) to replay journaled edits.
+- **Undo your own changes.** In the [Waterworks editor](https://github.com/TrogonEngine/waterworks/blob/main/docs/getting-started.md#work-beside-an-agent), Ctrl+Z undoes your own edits. An agent uses `history.undo` for its own batch.
 
 ## Include your game rules
 
