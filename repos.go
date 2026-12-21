@@ -52,6 +52,11 @@ func load(dir, base string, sources map[string]source) (*library, error) {
 					return err
 				}
 				if d.IsDir() {
+					// The SDK workspace includes development logs and a template
+					// whose relative links only work after exporting the workspace.
+					if m.ID == "trogon" && (name == "workspace/original" || name == "workspace/plano-trogon" || name == "workspace/template") {
+						return fs.SkipDir
+					}
 					if name != "." && strings.HasPrefix(d.Name(), ".") || d.Name() == "testdata" || d.Name() == "node_modules" {
 						return fs.SkipDir
 					}
@@ -79,7 +84,7 @@ func load(dir, base string, sources map[string]source) (*library, error) {
 		if err != nil {
 			return nil, err
 		}
-		if d.rendered, err = render(src, func(to string) string { return l.link(d, to) }); err != nil {
+		if d.rendered, err = render(src, nil); err != nil {
 			return nil, err
 		}
 		if d.Title == "" {
@@ -97,11 +102,19 @@ func load(dir, base string, sources map[string]source) (*library, error) {
 			d.Nav, d.Title = "Screen file reference", "Screen file reference"
 		}
 	}
+	// Resolve moved README sections only after every heading is known.
+	for _, d := range l.docs {
+		d.HTML = rewriteLinks(d.HTML, func(to string) string { return l.link(d, to) })
+	}
 	return l, nil
 }
 
 // address is the page of a file: docs/joints.md of physics is physics/joints/.
 func address(repo, file string) string {
+	// The SDK has both a demo collection and docs/getting-started.md.
+	if repo == "trogon" && file == "GETTING_STARTED.md" {
+		return "trogon/demos/"
+	}
 	p := strings.TrimSuffix(file, ".md")
 	p = strings.TrimSuffix(strings.TrimSuffix(p, "README"), "/")
 	p = strings.TrimPrefix(p, "docs/")
@@ -169,21 +182,15 @@ func (l *library) link(d *Doc, to string) string {
 	// refer to a section that still lives in the module README while the
 	// linked guide is awaiting publication. Preserve the section only when
 	// it exists in that snapshot. Leave missing anchors for check to report.
-	if d == nil && anchor != "" && l.docs[repo+"/"+file] == nil {
-		switch file {
-		case "docs/getting-started.md", "GETTING_STARTED.md", "GUIDE.md":
-			if overview := l.docs[repo+"/README.md"]; overview != nil {
-				for _, section := range overview.Headings {
-					if "#"+section.ID == anchor {
-						return l.base + overview.URL + anchor
-					}
-				}
-			}
+	if d == nil && anchor != "" && l.docs[repo+"/"+file] == nil && slices.Contains(guideFiles, file) {
+		overview := l.docs[repo+"/README.md"]
+		if overview != nil && slices.ContainsFunc(overview.Headings, func(h Entry) bool { return "#"+h.ID == anchor }) {
+			return l.base + overview.URL + anchor
 		}
 	}
 	for _, f := range []string{file, path.Join(file, "README.md")} {
 		if p := l.docs[repo+"/"+f]; p != nil {
-			return l.base + p.URL + anchor
+			return l.base + l.section(p, strings.TrimPrefix(anchor, "#")).URL + anchor
 		}
 	}
 	if !onlyKnown(repo) {
@@ -212,11 +219,32 @@ func onlyKnown(repo string) bool {
 	return false
 }
 
+// A repository may split its README into a short overview and a guide.
+// Keep the overview authoritative and leave unknown anchors for check.
+func (l *library) section(d *Doc, id string) *Doc {
+	if id == "" || d.File != "README.md" {
+		return d
+	}
+	has := func(h Entry) bool { return h.ID == id }
+	if slices.ContainsFunc(d.Headings, has) {
+		return d
+	}
+	for _, file := range guideFiles {
+		if g := l.docs[d.Repo+"/"+file]; g != nil && slices.ContainsFunc(g.Headings, has) {
+			return g
+		}
+	}
+	return d
+}
+
+var guideFiles = []string{"docs/getting-started.md", "GETTING_STARTED.md", "docs/GETTING_STARTED.md", "GUIDE.md", "docs/GUIDE.md"}
+
 // Front-page shortcuts follow the files imported in this build. If a guide
 // is renamed upstream, keep a working route to the repository overview.
 func (l *library) topic(target string) string {
 	key, anchor, _ := strings.Cut(target, "#")
 	if d := l.docs[key]; d != nil {
+		d = l.section(d, anchor)
 		for _, h := range d.Headings {
 			if anchor != "" && h.ID == anchor {
 				return l.base + d.URL + "#" + anchor
@@ -231,7 +259,7 @@ func (l *library) topic(target string) string {
 // Keep overviews and tutorials before reference and contributor material.
 // Unlisted files still appear automatically in the imported folder order.
 func readingOrder(docs []*Doc) []*Doc {
-	pinned := []string{"readme.md", "docs/getting-started.md", "docs/screens.md", "docs/project-settings.md", "docs/2d.md", "docs/characters.md", "docs/layout.md"}
+	pinned := []string{"readme.md", "docs/getting-started.md", "getting_started.md", "docs/getting_started.md", "guide.md", "docs/guide.md", "docs/screens.md", "docs/project-settings.md", "docs/2d.md", "docs/characters.md", "docs/layout.md"}
 	rank := func(d *Doc) int {
 		if i := slices.Index(pinned, strings.ToLower(d.File)); i >= 0 {
 			return i

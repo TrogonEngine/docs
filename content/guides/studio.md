@@ -6,7 +6,9 @@ Choose a view for your game, preview a change and recover edits after a crash.
 
 [Try the example scene](https://trogonengine.github.io/docs/tutorials/studio/) or run `editor -project /path/to/project` with [Studio installed](https://github.com/TrogonEngine/editor/blob/main/docs/getting-started.md#install-studio-with-automatic-updates). Pass `-scene` or `-screen` with a path relative to your project to open a specific file.
 
-![A generated interior in Studio's 2D view, with its rooms, doors and keys](https://trogonengine.github.io/docs/img/studio-map.webp)
+In the example project, press **U** and open **lists.screen** to edit the Expedition menu.
+
+![Expedition in Studio’s UI Design view with its canvas and inspector](https://github.com/TrogonEngine/editor/blob/main/docs/images/expedition.png)
 
 | View | What you edit | Guide |
 | --- | --- | --- |

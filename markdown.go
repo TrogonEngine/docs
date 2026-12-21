@@ -108,12 +108,9 @@ func renderWith(md goldmark.Markdown, src []byte, link func(string) string) (ren
 	}
 	s := script.ReplaceAllString(b.String(), "")
 	s = badge.ReplaceAllString(s, "")
-	s = tag.ReplaceAllStringFunc(s, func(t string) string {
-		return attr.ReplaceAllStringFunc(t, func(a string) string {
-			m := attr.FindStringSubmatch(a)
-			return m[1] + `="` + html.EscapeString(link(html.UnescapeString(m[2]))) + `"`
-		})
-	})
+	if link != nil {
+		s = rewriteLinks(s, link)
+	}
 	s = empty.ReplaceAllString(s, "")
 	s = alert.ReplaceAllStringFunc(s, func(a string) string {
 		kind := alert.FindStringSubmatch(a)[1]
@@ -124,6 +121,15 @@ func renderWith(md goldmark.Markdown, src []byte, link func(string) string) (ren
 	s = strings.ReplaceAll(s, "</table>", "</table></div>")
 	r.HTML = s
 	return r, nil
+}
+
+func rewriteLinks(s string, link func(string) string) string {
+	return tag.ReplaceAllStringFunc(s, func(t string) string {
+		return attr.ReplaceAllStringFunc(t, func(a string) string {
+			m := attr.FindStringSubmatch(a)
+			return m[1] + `="` + html.EscapeString(link(html.UnescapeString(m[2]))) + `"`
+		})
+	})
 }
 
 // plain is the text of a node without its markup.
