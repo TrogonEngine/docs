@@ -9,7 +9,7 @@ Use a desktop with Git and Go 1.27.1. On Linux, Studio needs a Vulkan driver and
 ```sh
 git clone https://github.com/TrogonEngine/editor.git
 cd editor
-CGO_ENABLED=0 go run ./cmd/editor
+CGO_ENABLED=0 go run ./cmd/studio
 ```
 
 Studio opens `examples/minimal`. In **3D**, look for **Marker** in **Hierarchy**. To open this scene explicitly, run the last command again with `-scene scenes/marker.scene`.
