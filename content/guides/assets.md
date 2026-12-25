@@ -35,7 +35,7 @@ cat shaders/glow.wgsl.meta
 cksum game.pak
 ```
 
-The checksum should change while the GUID stays the same. Commit the shader and its `.meta` file together. Ship `game.pak` beside the executable and load it with [OpenPakFile](https://github.com/TrogonEngine/assets/blob/main/source.go).
+The checksum should change while the GUID stays the same. Commit the shader and its `.meta` file together. Ship `game.pak` beside the executable and load it with [OpenPakFile](https://github.com/TrogonEngine/trogon/blob/main/assets/source.go).
 
 ## Fix a changed ID
 

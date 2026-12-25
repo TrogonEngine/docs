@@ -49,13 +49,18 @@ func TestSnapshotModules(t *testing.T) {
 	if err := json.Unmarshal(data, &got); err != nil {
 		t.Fatal(err)
 	}
-	for _, area := range allAreas() {
-		for _, m := range area.Modules {
-			s := got[m.ID]
-			if s.Head != snapshotSHA || s.Tags["v1.2.3"] != snapshotSHA || s.Releases == nil || len(s.Releases) != 0 {
-				t.Errorf("%s: %+v", m.ID, s)
-			}
+	for _, m := range repositories() {
+		s := got[m.ID]
+		if s.Head != snapshotSHA || s.Tags["v1.2.3"] != snapshotSHA || s.Releases == nil || len(s.Releases) != 0 {
+			t.Errorf("%s: %+v", m.ID, s)
 		}
+	}
+	if _, asked := got["core"]; asked || len(got) != len(repositories()) {
+		t.Error("asked for a repository that moved into trogon")
+	}
+	addFolders(got)
+	if s := got["core"]; s.Head != snapshotSHA || len(s.Tags) != 0 {
+		t.Errorf("core: %+v", s)
 	}
 }
 

@@ -108,13 +108,13 @@ After editing [the crate example](content/crate.go.txt), run it in a fresh modul
   cd "$example"
   export GOWORK=off CGO_ENABLED=0
   go mod init example.com/crate
-  go get github.com/trogonengine/core@v0.1.0-alpha.4 github.com/trogonengine/physics@v0.1.0-alpha.4
+  go get github.com/trogonengine/trogon@latest
   go mod tidy
   go run .
 )
 ```
 
-Expect `0.76 m`. If the example needs new module versions, update the commands here and in the [tutorial](content/tutorials/first-program.md) together.
+Expect `0.76 m`. If the example needs a fixed engine version, update the commands here and in the [tutorial](content/tutorials/first-program.md) together.
 
 ## Licenses
 

@@ -12,4 +12,4 @@ Preview a proposed edit in Waterworks or give an MCP client scoped access to a s
 
 An MCP client with edit permission can change a scene directly. A host built with `-tags agentapi` serves an API on a local socket, and `mcp-bridge` connects an MCP client to it. Tokens have scopes, such as reading or editing one scene. Use a read-only token for inspection. Normal builds do not contain the API.
 
-See the [connection guide](https://github.com/TrogonEngine/agents/blob/main/GETTING_STARTED.md#connect-an-agent) and the [method reference](https://github.com/TrogonEngine/agents/blob/main/docs/agent-api.md).
+See the [connection guide](https://github.com/TrogonEngine/trogon/blob/main/agents/GETTING_STARTED.md#connect-an-agent) and the [method reference](https://github.com/TrogonEngine/trogon/blob/main/agents/docs/agent-api.md).

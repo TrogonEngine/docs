@@ -21,10 +21,10 @@ func TestTrimmedHistorySurvivesCleanBuilds(t *testing.T) {
 		t.Fatal(err)
 	}
 	previous := read(t, out, "changelogs/history.json")
-	if err := write(filepath.Join(dir, "core/CHANGELOG.md"), []byte("## v2.0.0\n\nNew.")); err != nil {
+	if err := write(filepath.Join(dir, "trogon/core/CHANGELOG.md"), []byte("## v2.0.0\n\nNew.")); err != nil {
 		t.Fatal(err)
 	}
-	if err := write(filepath.Join(dir, "core/changelogs/v1.1.0.md"), []byte("Corrected.")); err != nil {
+	if err := write(filepath.Join(dir, "trogon/core/changelogs/v1.1.0.md"), []byte("Corrected.")); err != nil {
 		t.Fatal(err)
 	}
 	for i := 0; i < 2; i++ {
@@ -38,11 +38,11 @@ func TestTrimmedHistorySurvivesCleanBuilds(t *testing.T) {
 		}
 		previous = read(t, out, "changelogs/history.json")
 		for file, want := range map[string]string{
-			"changelogs/core/v1.0.0.md":            "blob/" + snapshotSHA + "/README.md",
+			"changelogs/core/v1.0.0.md":            github + "trogon/blob/" + snapshotSHA + "/core/README.md",
 			"changelogs/core/v1.0.0/index.html":    "Archived notes",
 			"changelogs/core/v1.1.0.md":            "Corrected.",
 			"changelogs/physics/v1.2.3/index.html": "Published only on GitHub.",
-			"changelogs/core/v2.0.0/index.html":    "New.",
+			"changelogs/core/v2.0.0/index.html":    `href="` + github + "trogon/blob/" + strings.Repeat("f", 40) + `/core/CHANGELOG.md"`,
 			"search.json":                          "changelogs/physics/v1.2.3/",
 		} {
 			if !strings.Contains(read(t, out, file), want) {
@@ -59,7 +59,7 @@ func TestTrimmedHistorySurvivesCleanBuilds(t *testing.T) {
 }
 
 func TestInvalidPreviousArchive(t *testing.T) {
-	for _, bad := range []string{`<html>`, `null`, `{}`, `{"core":[]}`, `{"core":[{"version":"../../v2.0.0"}]}`, `{"core":[{"version":"v1.0.0","file":"../README.md"}]}`, `{"core":[{"version":"v1.0.0","revision":"../main"}]}`, `{"core":[{"version":"v1.0.0","date":"yesterday"}]}`, `{"core":[{"version":"v1.0.0"},{"version":"v1.0.0"}]}`} {
+	for _, bad := range []string{`<html>`, `null`, `{}`, `{"core":[]}`, `{"core":[{"version":"../../v2.0.0"}]}`, `{"core":[{"version":"v1.0.0","file":"../README.md"}]}`, `{"core":[{"version":"v1.0.0","revision":"../main"}]}`, `{"core":[{"version":"v1.0.0","date":"yesterday"}]}`, `{"core":[{"version":"v1.0.0","from":"other"}]}`, `{"core":[{"version":"v1.0.0"},{"version":"v1.0.0"}]}`} {
 		if err := readPrevious([]byte(bad), nil, map[string]source{"core": {}}); err == nil {
 			t.Errorf("accepted %s", bad)
 		}

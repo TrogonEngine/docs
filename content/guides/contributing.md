@@ -1,32 +1,32 @@
 # Contribute to the engine
 
-Test two local repositories together, then check each against its published dependencies.
+Build the engine from one checkout, and use a workspace when a change reaches a fork.
 
-## Set up a workspace {#contribute}
+## Set up a checkout {#contribute}
 
-Find the module that [owns the behaviour](https://github.com/TrogonEngine/trogon/blob/main/docs/repositories.md). Write a test that reproduces the problem before changing the implementation.
+Find the folder that [owns the behaviour](https://github.com/TrogonEngine/trogon/blob/main/docs/repositories.md). Write a test that reproduces the problem before changing the implementation.
 
-To work on a shared contract and its consumer, clone the two repositories side by side. For example, test Physics against your local Core checkout in a Go workspace.
+Every engine module is a folder of Trogon, so one checkout and one pull request can change a contract and its consumers.
 
 ```sh
 unset GOWORK
-mkdir trogon-dev && cd trogon-dev
-git clone https://github.com/TrogonEngine/core.git
-git clone https://github.com/TrogonEngine/physics.git
-go work init ./core ./physics
+git clone https://github.com/TrogonEngine/trogon.git
+cd trogon
 CGO_ENABLED=0 go test -short ./core/... ./physics/...
 ```
 
-## Test each module on its own
+## Change a fork {#test-each-module-on-its-own}
 
-Before opening a pull request, run each module against its own dependency versions. A workspace can hide a missing requirement.
+The forks have their own repositories. To test the engine against your local copy of one, clone it beside Trogon and make a workspace in the folder above.
 
 ```sh
-(cd core && GOWORK=off CGO_ENABLED=0 go test -short ./...)
-(cd physics && GOWORK=off CGO_ENABLED=0 go test -short ./...)
+cd ..
+git clone https://github.com/TrogonEngine/canvas.git
+go work init ./trogon ./canvas
+(cd trogon && CGO_ENABLED=0 go test -short ./editor/...)
 ```
 
-If Physics passes only in the workspace, check the Core revision in `physics/go.mod`. Link the two pull requests and update the consumer once its dependency is available. See [Working with the modules](https://github.com/TrogonEngine/trogon/blob/main/docs/modules.md) for a larger workspace.
+Before opening a pull request, run each repository against its published dependencies with `GOWORK=off`. A workspace can hide a missing requirement. Merge the fork first, then update its version in Trogon's `go.mod`. See [Working with the modules](https://github.com/TrogonEngine/trogon/blob/main/docs/modules.md).
 
 The [roadmap](https://github.com/TrogonEngine/trogon/blob/main/docs/roadmap.md) lists open work. There is also a [plan for the authoring tools in Portuguese](https://github.com/TrogonEngine/trogon/blob/main/docs/authoring.pt-BR.md).
 

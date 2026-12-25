@@ -9,11 +9,11 @@ import (
 	"testing/fstest"
 )
 
-// fixture writes a README for every repository, and these files.
+// fixture writes a README for every module, and these files.
 func fixture(t *testing.T, files map[string]string) string {
 	dir := t.TempDir()
 	put := func(name, body string) {
-		if err := write(filepath.Join(dir, name), []byte(body)); err != nil {
+		if err := write(filepath.Join(dir, placeKey(name)), []byte(body)); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -96,8 +96,8 @@ Collisions.
 	readme := read(t, out, "physics/index.html")
 	for _, want := range []string{
 		`href="/docs/physics/joints/#hinge-motors"`,
-		`href="https://github.com/TrogonEngine/physics/blob/main/joint.go"`,
-		`href="https://github.com/TrogonEngine/physics/tree/main/flat"`,
+		`href="https://github.com/TrogonEngine/trogon/blob/main/physics/joint.go"`,
+		`href="https://github.com/TrogonEngine/trogon/tree/main/physics/flat"`,
 		`href="/docs/core/"`,
 		`href="https://example.com/a?b=1&amp;c=2"`,
 		`src="/docs/files/physics/docs/hinge.png"`,
@@ -156,7 +156,7 @@ func TestCheckLinks(t *testing.T) {
 <img src="/preview/missing.png">
 <a href="#%zz">Bad escape</a>`)},
 	}
-	repos := fstest.MapFS{"core/file name.go": {}, "core/contracts/types.go": {}}
+	repos := fstest.MapFS{"trogon/core/file name.go": {}, "trogon/core/contracts/types.go": {}}
 	bad, err := check(site, repos, "/preview/")
 	if err != nil {
 		t.Fatal(err)
@@ -317,7 +317,7 @@ func TestGuideSectionAcrossSnapshots(t *testing.T) {
 	if got := l.link(nil, target); got != "/docs/editor/#play" {
 		t.Errorf("section still in the README resolved to %s", got)
 	}
-	if got := l.link(nil, target+"-missing"); got != target+"-missing" {
+	if got := l.link(nil, target+"-missing"); got != github+"trogon/blob/main/editor/docs/getting-started.md#play-missing" {
 		t.Errorf("missing section was hidden by %s", got)
 	}
 	l.docs["editor/docs/getting-started.md"] = &Doc{URL: "editor/getting-started/"}

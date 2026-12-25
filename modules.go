@@ -1,7 +1,13 @@
 package main
 
-// Module is one repository of the engine. Its ID is also its repository, its
-// import path below github.com/trogonengine and its folder on the website.
+import (
+	"path"
+	"slices"
+	"strings"
+)
+
+// Module is one part of the engine. Its ID is also its folder on the website
+// and either its repository or, for most modules, its folder in trogon.
 type Module struct{ ID, Name, About string }
 
 // Area groups modules. Its Key picks the colour of their pages.
@@ -10,9 +16,9 @@ type Area struct {
 	Modules   []Module
 }
 
-// project holds the repositories that are not modules.
+// project holds the SDK itself and the example game.
 var project = Area{"project", "Engine and examples", []Module{
-	{"trogon", "Trogon SDK", "Tested module versions, command-line tools and the project's records"},
+	{"trogon", "Trogon SDK", "One Go module with every engine folder, command-line tools and the project's records"},
 	{"waterworks", "Waterworks", "A puzzle game in six rooms, made with the engine"},
 }}
 
@@ -59,3 +65,60 @@ var areas = []Area{
 }
 
 func allAreas() []Area { return append([]Area{project}, areas...) }
+
+// inSDK tells whether a module is a folder of trogon. The others, trogon
+// itself, the game and the forks, have a repository of their own.
+func inSDK(id string) bool {
+	for _, a := range areas {
+		if a.Key != "forks" && slices.ContainsFunc(a.Modules, func(m Module) bool { return m.ID == id }) {
+			return true
+		}
+	}
+	return false
+}
+
+// repositories lists what to fetch.
+func repositories() []Module {
+	var out []Module
+	for _, a := range allAreas() {
+		for _, m := range a.Modules {
+			if !inSDK(m.ID) {
+				out = append(out, m)
+			}
+		}
+	}
+	return out
+}
+
+// place finds a file of a module: core/docs/api.md is trogon/core/docs/api.md.
+func place(id, file string) string {
+	if inSDK(id) {
+		return path.Join("trogon", id, file)
+	}
+	return path.Join(id, file)
+}
+
+// placeKey is place for a module and file joined by a slash.
+func placeKey(key string) string {
+	id, file, _ := strings.Cut(key, "/")
+	return place(id, file)
+}
+
+// owner finds the module of a file. It undoes place, and follows a path that
+// leaves a module's folder for another part of trogon.
+func owner(id, file string) (string, string) {
+	if strings.HasPrefix(file, "../") && inSDK(id) {
+		id, file = "trogon", path.Join(id, file)
+	}
+	if first, rest, _ := strings.Cut(file, "/"); id == "trogon" && inSDK(first) {
+		return first, rest
+	}
+	return id, file
+}
+
+// onSource is the address of a file on GitHub. Notes from before the modules
+// moved into trogon keep pointing to the old repositories.
+func onSource(id, kind, revision, file string) string {
+	repo, file, _ := strings.Cut(place(id, file), "/")
+	return strings.TrimSuffix(github+repo+"/"+kind+"/"+revision+"/"+file, "/")
+}

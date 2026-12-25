@@ -1,6 +1,6 @@
-# Update a module
+# Update the engine
 
-Check the versions your game uses, update one dependency and verify that replays still pass.
+Check the version your game uses, update it and verify that replays still pass.
 
 ## Check installed versions {#versions}
 
@@ -8,10 +8,10 @@ These docs follow each repository’s `main` branch. From your game’s Go modul
 
 ## Update one dependency
 
-Each module has its own tags. For example, to try the latest tagged version of Physics in a clean checkout, run these commands.
+The engine modules are folders of Trogon and share its version. To try the latest tagged version in a clean checkout, run these commands.
 
 ```sh
-go get github.com/trogonengine/physics@latest
+go get github.com/trogonengine/trogon@latest
 go mod tidy
 git diff -- go.mod go.sum
 ```
@@ -22,4 +22,6 @@ Check for changes to other dependencies too. Some [platform libraries](https://t
 
 Run your tests and [replay your scenarios](https://trogonengine.github.io/docs/tutorials/replay/). If a state hash changed, inspect the first changed tick before accepting the new baseline.
 
-The SDK adopts a module version only after its tests and the Waterworks routes pass. See the [release policy](https://github.com/TrogonEngine/trogon/blob/main/docs/versions.md) or [configure updates for Studio](https://trogonengine.github.io/docs/guides/studio-settings/).
+If your game still imports the separate modules, such as `github.com/trogonengine/core`, change those paths to `github.com/trogonengine/trogon/core` and run `go mod tidy`.
+
+Trogon adopts a new version of a fork only after its tests and the Waterworks routes pass. See the [release policy](https://github.com/TrogonEngine/trogon/blob/main/docs/versions.md) or [configure updates for Studio](https://trogonengine.github.io/docs/guides/studio-settings/).

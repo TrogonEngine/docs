@@ -24,4 +24,4 @@ Quit with **Esc**. From the same directory, render one frame at 0.35 seconds int
 
 Open `trogon.png` at full size. Look at the wing tips against the water and the thin palm fronds along the beach. Supersampling shades four samples per output pixel. Repeat the command without `-supersample` and change the filename to `native.png` to compare the edges.
 
-For a closer look at how the renderer draws [wind and foliage](https://github.com/TrogonEngine/render/blob/main/ATMOSPHERE.md#wind-and-foliage), try the same camera at a different time.
+For a closer look at how the renderer draws [wind and foliage](https://github.com/TrogonEngine/trogon/blob/main/render/ATMOSPHERE.md#wind-and-foliage), try the same camera at a different time.

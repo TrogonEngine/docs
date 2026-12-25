@@ -7,8 +7,8 @@
 {{if .Note.Date}}<time datetime="{{.Note.Date}}">{{.Note.Date}}</time>{{end}}
 <a href="{{.Base}}{{.Module.ID}}/">{{.Module.Name}} docs</a>
 <a download href="{{.Base}}changelogs/{{.Module.ID}}/{{.Note.Version}}.md">Download Markdown</a>
-{{if .Note.Archived}}Archived notes{{if and .Note.File .Note.Revision}} <a href="https://github.com/TrogonEngine/{{.Module.ID}}/blob/{{.Note.Revision}}/{{.Note.File}}">Original source</a>{{end}}
-{{else if .Note.Release}}<a href="{{.Note.Release}}">GitHub release</a>{{else if .Note.Tag}}<a href="https://github.com/TrogonEngine/{{.Module.ID}}/tree/{{.Note.Tag}}">Tagged source</a>{{else}}<a href="https://github.com/TrogonEngine/{{.Module.ID}}/blob/{{or .Note.Revision "main"}}/{{.Note.File}}">Source changelog</a>{{end}}
+{{if .Note.Archived}}Archived notes{{if and .Note.File .Note.Revision}} <a href="{{.Note.Source .Module.ID}}">Original source</a>{{end}}
+{{else if .Note.Release}}<a href="{{.Note.Release}}">GitHub release</a>{{else if .Note.Tag}}<a href="https://github.com/TrogonEngine/{{.Module.ID}}/tree/{{.Note.Tag}}">Tagged source</a>{{else}}<a href="{{.Note.Source .Module.ID}}">Source changelog</a>{{end}}
 </div>
 <article class="prose">{{.Body}}</article>
 {{else if .Log}}
@@ -19,10 +19,10 @@
 <ul class="releases">{{range .Log.Notes}}<li data-row><a href="{{$.Base}}changelogs/{{$.Module.ID}}/{{.Version}}/">{{.Version}}{{if .Date}} <time datetime="{{.Date}}">{{.Date}}</time>{{end}}{{template "arrow"}}</a></li>{{end}}</ul>
 </div>
 {{else if .Logs}}
-<p>Choose a repository for its history or a version for its notes. The table shows the highest release or Git tag, or the highest recorded version if neither exists. Forks include upstream history.</p>
+<p>Choose a module or fork for its history or a version for its notes. The table shows the highest release or Git tag, or the highest recorded version if neither exists. Forks include upstream history.</p>
 <div data-filter>
-<label hidden class="filter">{{template "search-icon"}}<input type="search" aria-label="Filter repositories" placeholder="Filter by repository or version"></label>
-<p role="status" class="empty" hidden>No matching repositories. Try a shorter name or version.</p>
+<label hidden class="filter">{{template "search-icon"}}<input type="search" aria-label="Filter modules" placeholder="Filter by module or version"></label>
+<p role="status" class="empty" hidden>No matching modules. Try a shorter name or version.</p>
 <div class="scroll" tabindex="0"><table>
 <thead><tr><th>Repository</th><th>Latest version</th><th>All versions</th></tr></thead>
 <tbody>{{range .Logs}}{{$latest := .Featured}}<tr data-row data-key="{{.Module.ID}}">
