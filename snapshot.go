@@ -17,6 +17,7 @@ type source struct {
 	Releases []release         `json:"releases"`
 	Tags     map[string]string `json:"tags"` // full semantic version tag to commit
 	previous []note
+	from     string // the repository of a module that is one of its folders
 }
 
 type release struct {
@@ -27,7 +28,7 @@ type release struct {
 	URL       string `json:"html_url"`
 }
 
-// snapshot records the main commit and published releases of every module.
+// snapshot records the main commit and published releases of every repository.
 // Query one repository at a time to limit requests and memory use.
 func snapshot() ([]byte, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Minute)
@@ -46,35 +47,33 @@ func validHead(head string) bool {
 
 func snapshotFrom(api func(...string) ([]byte, error)) ([]byte, error) {
 	sources := make(map[string]source)
-	for _, area := range allAreas() {
-		for _, m := range area.Modules {
-			base := "repos/TrogonEngine/" + m.ID
-			ref, err := api(base+"/git/ref/heads/main", "--jq", ".object.sha")
-			if err != nil {
-				return nil, fmt.Errorf("%s main: %w", m.ID, err)
-			}
-			head := strings.TrimSpace(string(ref))
-			if !validHead(head) {
-				return nil, fmt.Errorf("%s main: invalid commit SHA %q", m.ID, head)
-			}
-			data, err := api(base+"/releases?per_page=100", "--paginate", "--slurp")
-			if err != nil {
-				return nil, fmt.Errorf("%s releases: %w", m.ID, err)
-			}
-			releases, err := publishedReleases(data)
-			if err != nil {
-				return nil, fmt.Errorf("%s releases: %w", m.ID, err)
-			}
-			data, err = api(base+"/tags?per_page=100", "--paginate", "--slurp")
-			if err != nil {
-				return nil, fmt.Errorf("%s tags: %w", m.ID, err)
-			}
-			tags, err := versionTags(data)
-			if err != nil {
-				return nil, fmt.Errorf("%s tags: %w", m.ID, err)
-			}
-			sources[m.ID] = source{Head: head, Releases: releases, Tags: tags}
+	for _, m := range repositories() {
+		base := "repos/TrogonEngine/" + m.ID
+		ref, err := api(base+"/git/ref/heads/main", "--jq", ".object.sha")
+		if err != nil {
+			return nil, fmt.Errorf("%s main: %w", m.ID, err)
 		}
+		head := strings.TrimSpace(string(ref))
+		if !validHead(head) {
+			return nil, fmt.Errorf("%s main: invalid commit SHA %q", m.ID, head)
+		}
+		data, err := api(base+"/releases?per_page=100", "--paginate", "--slurp")
+		if err != nil {
+			return nil, fmt.Errorf("%s releases: %w", m.ID, err)
+		}
+		releases, err := publishedReleases(data)
+		if err != nil {
+			return nil, fmt.Errorf("%s releases: %w", m.ID, err)
+		}
+		data, err = api(base+"/tags?per_page=100", "--paginate", "--slurp")
+		if err != nil {
+			return nil, fmt.Errorf("%s tags: %w", m.ID, err)
+		}
+		tags, err := versionTags(data)
+		if err != nil {
+			return nil, fmt.Errorf("%s tags: %w", m.ID, err)
+		}
+		sources[m.ID] = source{Head: head, Releases: releases, Tags: tags}
 	}
 	return json.Marshal(sources)
 }

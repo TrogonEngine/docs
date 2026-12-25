@@ -17,7 +17,7 @@ Open **Settings → Saving & recovery**. Autosave defaults to five minutes after
 
 ## Control updates and restarts
 
-In an [installed copy of Studio](https://github.com/TrogonEngine/editor/blob/main/docs/getting-started.md#install-studio-with-automatic-updates), open **Settings → Studio updates**. Source builds launched with `go run` skip automatic updates.
+In an [installed copy of Studio](https://github.com/TrogonEngine/trogon/blob/main/editor/docs/getting-started.md#install-studio-with-automatic-updates), open **Settings → Studio updates**. Source builds launched with `go run` skip automatic updates.
 
 - With **Automatic updates** enabled, Studio checks at startup and hourly by default. Choose 15 minutes to 24 hours between checks.
 - **Live reload** applies eligible color and scripted extension changes in the same window.
@@ -30,4 +30,4 @@ In an [installed copy of Studio](https://github.com/TrogonEngine/editor/blob/mai
 3. In **Review**, revert the dimension changes but keep the new profile. Choose **Apply**. The default window stays unchanged.
 4. From your project root, run `editor -project . -profile "Small window"`. Check the profile name in the settings footer.
 
-Commit `trogon.project.json` to [share the profile](https://github.com/TrogonEngine/editor/blob/main/docs/project-settings.md#save-and-compare-setups).
+Commit `trogon.project.json` to [share the profile](https://github.com/TrogonEngine/trogon/blob/main/editor/docs/project-settings.md#save-and-compare-setups).

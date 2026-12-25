@@ -51,6 +51,9 @@ func readPrevious(data, withdrawn []byte, sources map[string]source) error {
 					return fmt.Errorf("%s %s: invalid archived date", repo, v)
 				}
 			}
+			if n.From != "" && (n.From != "trogon" || !inSDK(repo)) {
+				return fmt.Errorf("%s %s: invalid archived repository", repo, v)
+			}
 			switch n.File {
 			case "", "CHANGELOG.md", "changelogs/" + v + ".md", "changelogs/" + strings.TrimPrefix(v, "v") + ".md":
 			default:

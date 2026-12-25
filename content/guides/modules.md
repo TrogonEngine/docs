@@ -4,87 +4,87 @@ Look up the first function or type to use in each module, with links to the full
 
 ## Add a dependency {#modules}
 
-[Find a module by feature](https://trogonengine.github.io/docs/modules/), then add it to the Go module that contains your game. For example, run `go get github.com/trogonengine/physics@latest` to install Physics. Check the [exceptions for platform libraries](#forks) before choosing a tag.
+[Find a module by feature](https://trogonengine.github.io/docs/modules/), then add the engine to the Go module that contains your game with `go get github.com/trogonengine/trogon@latest`. Each engine module is a folder of it, so Physics is `github.com/trogonengine/trogon/physics`. Check the [exceptions for platform libraries](#forks) before choosing a tag.
 
 ## Worlds and systems
 
 ### Core {#core}
 
-Start the app with `core.NewApp`. Create a world of entities with `world.New()` from [Core](https://github.com/TrogonEngine/core) and use `core/contracts` for types shared by plugins.
+Start the app with `core.NewApp`. Create a world of entities with `world.New()` from [Core](https://github.com/TrogonEngine/trogon/tree/main/core) and use `core/contracts` for types shared by plugins.
 
 ### Assets {#assets}
 
-Load sources with `bake.Open` in development and packs with `assets.OpenPakFile` in a release. [Assets](https://github.com/TrogonEngine/assets) stores each stable ID in a `.meta` file beside the source.
+Load sources with `bake.Open` in development and packs with `assets.OpenPakFile` in a release. [Assets](https://github.com/TrogonEngine/trogon/tree/main/assets) stores each stable ID in a `.meta` file beside the source.
 
 ### Diagnostics {#diagnostics}
 
-Use `diagnostics.New` to [measure frame times](https://github.com/TrogonEngine/diagnostics). Enable `Config.FlightTrace` for a Go execution trace.
+Use `diagnostics.New` to [measure frame times](https://github.com/TrogonEngine/trogon/tree/main/diagnostics). Enable `Config.FlightTrace` for a Go execution trace.
 
 ### Procedural {#procedural}
 
-Compile a [seeded graph](https://github.com/TrogonEngine/procedural) with `procedural.Compile` for a field or `procedural.CompileLayout` for points and instances.
+Compile a [seeded graph](https://github.com/TrogonEngine/trogon/tree/main/procedural) with `procedural.Compile` for a field or `procedural.CompileLayout` for points and instances.
 
 ### Worlds {#worlds}
 
-Generate terrain, roads and solvable interiors with `worlds.New`. Run `go run ./cmd/worlds -seed 42` in the [Worlds repository](https://github.com/TrogonEngine/worlds) to try a fixed seed.
+Generate terrain, roads and solvable interiors with `worlds.New`. Run `go run ./worlds/cmd/worlds -seed 42` in a [Trogon checkout](https://github.com/TrogonEngine/trogon/tree/main/worlds) to try a fixed seed.
 
 ## Motion and characters
 
 ### Physics {#physics}
 
-Simulate [rigid bodies, joints and colliders](https://github.com/TrogonEngine/physics) with `physics.New()` in 3D. Use `flat.Space` from `physics/flat` for 2D.
+Simulate [rigid bodies, joints and colliders](https://github.com/TrogonEngine/trogon/tree/main/physics) with `physics.New()` in 3D. Use `flat.Space` from `physics/flat` for 2D.
 
 ### Navigation {#navigation}
 
-Bake a [navigation grid](https://github.com/TrogonEngine/navigation) with `nav.Bake`, then call `Grid.Find`. Inspect `Path.Failure` if a route falls short.
+Bake a [navigation grid](https://github.com/TrogonEngine/trogon/tree/main/navigation) with `nav.Bake`, then call `Grid.Find`. Inspect `Path.Failure` if a route falls short.
 
 ### Animation {#animation}
 
-Build a [state machine](https://github.com/TrogonEngine/animation) with `anim.GraphSpec`. Use `retarget.Auto` to map common humanoid skeletons.
+Build a [state machine](https://github.com/TrogonEngine/trogon/tree/main/animation) with `anim.GraphSpec`. Use `retarget.Auto` to map common humanoid skeletons.
 
 ### Characters {#characters}
 
-Import parts with `characters.ImportGLTF` and combine them with `characters.Assemble`. [Characters](https://github.com/TrogonEngine/characters) also drives facial expressions and speech.
+Import parts with `characters.ImportGLTF` and combine them with `characters.Assemble`. [Characters](https://github.com/TrogonEngine/trogon/tree/main/characters) also drives facial expressions and speech.
 
 ### Effects {#effects}
 
-Choose a [particle effect](https://github.com/TrogonEngine/effects) with `effects.Preset` or vary one with `effects.Generate`. Use the same seed to reproduce it in a replay.
+Choose a [particle effect](https://github.com/TrogonEngine/trogon/tree/main/effects) with `effects.Preset` or vary one with `effects.Generate`. Use the same seed to reproduce it in a replay.
 
 ## Graphics, interfaces and sound
 
 ### Render {#render}
 
-Use `render/scenerender` with `render/window` to [draw the world](https://github.com/TrogonEngine/render). Use `render/scene2d` for sprites or `render/worldui` for a panel in the scene.
+Use `render/scenerender` with `render/window` to [draw the world](https://github.com/TrogonEngine/trogon/tree/main/render). Use `render/scene2d` for sprites or `render/worldui` for a panel in the scene.
 
 ### Text {#text}
 
-Use `text.Load` for [translations](https://github.com/TrogonEngine/text) and `shape.Shaper` to lay out glyphs. Supply a system font for CJK text.
+Use `text.Load` for [translations](https://github.com/TrogonEngine/trogon/tree/main/text) and `shape.Shaper` to lay out glyphs. Supply a system font for CJK text.
 
 ### Game UI {#gameui}
 
-Compile [HUDs and menus](https://github.com/TrogonEngine/gameui) with `gameui.Compile`. To author layouts in Studio, use [screen files](#ui).
+Compile [HUDs and menus](https://github.com/TrogonEngine/trogon/tree/main/gameui) with `gameui.Compile`. To author layouts in Studio, use [screen files](#ui).
 
 ### Mixer {#mixer}
 
-Create a [mixer](https://github.com/TrogonEngine/mixer) with `mixer.New`. Play through `mixer/gogpu` or use `mixer/null` offline.
+Create a [mixer](https://github.com/TrogonEngine/trogon/tree/main/mixer) with `mixer.New`. Play through `mixer/gogpu` or use `mixer/null` offline.
 
 ### Audio3D {#audio3d}
 
-Position mono sounds around a [listener](https://github.com/TrogonEngine/audio3d) with `Listener.Locate` and `audio3d.NewVoice`.
+Position mono sounds around a [listener](https://github.com/TrogonEngine/trogon/tree/main/audio3d) with `Listener.Locate` and `audio3d.NewVoice`.
 
 ## Authoring and testing
 
 ### Studio {#editor}
 
-Call `studio.Run` to start [the editor](https://github.com/TrogonEngine/editor) with your game’s plugins.
+Call `studio.Run` to start [the editor](https://github.com/TrogonEngine/trogon/tree/main/editor) with your game’s plugins.
 
 ### Agents {#agents}
 
-Use the [MCP bridge](https://github.com/TrogonEngine/agents) to connect an agent or [review a proposal](https://trogonengine.github.io/docs/guides/agents/) in Waterworks.
+Use the [MCP bridge](https://github.com/TrogonEngine/trogon/tree/main/agents) to connect an agent or [review a proposal](https://trogonengine.github.io/docs/guides/agents/) in Waterworks.
 
 ### Playtest {#playtest}
 
-Implement `playtest.Suite` to [run scenarios](https://github.com/TrogonEngine/playtest) and report the first failing step, tick and state hash.
+Implement `playtest.Suite` to [run scenarios](https://github.com/TrogonEngine/trogon/tree/main/playtest) and report the first failing step, tick and state hash.
 
 ## Platform libraries {#forks}
 

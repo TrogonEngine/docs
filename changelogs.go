@@ -30,6 +30,7 @@ type note struct {
 	Date     string `json:"date,omitempty"`
 	File     string `json:"file,omitempty"`
 	Revision string `json:"revision,omitempty"`
+	From     string `json:"from,omitempty"` // trogon, for a file read from its folder there
 	Body     string `json:"body"`
 	Release  string `json:"-"`
 	Tag      string `json:"-"`
@@ -182,7 +183,7 @@ func history(root fs.FS, src source) ([]*note, error) {
 	}
 	for _, n := range notes {
 		if n.File != "" {
-			n.Revision = src.Head
+			n.Revision, n.From = src.Head, src.from
 		}
 	}
 	// A trimmed changelog or deleted release must not turn an existing
@@ -206,6 +207,18 @@ func history(root fs.FS, src source) ([]*note, error) {
 		return strings.Compare(a.Version, b.Version)
 	})
 	return result, nil
+}
+
+// Source is the address of the note's file at the commit it was read from.
+func (n *note) Source(id string) string {
+	repo, file, revision := id, n.File, n.Revision
+	if n.From != "" {
+		repo, file = n.From, id+"/"+file
+	}
+	if revision == "" {
+		revision = "main"
+	}
+	return github + repo + "/blob/" + revision + "/" + file
 }
 
 // A fork can have hundreds of inherited notes newer in version order
@@ -253,7 +266,11 @@ func (l *library) archives(out string) ([]page, []found, error) {
 				if revision == "" {
 					revision = "main"
 				}
-				download := downloadBody(m.ID, file, revision, content)
+				source, from := m.ID, file
+				if n.From != "" {
+					source, from = n.From, m.ID+"/"+file
+				}
+				download := downloadBody(source, from, revision, content)
 				// Archived notes and GitHub releases can reference files
 				// no longer present on main.
 				if n.Archived || n.File == "" && n.Revision != "" {

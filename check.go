@@ -100,6 +100,6 @@ func missingSource(repos fs.FS, u *url.URL) bool {
 	if err != nil || !fs.ValidPath(file) {
 		return true
 	}
-	_, err = fs.Stat(repos, m[1]+"/"+file)
+	_, err = fs.Stat(repos, place(owner(m[1], file)))
 	return err != nil
 }

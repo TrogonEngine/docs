@@ -14,12 +14,21 @@ import (
 
 const github = "https://github.com/TrogonEngine/"
 
-// Doc is one Markdown file of a repository and its page on the website.
+// Doc is one Markdown file of a module and its page on the website.
 type Doc struct {
 	Repo, File string // physics, docs/joints.md
 	URL        string // physics/joints/
 	Nav        string // its name in the navigation
 	rendered
+}
+
+// Source and Folder are the addresses of the file and its module on GitHub.
+func (d *Doc) Source() string { return onSource(d.Repo, "blob", "main", d.File) }
+func (d *Doc) Folder() string {
+	if inSDK(d.Repo) {
+		return onSource(d.Repo, "tree", "main", "")
+	}
+	return github + d.Repo
 }
 
 // skipped are files for GitHub or for coding agents, not for readers.
@@ -39,8 +48,12 @@ func load(dir, base string, sources map[string]source) (*library, error) {
 	l := &library{dir: dir, base: base, docs: map[string]*Doc{}, byRepo: map[string][]*Doc{}, logs: map[string]*changelog{}, assets: map[string]bool{}}
 	for _, a := range allAreas() {
 		for _, m := range a.Modules {
-			root := os.DirFS(filepath.Join(dir, m.ID))
-			notes, err := history(root, sources[m.ID])
+			root := os.DirFS(filepath.Join(dir, filepath.FromSlash(place(m.ID, ""))))
+			src := sources[m.ID]
+			if inSDK(m.ID) {
+				src.from = "trogon"
+			}
+			notes, err := history(root, src)
 			if err != nil {
 				return nil, fmt.Errorf("%s: %w", m.ID, err)
 			}
@@ -55,6 +68,9 @@ func load(dir, base string, sources map[string]source) (*library, error) {
 					// The SDK workspace includes development logs and a template
 					// whose relative links only work after exporting the workspace.
 					if m.ID == "trogon" && (name == "workspace/original" || name == "workspace/plano-trogon" || name == "workspace/template") {
+						return fs.SkipDir
+					}
+					if m.ID == "trogon" && inSDK(name) { // a module with its own pages
 						return fs.SkipDir
 					}
 					if name != "." && strings.HasPrefix(d.Name(), ".") || d.Name() == "testdata" || d.Name() == "node_modules" {
@@ -80,7 +96,7 @@ func load(dir, base string, sources map[string]source) (*library, error) {
 		}
 	}
 	for key, d := range l.docs {
-		src, err := os.ReadFile(filepath.Join(dir, filepath.FromSlash(key)))
+		src, err := os.ReadFile(filepath.Join(dir, filepath.FromSlash(placeKey(key))))
 		if err != nil {
 			return nil, err
 		}
@@ -161,11 +177,12 @@ func (l *library) link(d *Doc, to string) string {
 		if u.Fragment != "" {
 			anchor = "#" + u.Fragment
 		}
+		repo, file = owner(repo, file)
 		if strings.HasPrefix(file, "../") { // another page of the repository, such as ../../issues
 			return to
 		}
 	}
-	file = strings.TrimSuffix(file, "/")
+	repo, file = owner(repo, strings.TrimSuffix(file, "/"))
 	if log := l.logs[repo]; log != nil {
 		if file == "CHANGELOG.md" && anchor == "" {
 			return l.base + "changelogs/" + repo + "/"
@@ -196,7 +213,7 @@ func (l *library) link(d *Doc, to string) string {
 	if !onlyKnown(repo) {
 		return to
 	}
-	info, err := os.Stat(filepath.Join(l.dir, repo, filepath.FromSlash(file)))
+	info, err := os.Stat(filepath.Join(l.dir, filepath.FromSlash(place(repo, file))))
 	if err == nil && !info.IsDir() && slices.Contains([]string{".png", ".jpg", ".jpeg", ".svg", ".webp", ".gif"}, path.Ext(file)) {
 		l.assets[repo+"/"+file] = true
 		return l.base + "files/" + repo + "/" + file
@@ -205,7 +222,7 @@ func (l *library) link(d *Doc, to string) string {
 	if err == nil && info.IsDir() {
 		kind = "tree"
 	}
-	return github + repo + "/" + kind + "/main/" + file + anchor
+	return onSource(repo, kind, "main", file) + anchor
 }
 
 func onlyKnown(repo string) bool {

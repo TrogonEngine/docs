@@ -22,7 +22,7 @@ Save this as `main.go` in the new `crate` directory.
 ## Run 30 ticks
 
 ```sh
-go get github.com/trogonengine/core@v0.1.0-alpha.4 github.com/trogonengine/physics@v0.1.0-alpha.4
+go get github.com/trogonengine/trogon@latest
 go mod tidy
 CGO_ENABLED=0 go run .
 ```
@@ -39,4 +39,4 @@ Change `range 30` to `range 15` and run it again. At a quarter of a second the c
 - Draw the world with [Render](https://trogonengine.github.io/docs/guides/modules/#render).
 - Read how [Waterworks](https://github.com/TrogonEngine/waterworks) separates game rules in `game/` from the window in `cmd/game` and the editor in `cmd/editor`.
 
-The crate uses Core and Physics directly. If you import the SDK instead, check its [go.mod](https://github.com/TrogonEngine/trogon/blob/main/go.mod) at the revision you use. Go ignores `replace` directives in dependencies, so any required replacements must appear in your application’s own `go.mod`.
+Core and Physics are folders of the Trogon module. Go compiles only the packages your program imports.

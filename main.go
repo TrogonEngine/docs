@@ -1,5 +1,5 @@
 // Command docs builds the Trogon website from this repository and from the
-// documentation of every other repository of the engine.
+// documentation in trogon, its forks and Waterworks.
 //
 //	go run . -sync                      # fetch the repositories and build
 //	go run . -serve localhost:8000      # build again and look at it
@@ -47,13 +47,12 @@ func main() {
 		if err = json.Unmarshal(data, &sources); err != nil {
 			log.Fatal(err)
 		}
-		for _, a := range allAreas() {
-			for _, m := range a.Modules {
-				if !validHead(sources[m.ID].Head) {
-					log.Fatalf("invalid or missing snapshot for %s", m.ID)
-				}
+		for _, m := range repositories() {
+			if !validHead(sources[m.ID].Head) {
+				log.Fatalf("invalid or missing snapshot for %s", m.ID)
 			}
 		}
+		addFolders(sources)
 	}
 	if *previous != "" {
 		if sources == nil {
@@ -100,6 +99,18 @@ func main() {
 	if *serve != "" {
 		fmt.Println("http://" + *serve + *base)
 		log.Fatal(http.ListenAndServe(*serve, http.StripPrefix(strings.TrimSuffix(*base, "/"), http.FileServer(http.Dir(*out)))))
+	}
+}
+
+// addFolders gives the modules inside trogon its commit. Trogon's releases and
+// tags are not theirs: versions from before the move come from the archive.
+func addFolders(sources map[string]source) {
+	for _, a := range areas {
+		for _, m := range a.Modules {
+			if inSDK(m.ID) {
+				sources[m.ID] = source{Head: sources["trogon"].Head}
+			}
+		}
 	}
 }
 
@@ -206,7 +217,7 @@ func build(out, repos, base string, sources map[string]source) (int, error) {
 	index = append(index, versions...)
 	for key := range lib.assets {
 		to := filepath.Join(out, "files", filepath.FromSlash(key))
-		b, err := os.ReadFile(filepath.Join(repos, filepath.FromSlash(key)))
+		b, err := os.ReadFile(filepath.Join(repos, filepath.FromSlash(placeKey(key))))
 		if err != nil {
 			return 0, err
 		}

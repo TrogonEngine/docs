@@ -7,8 +7,8 @@ Move a marker, try a change in Play and save your scene.
 Use a desktop with Git and Go 1.27.1. On Linux, Studio needs a Vulkan driver and an X11 or Wayland session. Run these commands in a Unix shell.
 
 ```sh
-git clone https://github.com/TrogonEngine/editor.git
-cd editor
+git clone https://github.com/TrogonEngine/trogon.git
+cd trogon/editor
 CGO_ENABLED=0 go run ./cmd/studio
 ```
 

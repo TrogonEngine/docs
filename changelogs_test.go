@@ -68,7 +68,7 @@ func TestChangelogs(t *testing.T) {
 	if strings.Contains(read(t, out, "changelogs/physics/v1.2.3/index.html"), "onerror=") {
 		t.Error("release enabled raw HTML")
 	}
-	if err := write(filepath.Join(dir, "core", "changelogs", "v1.1.0.md"), []byte("Next.")); err != nil {
+	if err := write(filepath.Join(dir, "trogon", "core", "changelogs", "v1.1.0.md"), []byte("Next.")); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := build(out, dir, "/preview/", sources); err != nil {
@@ -93,7 +93,7 @@ func TestSyncRefusesNonRepository(t *testing.T) {
 	if err := write(filepath.Join(dir, "README.md"), []byte("user file")); err != nil {
 		t.Fatal(err)
 	}
-	if err := fetchOne(dir, "core", ""); err == nil {
+	if err := fetchOne(dir, "canvas", ""); err == nil {
 		t.Fatal("initialized an existing directory")
 	}
 	if read(t, dir, "README.md") != "user file" {

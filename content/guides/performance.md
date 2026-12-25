@@ -8,8 +8,7 @@ Use Go 1.27.1 in an empty directory outside any Go workspace.
 
 ```sh
 go mod init example.com/hitch
-go get github.com/trogonengine/core@v0.1.0-alpha.4
-go get github.com/trogonengine/diagnostics@v0.1.0-alpha.2
+go get github.com/trogonengine/trogon@latest
 ```
 
 ## Delay one update
@@ -23,8 +22,8 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/trogonengine/core"
-	"github.com/trogonengine/diagnostics"
+	"github.com/trogonengine/trogon/core"
+	"github.com/trogonengine/trogon/diagnostics"
 )
 
 func main() {
@@ -68,6 +67,6 @@ Change `core.Update` to `core.Render` and run again. The delay moves to the draw
 
 ## Find a missing frame
 
-Four calls produce three rows because [Diagnostics](https://github.com/TrogonEngine/diagnostics/blob/main/collect.go) finishes each measurement when the next update begins. Run one more frame to capture the last measurement.
+Four calls produce three rows because [Diagnostics](https://github.com/TrogonEngine/trogon/blob/main/diagnostics/collect.go) finishes each measurement when the next update begins. Run one more frame to capture the last measurement.
 
-If a long [frame period](https://github.com/TrogonEngine/core/blob/main/contracts/perf/perf.go) has no hitch flag, check the gap between updates. The threshold applies to `Update + Draw`, which excludes time spent waiting between frames.
+If a long [frame period](https://github.com/TrogonEngine/trogon/blob/main/core/contracts/perf/perf.go) has no hitch flag, check the gap between updates. The threshold applies to `Update + Draw`, which excludes time spent waiting between frames.

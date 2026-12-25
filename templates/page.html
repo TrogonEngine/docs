@@ -78,8 +78,8 @@
 {{if eq .Path "faq/"}}</div>{{end}}
 {{if .Doc}}
 <nav class="source" aria-label="Page resources">
-<a href="https://github.com/TrogonEngine/{{.Doc.Repo}}">Repository</a>
-<a href="https://github.com/TrogonEngine/{{.Doc.Repo}}/blob/main/{{.Doc.File}}">Page source</a>
+<a href="{{.Doc.Folder}}">Repository</a>
+<a href="{{.Doc.Source}}">Page source</a>
 {{if .Log}}<a href="{{.Base}}changelogs/{{.Module.ID}}/">{{.Module.Name}} changelog</a>{{end}}
 </nav>
 {{else}}

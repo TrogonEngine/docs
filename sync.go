@@ -15,20 +15,18 @@ func fetch(dir string, sources map[string]source) error {
 	var mu sync.Mutex
 	var first error
 	slots := make(chan struct{}, 6)
-	for _, a := range allAreas() {
-		for _, m := range a.Modules {
-			wg.Go(func() {
-				slots <- struct{}{}
-				defer func() { <-slots }()
-				if err := fetchOne(filepath.Join(dir, m.ID), m.ID, sources[m.ID].Head); err != nil {
-					mu.Lock()
-					defer mu.Unlock()
-					if first == nil {
-						first = err
-					}
+	for _, m := range repositories() {
+		wg.Go(func() {
+			slots <- struct{}{}
+			defer func() { <-slots }()
+			if err := fetchOne(filepath.Join(dir, m.ID), m.ID, sources[m.ID].Head); err != nil {
+				mu.Lock()
+				defer mu.Unlock()
+				if first == nil {
+					first = err
 				}
-			})
-		}
+			}
+		})
 	}
 	wg.Wait()
 	return first
