@@ -16,4 +16,4 @@ See where the SDK builds and which configurations have run a game or a rendering
 
 Use [the CPU renderer](https://trogonengine.github.io/docs/tutorials/headless/) for an image or [playtest](https://trogonengine.github.io/docs/tutorials/replay/) for game rules. Neither needs a window.
 
-Check the [platform test results](https://github.com/TrogonEngine/trogon/blob/main/docs/platforms.md) and [known Waterworks issues](https://github.com/TrogonEngine/waterworks/blob/main/docs/release/known-issues.md) before choosing a release target.
+Check the [platform test results](https://github.com/TrogonEngine/trogon/blob/main/docs/guides/platforms.md) and [known Waterworks issues](https://github.com/TrogonEngine/waterworks/blob/main/docs/release/known-issues.md) before choosing a release target.

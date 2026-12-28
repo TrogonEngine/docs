@@ -26,7 +26,7 @@ Compile a [seeded graph](https://github.com/TrogonEngine/trogon/tree/main/proced
 
 ### Worlds {#worlds}
 
-Generate terrain, roads and solvable interiors with `worlds.New`. Run `go run ./worlds/cmd/worlds -seed 42` in a [Trogon checkout](https://github.com/TrogonEngine/trogon/tree/main/worlds) to try a fixed seed.
+Generate terrain, roads and solvable interiors with `worlds.New`. Run `go run ./cmd/worlds -seed 42` in a [Trogon checkout](https://github.com/TrogonEngine/trogon/tree/main/worlds) to try a fixed seed.
 
 ## Motion and characters
 
@@ -70,7 +70,7 @@ Create a [mixer](https://github.com/TrogonEngine/trogon/tree/main/mixer) with `m
 
 ### Audio3D {#audio3d}
 
-Position mono sounds around a [listener](https://github.com/TrogonEngine/trogon/tree/main/audio3d) with `Listener.Locate` and `audio3d.NewVoice`.
+Position mono sounds around a [listener](https://github.com/TrogonEngine/trogon/tree/main/mixer/audio3d) with `Listener.Locate` and `audio3d.NewVoice`.
 
 ## Authoring and testing
 

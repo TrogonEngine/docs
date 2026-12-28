@@ -93,7 +93,7 @@ func repositories() []Module {
 // place finds a file of a module: core/docs/api.md is trogon/core/docs/api.md.
 func place(id, file string) string {
 	if inSDK(id) {
-		return path.Join("trogon", id, file)
+		return path.Join("trogon", folder(id), file)
 	}
 	return path.Join(id, file)
 }
@@ -108,12 +108,23 @@ func placeKey(key string) string {
 // leaves a module's folder for another part of trogon.
 func owner(id, file string) (string, string) {
 	if strings.HasPrefix(file, "../") && inSDK(id) {
-		id, file = "trogon", path.Join(id, file)
+		id, file = "trogon", path.Join(folder(id), file)
 	}
-	if first, rest, _ := strings.Cut(file, "/"); id == "trogon" && inSDK(first) {
+	if id != "trogon" && id != "mixer" {
+		return id, file
+	}
+	inner := file
+	if id == "trogon" {
+		first, rest, _ := strings.Cut(file, "/")
+		if !inSDK(first) {
+			return id, current(file)
+		}
+		id, inner = first, rest
+	}
+	if first, rest, _ := strings.Cut(inner, "/"); id == "mixer" && first == "audio3d" {
 		return first, rest
 	}
-	return id, file
+	return id, inner
 }
 
 // onSource is the address of a file on GitHub. Notes from before the modules

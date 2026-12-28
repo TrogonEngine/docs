@@ -45,6 +45,7 @@ type library struct {
 
 // load finds and renders every document below dir.
 func load(dir, base string, sources map[string]source) (*library, error) {
+	readLayout(dir)
 	l := &library{dir: dir, base: base, docs: map[string]*Doc{}, byRepo: map[string][]*Doc{}, logs: map[string]*changelog{}, assets: map[string]bool{}}
 	for _, a := range allAreas() {
 		for _, m := range a.Modules {
@@ -70,7 +71,7 @@ func load(dir, base string, sources map[string]source) (*library, error) {
 					if m.ID == "trogon" && (name == "workspace/original" || name == "workspace/plano-trogon" || name == "workspace/template") {
 						return fs.SkipDir
 					}
-					if m.ID == "trogon" && inSDK(name) { // a module with its own pages
+					if m.ID == "trogon" && inSDK(name) || m.ID == "mixer" && name == "audio3d" { // a module with its own pages
 						return fs.SkipDir
 					}
 					if name != "." && strings.HasPrefix(d.Name(), ".") || d.Name() == "testdata" || d.Name() == "node_modules" {
@@ -127,9 +128,16 @@ func load(dir, base string, sources map[string]source) (*library, error) {
 
 // address is the page of a file: docs/joints.md of physics is physics/joints/.
 func address(repo, file string) string {
-	// The SDK has both a demo collection and docs/getting-started.md.
-	if repo == "trogon" && file == "GETTING_STARTED.md" {
+	// The demos have an address of their own in both layouts of trogon.
+	if repo == "trogon" && (file == "GETTING_STARTED.md" || file == "examples/README.md") {
 		return "trogon/demos/"
+	}
+	if repo == "trogon" {
+		for _, dir := range []string{"docs/guides/", "docs/plans/"} {
+			if rest, ok := strings.CutPrefix(file, dir); ok {
+				file = "docs/" + rest
+			}
+		}
 	}
 	p := strings.TrimSuffix(file, ".md")
 	p = strings.TrimSuffix(strings.TrimSuffix(p, "README"), "/")
