@@ -400,7 +400,7 @@ const look = () => {
       const version = t.slice(1);
       if (!words.some((w) => version.startsWith(w) || w.length > 1 && (t.startsWith(w) || t.includes("-" + w)))) return;
       // Preserve the index's newest-first order on ties, even for v0.1.10
-      // versus v0.1.9. Prefer exact tags and the requested repo (UI vs Game UI).
+      // versus v0.1.9. Prefer exact tags and the requested repo (UI vs Studio).
       const exact = words.includes(t) || words.includes(version);
       found.push({ title, sub, url, score: (exact ? 85 : 55) + (words.includes(repo) ? 10 : 0) });
       return;

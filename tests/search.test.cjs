@@ -76,7 +76,7 @@ test("suggestions, task searches and version lookup", async (t) => {
   assert.ok(physics.includes("changelogs/physics/"));
   assert.ok(physics.some((link) => link.startsWith("physics/getting-started/#")));
   assert.ok(!physics.some((link) => link.startsWith("changelogs/physics/v")));
-  assert.equal((await search("gameui"))[0], "gameui/");
+  assert.equal((await search("audio3d"))[0], "audio3d/");
   assert.equal((await search("editor"))[0], "editor/");
   assert.equal((await search("editor versions"))[0], "changelogs/editor/");
   assert.equal((await search("ui versions"))[0], "changelogs/ui/");

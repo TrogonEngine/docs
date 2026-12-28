@@ -72,7 +72,7 @@ Studio updates leave your game’s Go dependencies unchanged. Run `go list -m al
 
 ### Can I upgrade one module on its own? {#can-i-upgrade-one-module-before-the-next-sdk-release}
 
-No. The engine modules are folders of Trogon and share [one version](https://github.com/TrogonEngine/trogon/blob/main/docs/versions.md). Run `go get github.com/trogonengine/trogon@latest` in your game, review changes to `go.mod` and `go.sum`, then rerun your scenarios.
+No. The engine modules are folders of Trogon and share [one version](https://github.com/TrogonEngine/trogon/blob/main/docs/guides/versions.md). Run `go get github.com/trogonengine/trogon@latest` in your game, review changes to `go.mod` and `go.sum`, then rerun your scenarios.
 
 ## Testing and packaging
 

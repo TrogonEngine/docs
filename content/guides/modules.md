@@ -26,7 +26,7 @@ Compile a [seeded graph](https://github.com/TrogonEngine/trogon/tree/main/proced
 
 ### Worlds {#worlds}
 
-Generate terrain, roads and solvable interiors with `worlds.New`. Run `go run ./worlds/cmd/worlds -seed 42` in a [Trogon checkout](https://github.com/TrogonEngine/trogon/tree/main/worlds) to try a fixed seed.
+Generate terrain, roads and solvable interiors with `worlds.New`. Run `go run ./cmd/worlds -seed 42` in a [Trogon checkout](https://github.com/TrogonEngine/trogon/tree/main/worlds) to try a fixed seed.
 
 ## Motion and characters
 
@@ -60,17 +60,13 @@ Use `render/scenerender` with `render/window` to [draw the world](https://github
 
 Use `text.Load` for [translations](https://github.com/TrogonEngine/trogon/tree/main/text) and `shape.Shaper` to lay out glyphs. Supply a system font for CJK text.
 
-### Game UI {#gameui}
-
-Compile [HUDs and menus](https://github.com/TrogonEngine/trogon/tree/main/gameui) with `gameui.Compile`. To author layouts in Studio, use [screen files](#ui).
-
 ### Mixer {#mixer}
 
 Create a [mixer](https://github.com/TrogonEngine/trogon/tree/main/mixer) with `mixer.New`. Play through `mixer/gogpu` or use `mixer/null` offline.
 
 ### Audio3D {#audio3d}
 
-Position mono sounds around a [listener](https://github.com/TrogonEngine/trogon/tree/main/audio3d) with `Listener.Locate` and `audio3d.NewVoice`.
+Position mono sounds around a [listener](https://github.com/TrogonEngine/trogon/tree/main/mixer/audio3d) with `Listener.Locate` and `audio3d.NewVoice`.
 
 ## Authoring and testing
 
