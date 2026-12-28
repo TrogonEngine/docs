@@ -60,10 +60,6 @@ Use `render/scenerender` with `render/window` to [draw the world](https://github
 
 Use `text.Load` for [translations](https://github.com/TrogonEngine/trogon/tree/main/text) and `shape.Shaper` to lay out glyphs. Supply a system font for CJK text.
 
-### Game UI {#gameui}
-
-Compile [HUDs and menus](https://github.com/TrogonEngine/trogon/tree/main/gameui) with `gameui.Compile`. To author layouts in Studio, use [screen files](#ui).
-
 ### Mixer {#mixer}
 
 Create a [mixer](https://github.com/TrogonEngine/trogon/tree/main/mixer) with `mixer.New`. Play through `mixer/gogpu` or use `mixer/null` offline.

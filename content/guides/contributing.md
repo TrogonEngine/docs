@@ -32,6 +32,6 @@ The [roadmap](https://github.com/TrogonEngine/trogon/blob/main/docs/plans/roadma
 
 ## Licenses {#licenses}
 
-The forks, Audio3D, Characters, Game UI, Procedural and Worlds are MIT. The other modules, the SDK and Waterworks have no license yet, so ask before you reuse their code.
+The forks, Audio3D, Characters, Procedural and Worlds are MIT. The other modules, the SDK and Waterworks have no license yet, so ask before you reuse their code.
 
 The fonts are under the SIL Open Font License. The trogon illustration was made with OpenAI Imagegen.

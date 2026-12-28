@@ -38,7 +38,6 @@ var areas = []Area{
 	{"picture", "Graphics and interfaces", []Module{
 		{"render", "Render", "The 3D and 2D renderer"},
 		{"text", "Text", "Translation, layout in any direction, fonts"},
-		{"gameui", "Game UI", "HUD and menu layout for games without a window"},
 	}},
 	{"sound", "Sound", []Module{
 		{"mixer", "Mixer", "Voices, buses, effects, reverb and streaming"},
