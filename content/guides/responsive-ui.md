@@ -36,4 +36,4 @@ To use this pattern, choose **Add → Auto layout → Relative**. Give the conta
 
 In the example, select **waypoint** and open **Spacing**. The panel’s `margin` leaves room outside. Its `padding` reserves room inside the fixed dimensions. Enter `12, 6` for 12 points horizontally and 6 vertically. Four values run left, top, right, bottom.
 
-For the same behavior in a game, [pass the window to the UI](https://github.com/TrogonEngine/trogon/blob/main/ui/docs/SCREENS.md#display-scale).
+For the same behavior in a game, [pass the window to the UI](https://github.com/TrogonEngine/trogon/blob/main/presentation/ui/docs/SCREENS.md#display-scale).

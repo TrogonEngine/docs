@@ -15,9 +15,56 @@ import (
 // layout work with both, and pages keep their addresses.
 var tidied = true
 
+// The public module IDs are independent of SDK directories. The same
+// checkout may be used for a release snapshot or the development tree.
+var grouped bool
+
+var areaPaths = map[string]string{
+	"agents":      "authoring/agents",
+	"ai":          "simulation/ai",
+	"animation":   "actors/animation",
+	"assets":      "content/assets",
+	"audio":       "audio/drivers",
+	"audio3d":     "audio/audio3d",
+	"characters":  "actors/characters",
+	"core":        "foundation/core",
+	"diagnostics": "foundation/diagnostics",
+	"editor":      "authoring/editor",
+	"effects":     "graphics/effects",
+	"headless":    "testing/headless",
+	"mixer":       "audio/mixer",
+	"mods":        "content/mods",
+	"motion":      "presentation/motion",
+	"navigation":  "simulation/navigation",
+	"netcode":     "network/netcode",
+	"physics":     "simulation/physics",
+	"playtest":    "testing/playtest",
+	"plugin":      "content/plugin",
+	"posegraph":   "actors/posegraph",
+	"procedural":  "environment/procedural",
+	"render":      "graphics/render",
+	"scene3d":     "graphics/scene3d",
+	"steam":       "network/steam",
+	"text":        "presentation/text",
+	"trogontest":  "testing/trogontest",
+	"ui":          "presentation/ui",
+	"worlds":      "environment/worlds",
+}
+
+func areaModule(dir string) string {
+	for id, base := range areaPaths {
+		if base == dir {
+			return id
+		}
+	}
+	return ""
+}
+
 func readLayout(dir string) {
 	_, err := os.Stat(filepath.Join(dir, "trogon", "audio3d"))
 	tidied = err != nil
+	_, err = os.Stat(filepath.Join(dir, "trogon", "foundation", "core"))
+	grouped = err == nil
 }
 
 // movedDocs are the documents of trogon/docs by their new folder.
@@ -30,6 +77,9 @@ var movedDocs = map[string]string{
 
 // folder is where trogon has the files of one of its modules.
 func folder(id string) string {
+	if grouped && areaPaths[id] != "" {
+		return areaPaths[id]
+	}
 	if id == "audio" {
 		return "mixer/drivers"
 	}

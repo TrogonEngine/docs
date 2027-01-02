@@ -71,7 +71,12 @@ func load(dir, base string, sources map[string]source) (*library, error) {
 					if m.ID == "trogon" && (name == "workspace/original" || name == "workspace/plano-trogon" || name == "workspace/template") {
 						return fs.SkipDir
 					}
-					if m.ID == "trogon" && inSDK(name) || m.ID == "mixer" && (name == "audio3d" || name == "drivers") { // a module with its own pages
+					// Index a subsystem under its own module only. In the grouped
+					// layout audio/ contains three siblings, including the mixer.
+					if grouped && m.ID == "trogon" && areaModule(name) != "" {
+						return fs.SkipDir
+					}
+					if !grouped && (m.ID == "trogon" && inSDK(name) || m.ID == "mixer" && (name == "audio3d" || name == "drivers")) {
 						return fs.SkipDir
 					}
 					if name != "." && strings.HasPrefix(d.Name(), ".") || d.Name() == "testdata" || d.Name() == "node_modules" {
@@ -128,6 +133,12 @@ func load(dir, base string, sources map[string]source) (*library, error) {
 
 // address is the page of a file: docs/joints.md of physics is physics/joints/.
 func address(repo, file string) string {
+	// A feature folder inside a subsystem does not change published URLs.
+	first, rest, _ := strings.Cut(file, "/")
+	switch repo + "/" + first {
+	case "mods/gameplay", "netcode/transport", "netcode/services", "render/lighting", "render/media", "render/resources":
+		file = rest
+	}
 	if previous := previousFiles[repo+"/"+file]; previous != "" {
 		file = previous
 	}

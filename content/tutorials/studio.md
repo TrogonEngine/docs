@@ -8,7 +8,7 @@ Use a desktop with Git and Go 1.27.1. On Linux, Studio needs a Vulkan driver and
 
 ```sh
 git clone https://github.com/TrogonEngine/trogon.git
-cd trogon/editor
+cd trogon/authoring/editor
 CGO_ENABLED=0 go run ./cmd/studio
 ```
 

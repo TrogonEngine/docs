@@ -101,7 +101,7 @@ func repositories() []Module {
 	return out
 }
 
-// place finds a file of a module: core/docs/api.md is trogon/core/docs/api.md.
+// place maps a website module and file to a checkout-relative path.
 func place(id, file string) string {
 	if inSDK(id) {
 		return path.Join("trogon", folder(id), file)
@@ -127,6 +127,10 @@ func owner(id, file string) (string, string) {
 	inner := file
 	if id == "trogon" {
 		first, rest, _ := strings.Cut(file, "/")
+		second, leaf, _ := strings.Cut(rest, "/")
+		if module := areaModule(first + "/" + second); module != "" {
+			return module, leaf
+		}
 		if !inSDK(first) {
 			return id, current(file)
 		}

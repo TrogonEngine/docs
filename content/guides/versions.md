@@ -22,6 +22,6 @@ Check for changes to other dependencies too. Some [platform libraries](https://t
 
 Run your tests and [replay your scenarios](https://trogonengine.github.io/docs/tutorials/replay/). If a state hash changed, inspect the first changed tick before accepting the new baseline.
 
-If your game still imports the separate modules, such as `github.com/trogonengine/core`, change those paths to `github.com/trogonengine/trogon/core` and run `go mod tidy`.
+If your game still imports the separate modules, such as `github.com/trogonengine/core`, change those paths to `github.com/trogonengine/trogon/foundation/core` and run `go mod tidy`.
 
 Trogon adopts a new version of a fork only after its tests and the Waterworks routes pass. See the [release policy](https://github.com/TrogonEngine/trogon/blob/main/docs/guides/versions.md) or [configure updates for Studio](https://trogonengine.github.io/docs/guides/studio-settings/).
