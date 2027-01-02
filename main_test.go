@@ -62,6 +62,14 @@ func TestOwnPages(t *testing.T) {
 	}
 	for _, a := range areas {
 		for _, m := range a.Modules {
+			// The original #headless bookmark belongs to the rendering
+			// tutorial. The package guide has its own local heading.
+			if m.ID == "headless" {
+				if !strings.Contains(guide, `id="headless" href="/docs/tutorials/headless/#headless"`) || !strings.Contains(read(t, out, "guides/modules/index.html"), `id="headless"`) {
+					t.Error("missing headless tutorial bookmark or package heading")
+				}
+				continue
+			}
 			if !strings.Contains(guide, ` id="`+m.ID+`" href="/docs/guides/modules/#`+m.ID+`"`) {
 				t.Errorf("the guide has no section for %s", m.ID)
 			}

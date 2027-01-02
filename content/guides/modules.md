@@ -28,6 +28,14 @@ Compile a [seeded graph](https://github.com/TrogonEngine/trogon/tree/main/proced
 
 Generate terrain, roads and solvable interiors with `worlds.New`. Run `go run ./cmd/worlds -seed 42` in a [Trogon checkout](https://github.com/TrogonEngine/trogon/tree/main/worlds) to try a fixed seed.
 
+### Mods {#mods}
+
+Use `mods/manager` to discover and load data packs. The game controls which records and handlers it exposes. [Mods guide](https://github.com/TrogonEngine/trogon/blob/main/mods/GUIDE.md)
+
+### Process plugins {#plugin}
+
+Register `plugin.Process` to run a service in a child process. [Process plugins guide](https://github.com/TrogonEngine/trogon/blob/main/plugin/GUIDE.md)
+
 ## Motion and characters
 
 ### Physics {#physics}
@@ -38,6 +46,10 @@ Simulate [rigid bodies, joints and colliders](https://github.com/TrogonEngine/tr
 
 Bake a [navigation grid](https://github.com/TrogonEngine/trogon/tree/main/navigation) with `nav.Bake`, then call `Grid.Find`. Inspect `Path.Failure` if a route falls short.
 
+### AI {#ai}
+
+Register actions and conditions in `behave.NewLibrary` and run the behavior tree once per tick. [AI guide](https://github.com/TrogonEngine/trogon/blob/main/ai/GUIDE.md)
+
 ### Animation {#animation}
 
 Build a [state machine](https://github.com/TrogonEngine/trogon/tree/main/animation) with `anim.GraphSpec`. Use `retarget.Auto` to map common humanoid skeletons.
@@ -45,6 +57,10 @@ Build a [state machine](https://github.com/TrogonEngine/trogon/tree/main/animati
 ### Characters {#characters}
 
 Import parts with `characters.ImportGLTF` and combine them with `characters.Assemble`. [Characters](https://github.com/TrogonEngine/trogon/tree/main/characters) also drives facial expressions and speech.
+
+### Posegraph {#posegraph}
+
+Use `posegraph.Compile` to prepare a shared pose table for characters that use the same rig. [Posegraph guide](https://github.com/TrogonEngine/trogon/blob/main/posegraph/GUIDE.md)
 
 ### Effects {#effects}
 
@@ -56,6 +72,18 @@ Choose a [particle effect](https://github.com/TrogonEngine/trogon/tree/main/effe
 
 Use `render/scenerender` with `render/window` to [draw the world](https://github.com/TrogonEngine/trogon/tree/main/render). Use `render/scene2d` for sprites or `render/worldui` for a panel in the scene.
 
+### Scene3D {#scene3d}
+
+Create a scene with `scene3d.New`. Run `go run ./examples/viewer` from the SDK root to see a complete scene. [Scene3D guide](https://github.com/TrogonEngine/trogon/blob/main/scene3d/GUIDE.md)
+
+### Motion {#motion}
+
+Compile a `motion.Document` for a title card or overlay, then create a player for each clock. [Motion guide](https://github.com/TrogonEngine/trogon/blob/main/motion/GUIDE.md)
+
+### UI {#ui}
+
+Build widgets or load [screen files](https://github.com/TrogonEngine/trogon/blob/main/ui/docs/SCREENS.md) from the SDK. Run `go run ./cmd/uiscreen docs` in the SDK checkout to see the widget reference.
+
 ### Text {#text}
 
 Use `text.Load` for [translations](https://github.com/TrogonEngine/trogon/tree/main/text) and `shape.Shaper` to lay out glyphs. Supply a system font for CJK text.
@@ -63,6 +91,10 @@ Use `text.Load` for [translations](https://github.com/TrogonEngine/trogon/tree/m
 ### Mixer {#mixer}
 
 Create a [mixer](https://github.com/TrogonEngine/trogon/tree/main/mixer) with `mixer.New`. Play through `mixer/gogpu` or use `mixer/null` offline.
+
+### Audio {#audio}
+
+Use the [device drivers](https://github.com/TrogonEngine/trogon/tree/main/mixer/drivers) for PCM playback and capture. The package name is `audio`.
 
 ### Audio3D {#audio3d}
 
@@ -81,6 +113,24 @@ Use the [MCP bridge](https://github.com/TrogonEngine/trogon/tree/main/agents) to
 ### Playtest {#playtest}
 
 Implement `playtest.Suite` to [run scenarios](https://github.com/TrogonEngine/trogon/tree/main/playtest) and report the first failing step, tick and state hash.
+
+### Headless
+
+Run `go run ./cmd/headless -backend software -out frame.png` from the SDK root to capture a frame without a window. [Headless guide](https://github.com/TrogonEngine/trogon/blob/main/headless/GUIDE.md)
+
+### Trogon test helpers {#trogontest}
+
+Use `trogontest.FrameUntil` to wait for asynchronous work in a test. [Trogon test helpers guide](https://github.com/TrogonEngine/trogon/blob/main/trogontest/GUIDE.md)
+
+## Networking and services
+
+### Netcode {#netcode}
+
+Use `netcode.NewNetwork` to test command delivery against repeatable packet loss and delays. [Netcode guide](https://github.com/TrogonEngine/trogon/blob/main/netcode/GUIDE.md)
+
+### Steam {#steam}
+
+Call `steam.Open` to connect an optional Steam client. Review the platform requirements before shipping. [Steam guide](https://github.com/TrogonEngine/trogon/blob/main/steam/GUIDE.md)
 
 ## Platform libraries {#forks}
 
@@ -103,14 +153,6 @@ Compiles WGSL to SPIR-V, MSL, HLSL, GLSL and experimental DXIL. Package `naga`. 
 ### Canvas {#canvas}
 
 Draws shapes, paths, text and SVG in 2D. Package `gg`. Fork of [gogpu/gg](https://github.com/gogpu/gg). [Documentation](https://github.com/TrogonEngine/canvas)
-
-### UI {#ui}
-
-Desktop widgets and [screen files](https://github.com/TrogonEngine/ui/blob/main/docs/SCREENS.md). These text layouts reload on save and open in a visual editor. Fork of [gogpu/ui](https://github.com/gogpu/ui). [Documentation](https://github.com/TrogonEngine/ui)
-
-### Audio {#audio}
-
-Sound devices on Windows, macOS, Linux, Android and the browser. Fork of [gogpu/audio](https://github.com/gogpu/audio). [Documentation](https://github.com/TrogonEngine/audio)
 
 ### goffi {#goffi}
 
