@@ -135,7 +135,7 @@ func TestGroupedSDK(t *testing.T) {
 	}
 	for file, want := range map[string]string{
 		"audio/drivers": "audio/", "audio/audio3d/README.md": "audio3d/", "audio/mixer/README.md": "mixer/",
-		"authoring/editor/GUIDE.md": "editor/getting-started/", "graphics/render/media/film": "render/film/",
+		"tools/editor/GUIDE.md": "editor/getting-started/", "graphics/render/media/film": "render/film/",
 		"content/mods/gameplay/quests/README.md": "mods/quests/", "network/netcode/services/lobby": "netcode/lobby/",
 	} {
 		if got := lib.link(nil, github+"trogon/blob/main/"+file); got != "/docs/"+want {

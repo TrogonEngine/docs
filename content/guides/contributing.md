@@ -23,7 +23,7 @@ The forks have their own repositories. To test the engine against your local cop
 cd ..
 git clone https://github.com/TrogonEngine/canvas.git
 go work init ./trogon ./canvas
-(cd trogon && CGO_ENABLED=0 go test -short ./authoring/editor/...)
+(cd trogon && CGO_ENABLED=0 go test -short ./tools/editor/...)
 ```
 
 Before opening a pull request, run each repository against its published dependencies with `GOWORK=off`. A workspace can hide a missing requirement. Merge the fork first, then update its version in Trogon's `go.mod`. See [Working with the modules](https://github.com/TrogonEngine/trogon/blob/main/docs/guides/modules.md).

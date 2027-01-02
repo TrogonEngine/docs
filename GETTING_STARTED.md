@@ -40,7 +40,7 @@ Use the original render size when encoding WebP files for [static/img](static/im
 | Example | Source |
 | --- | --- |
 | Canopy Flight | [Forest](https://github.com/TrogonEngine/canopy-flight/blob/25bb6d05cb9d786d111b7c125553f756af07453d/media/rays.png) and [coastal profile](https://github.com/TrogonEngine/canopy-flight/blob/25bb6d05cb9d786d111b7c125553f756af07453d/media/profile.png) |
-| Expedition | From UI, run `go run ./cmd/uiscreen draw -size 1120x630 -scale 2 -o expedition.png ../authoring/editor/examples/minimal/screens/lists.screen` with Studio checked out alongside UI as `editor`. |
+| Expedition | From UI, run `go run ./cmd/uiscreen draw -size 1120x630 -scale 2 -o expedition.png ../tools/editor/examples/minimal/screens/lists.screen` with Studio checked out alongside UI as `editor`. |
 | Waterworks | From Waterworks, run `go run ./cmd/headless -route testdata/captures/lectern.json -width 3840 -height 2160 -out waterworks.png`. |
 | Colored lights | Follow [the CPU example](content/tutorials/headless.md) and encode the PNG as lossless WebP. |
 | Field guide and Moon Bay | From UI, use the Expedition command with `trail.screen` at logical sizes `1280x720`, `853x480` and `640x360`, or `waypoint.screen` at `1120x630`. Keep `-scale 2` for each. |

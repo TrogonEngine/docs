@@ -104,11 +104,11 @@ Position mono sounds around a [listener](https://github.com/TrogonEngine/trogon/
 
 ### Studio {#editor}
 
-Call `studio.Run` to start [the editor](https://github.com/TrogonEngine/trogon/tree/main/authoring/editor) with your game’s plugins.
+Call `studio.Run` to start [the editor](https://github.com/TrogonEngine/trogon/tree/main/tools/editor) with your game’s plugins.
 
 ### Agents {#agents}
 
-Use the [MCP bridge](https://github.com/TrogonEngine/trogon/tree/main/authoring/agents) to connect an agent or [review a proposal](https://trogonengine.github.io/docs/guides/agents/) in Waterworks.
+Use the [MCP bridge](https://github.com/TrogonEngine/trogon/tree/main/tools/agents) to connect an agent or [review a proposal](https://trogonengine.github.io/docs/guides/agents/) in Waterworks.
 
 ### Playtest {#playtest}
 

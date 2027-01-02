@@ -20,7 +20,7 @@ var tidied = true
 var grouped bool
 
 var areaPaths = map[string]string{
-	"agents":      "authoring/agents",
+	"agents":      "tools/agents",
 	"ai":          "simulation/ai",
 	"animation":   "actors/animation",
 	"assets":      "content/assets",
@@ -29,7 +29,7 @@ var areaPaths = map[string]string{
 	"characters":  "actors/characters",
 	"core":        "foundation/core",
 	"diagnostics": "foundation/diagnostics",
-	"editor":      "authoring/editor",
+	"editor":      "tools/editor",
 	"effects":     "graphics/effects",
 	"headless":    "testing/headless",
 	"mixer":       "audio/mixer",
