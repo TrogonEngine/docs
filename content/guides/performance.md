@@ -22,8 +22,8 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/trogonengine/trogon/core"
-	"github.com/trogonengine/trogon/diagnostics"
+	"github.com/trogonengine/trogon/foundation/core"
+	"github.com/trogonengine/trogon/foundation/diagnostics"
 )
 
 func main() {
@@ -67,6 +67,6 @@ Change `core.Update` to `core.Render` and run again. The delay moves to the draw
 
 ## Find a missing frame
 
-Four calls produce three rows because [Diagnostics](https://github.com/TrogonEngine/trogon/blob/main/diagnostics/collect.go) finishes each measurement when the next update begins. Run one more frame to capture the last measurement.
+Four calls produce three rows because [Diagnostics](https://github.com/TrogonEngine/trogon/blob/main/foundation/diagnostics/collect.go) finishes each measurement when the next update begins. Run one more frame to capture the last measurement.
 
-If a long [frame period](https://github.com/TrogonEngine/trogon/blob/main/core/contracts/perf/perf.go) has no hitch flag, check the gap between updates. The threshold applies to `Update + Draw`, which excludes time spent waiting between frames.
+If a long [frame period](https://github.com/TrogonEngine/trogon/blob/main/foundation/core/contracts/perf/perf.go) has no hitch flag, check the gap between updates. The threshold applies to `Update + Draw`, which excludes time spent waiting between frames.

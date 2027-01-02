@@ -108,3 +108,38 @@ func TestAudioNoteSource(t *testing.T) {
 		t.Errorf("SDK note points to %s", got)
 	}
 }
+
+func TestGroupedSDK(t *testing.T) {
+	grouped = true
+	t.Cleanup(func() { grouped = false })
+	for _, area := range areas {
+		for _, m := range area.Modules {
+			if inSDK(m.ID) != (areaPaths[m.ID] != "") {
+				t.Errorf("wrong SDK classification for %s", m.ID)
+			}
+		}
+	}
+	dir := fixture(t, map[string]string{
+		"editor/GUIDE.md": "# Studio\n", "render/media/film/README.md": "# Film\n",
+		"mods/gameplay/quests/README.md": "# Quests\n", "netcode/services/lobby/README.md": "# Lobby\n",
+	})
+	lib, err := load(dir, "/docs/", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for id, base := range areaPaths {
+		d := lib.docs[id+"/README.md"]
+		if d == nil || d.Source() != github+"trogon/blob/main/"+base+"/README.md" || lib.docs["trogon/"+base+"/README.md"] != nil {
+			t.Errorf("%s indexed incorrectly", id)
+		}
+	}
+	for file, want := range map[string]string{
+		"audio/drivers": "audio/", "audio/audio3d/README.md": "audio3d/", "audio/mixer/README.md": "mixer/",
+		"tools/editor/GUIDE.md": "editor/getting-started/", "graphics/render/media/film": "render/film/",
+		"content/mods/gameplay/quests/README.md": "mods/quests/", "network/netcode/services/lobby": "netcode/lobby/",
+	} {
+		if got := lib.link(nil, github+"trogon/blob/main/"+file); got != "/docs/"+want {
+			t.Errorf("%s goes to %s, want %s", file, got, want)
+		}
+	}
+}

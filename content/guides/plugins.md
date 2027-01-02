@@ -13,7 +13,7 @@ go get github.com/trogonengine/trogon@latest
 
 ## Register the system
 
-Save this as `main.go`. The [plugin](https://github.com/TrogonEngine/trogon/blob/main/core/plugin.go) owns the shield’s energy. During startup, `Build` registers a system in `FixedUpdate`, the stage that runs once per simulation tick. Give each plugin a unique ID and each system a unique name.
+Save this as `main.go`. The [plugin](https://github.com/TrogonEngine/trogon/blob/main/foundation/core/plugin.go) owns the shield’s energy. During startup, `Build` registers a system in `FixedUpdate`, the stage that runs once per simulation tick. Give each plugin a unique ID and each system a unique name.
 
 ```go
 package main
@@ -21,7 +21,7 @@ package main
 import (
 	"fmt"
 
-	"github.com/trogonengine/trogon/core"
+	"github.com/trogonengine/trogon/foundation/core"
 )
 
 type Shield struct {
@@ -64,6 +64,6 @@ Change `RequestTicks(3)` to `RequestTicks(2)` and run again. Expect `energy 95`.
 
 ## Fix a timing mismatch
 
-If three ticks give you `energy 90`, check the [stage](https://github.com/TrogonEngine/trogon/blob/main/core/system.go). A system registered in `Update` runs once per frame, even when that frame contains several ticks.
+If three ticks give you `energy 90`, check the [stage](https://github.com/TrogonEngine/trogon/blob/main/foundation/core/system.go). A system registered in `Update` runs once per frame, even when that frame contains several ticks.
 
-For longer tests, keep calling `app.Frame(0)` until `app.Clock().RequestedTicks()` reaches zero. The default [clock](https://github.com/TrogonEngine/trogon/blob/main/core/clock.go) processes at most four ticks per frame.
+For longer tests, keep calling `app.Frame(0)` until `app.Clock().RequestedTicks()` reaches zero. The default [clock](https://github.com/TrogonEngine/trogon/blob/main/foundation/core/clock.go) processes at most four ticks per frame.
