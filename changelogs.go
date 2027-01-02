@@ -213,7 +213,7 @@ func history(root fs.FS, src source) ([]*note, error) {
 func (n *note) Source(id string) string {
 	repo, file, revision := id, n.File, n.Revision
 	if n.From != "" {
-		repo, file = n.From, id+"/"+file
+		repo, file = n.From, folder(id)+"/"+file
 	}
 	if revision == "" {
 		revision = "main"
@@ -268,7 +268,7 @@ func (l *library) archives(out string) ([]page, []found, error) {
 				}
 				source, from := m.ID, file
 				if n.From != "" {
-					source, from = n.From, m.ID+"/"+file
+					source, from = n.From, folder(m.ID)+"/"+file
 				}
 				download := downloadBody(source, from, revision, content)
 				// Archived notes and GitHub releases can reference files

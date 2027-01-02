@@ -251,6 +251,9 @@ func build(out, repos, base string, sources map[string]source) (int, error) {
 			return 0, err
 		}
 	}
+	if err := lib.writeRedirects(out, seen); err != nil {
+		return 0, err
+	}
 	b, err := json.Marshal(index)
 	if err != nil {
 		return 0, err

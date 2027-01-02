@@ -71,7 +71,7 @@ func load(dir, base string, sources map[string]source) (*library, error) {
 					if m.ID == "trogon" && (name == "workspace/original" || name == "workspace/plano-trogon" || name == "workspace/template") {
 						return fs.SkipDir
 					}
-					if m.ID == "trogon" && inSDK(name) || m.ID == "mixer" && name == "audio3d" { // a module with its own pages
+					if m.ID == "trogon" && inSDK(name) || m.ID == "mixer" && (name == "audio3d" || name == "drivers") { // a module with its own pages
 						return fs.SkipDir
 					}
 					if name != "." && strings.HasPrefix(d.Name(), ".") || d.Name() == "testdata" || d.Name() == "node_modules" {
@@ -128,6 +128,9 @@ func load(dir, base string, sources map[string]source) (*library, error) {
 
 // address is the page of a file: docs/joints.md of physics is physics/joints/.
 func address(repo, file string) string {
+	if previous := previousFiles[repo+"/"+file]; previous != "" {
+		file = previous
+	}
 	// The demos have an address of their own in both layouts of trogon.
 	if repo == "trogon" && (file == "GETTING_STARTED.md" || file == "examples/README.md") {
 		return "trogon/demos/"
@@ -191,6 +194,7 @@ func (l *library) link(d *Doc, to string) string {
 		}
 	}
 	repo, file = owner(repo, strings.TrimSuffix(file, "/"))
+	file = l.currentFile(repo, file)
 	if log := l.logs[repo]; log != nil {
 		if file == "CHANGELOG.md" && anchor == "" {
 			return l.base + "changelogs/" + repo + "/"

@@ -26,21 +26,29 @@ var areas = []Area{
 	{"foundation", "Foundation", []Module{
 		{"core", "Core", "Plugins, clock, worlds, scripts and replay"},
 		{"assets", "Assets", "Import, bake, load and hot reload"},
+		{"mods", "Mods", "Data packs, load order and gameplay scripts"},
+		{"plugin", "Process plugins", "Host extensions and reload Go workers"},
 		{"diagnostics", "Diagnostics", "Frame times, hitches and crash reports"},
 	}},
 	{"simulation", "Simulation", []Module{
 		{"physics", "Physics", "Collision, characters, bodies and joints, in 3D and 2D"},
 		{"navigation", "Navigation", "Pathfinding and crowds"},
+		{"ai", "AI", "Behavior trees, sensing and actions"},
 		{"animation", "Animation", "Blending, state machines, IK and retargeting"},
 		{"characters", "Characters", "Interchangeable parts and facial animation"},
+		{"posegraph", "Posegraph", "Share animation tables across a crowd"},
 		{"effects", "Effects", "Particles that replay the same way"},
 	}},
 	{"picture", "Graphics and interfaces", []Module{
 		{"render", "Render", "The 3D and 2D renderer"},
+		{"scene3d", "Scene3D", "Interactive models, cameras and picking"},
+		{"ui", "UI", "Widgets, menus and screen files for UI Design"},
+		{"motion", "Motion", "Keyframed overlays and title cards"},
 		{"text", "Text", "Translation, layout in any direction, fonts"},
 	}},
 	{"sound", "Sound", []Module{
 		{"mixer", "Mixer", "Voices, buses, effects, reverb and streaming"},
+		{"audio", "Audio drivers", "Device playback, capture and PCM streams"},
 		{"audio3d", "Audio3D", "Stereo, headphone and surround placement"},
 	}},
 	{"generation", "Generation", []Module{
@@ -50,15 +58,19 @@ var areas = []Area{
 	{"tools", "Tools", []Module{
 		{"editor", "Studio", "Editor for scenes, maps, game screens and characters"},
 		{"playtest", "Playtest", "Scenarios, sweeps and failures you can share"},
+		{"headless", "Headless", "Run a game or capture a frame without a window"},
+		{"trogontest", "Trogon test helpers", "Drive frames until asynchronous work finishes"},
 		{"agents", "Agents", "Reviewed proposals from Codex and Claude Code, and an MCP bridge"},
+	}},
+	{"network", "Networking and services", []Module{
+		{"netcode", "Netcode", "Lockstep commands, network simulation and rollback"},
+		{"steam", "Steam", "Steam services and workshop content"},
 	}},
 	{"forks", "Platform libraries", []Module{
 		{"platform", "Platform", "Windows, input and presentation, from gogpu/gogpu"},
 		{"gpu", "GPU", "WebGPU on native backends, from gogpu/wgpu"},
 		{"shader", "Shader", "WGSL compiler, from gogpu/naga"},
 		{"canvas", "Canvas", "2D drawing, from gogpu/gg"},
-		{"ui", "UI", "Widgets, menus and .screen files for UI Design"},
-		{"audio", "Audio", "Sound devices, from gogpu/audio"},
 		{"goffi", "goffi", "Native calls without a C compiler, from go-webgpu/goffi"},
 	}},
 }
@@ -120,8 +132,14 @@ func owner(id, file string) (string, string) {
 		}
 		id, inner = first, rest
 	}
-	if first, rest, _ := strings.Cut(inner, "/"); id == "mixer" && first == "audio3d" {
-		return first, rest
+	if id == "mixer" {
+		first, rest, _ := strings.Cut(inner, "/")
+		switch first {
+		case "audio3d":
+			return "audio3d", rest
+		case "drivers":
+			return "audio", rest
+		}
 	}
 	return id, inner
 }
