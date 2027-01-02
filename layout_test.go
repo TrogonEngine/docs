@@ -97,3 +97,14 @@ func TestMovedSDKBookmarks(t *testing.T) {
 		}
 	}
 }
+
+func TestAudioNoteSource(t *testing.T) {
+	n := note{File: "CHANGELOG.md", Revision: "abc123"}
+	if got := n.Source("audio"); got != github+"audio/blob/abc123/CHANGELOG.md" {
+		t.Errorf("original note points to %s", got)
+	}
+	n.From = "trogon"
+	if got := n.Source("audio"); got != github+"trogon/blob/abc123/mixer/drivers/CHANGELOG.md" {
+		t.Errorf("SDK note points to %s", got)
+	}
+}
